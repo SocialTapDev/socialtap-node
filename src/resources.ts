@@ -21979,6 +21979,94 @@ export class X {
   }
 }
 
+/** Params of `youtube.channel_posts` (GET /v1/youtube/channel_posts). */
+export interface YouTubeChannelPostsParams {
+  /**
+   * A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+   * (youtube.com/@MrBeast/posts, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a
+   * UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID lists the channel it
+   * became. At most 2048 characters. Example: @MrBeast
+   */
+  handle: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. published_at comes from a relative label ("3 weeks ago"), so it is compared by day: send a date. Posts
+   * up to one label unit older can come back. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `youtube.channel_posts`: Community posts of a channel: text, images, polls. */
+export class YouTubeChannelPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Community posts of a channel: text, images, polls.
+   *
+   * Returns a public YouTube channel's community posts, the ones on its Posts tab, newest first, a page at a time.
+   * Each has its text with links written out, its images, and the poll, quiz, video or playlist it shares. Like
+   * counts are exact.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 10 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubeChannelPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: YouTubeChannelPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: YouTubeChannelPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/youtube/channel_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.youtube.channelPosts.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubeChannelPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: YouTubeChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: YouTubeChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/youtube/channel_posts", { ...params }, 1, options);
+  }
+}
+
 /** Params of `youtube.comments` (GET /v1/youtube/comments). */
 export interface YouTubeCommentsParams {
   /**
@@ -22222,12 +22310,13 @@ export class YouTubeHashtagPosts {
   }
 }
 
-/** Params of `youtube.post` (GET /v1/youtube/post). */
-export interface YouTubePostParams {
+/** Params of `youtube.playlist` (GET /v1/youtube/playlist). */
+export interface YouTubePlaylistParams {
   /**
-   * A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
-   * /embed/<id>, /v/<id>, /e/<id>, an attribution_link; m., music., gaming. or youtube-nocookie.com hosts) or an
-   * 11-character video ID. At most 2048 characters. Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+   * A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its embed
+   * (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…,
+   * YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
+   * https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
    */
   url: string;
   /**
@@ -22249,7 +22338,145 @@ export interface YouTubePostParams {
   fields?: string;
 }
 
-/** `youtube.post`: Video or short with exact view, like and comment counts. */
+/** `youtube.playlist`: Owner, video count and exact views of any playlist. */
+export class YouTubePlaylist {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Owner, video count and exact views of any playlist.
+   *
+   * Returns a public YouTube playlist from its link or list ID, with its owner, video count and exact views. It
+   * also has the title, description, cover, the day it was last updated and the video it opens on. It works for
+   * playlists people make, a channel's uploads, podcasts, artists' albums and YouTube Music's own lists.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: YouTubePlaylistParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Playlist>>;
+  get(params: YouTubePlaylistParams, options?: RequestOptions): Promise<Result<PartialModel<Playlist>>>;
+  get(params: YouTubePlaylistParams, options?: RequestOptions): Promise<Result<PartialModel<Playlist>>> {
+    return this.#core._get<Playlist>("/v1/youtube/playlist", { ...params }, options);
+  }
+}
+
+/** Params of `youtube.playlists` (GET /v1/youtube/playlists). */
+export interface YouTubePlaylistsParams {
+  /**
+   * A YouTube channel: a handle (NASA, @NASA, in any case), a channel link on any tab
+   * (youtube.com/@NASA/playlists, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a
+   * UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID lists the channel it
+   * became. At most 2048 characters. Example: @NASA
+   */
+  handle: string;
+  /**
+   * Order of the results. newest: the playlists the channel created or added most recently first. recent_activity:
+   * the playlists a video was most recently added to first. One of: newest, recent_activity. Default: newest.
+   */
+  sort?: "newest" | "recent_activity";
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `youtube.playlists`: Playlists, podcasts and shows of a channel. */
+export class YouTubePlaylists {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Playlists, podcasts and shows of a channel.
+   *
+   * Returns a public YouTube channel's playlists, podcasts, shows and courses from its handle, link or ID, newest
+   * first or by the latest video added. Each has its link, title, cover, exact video count and the video it opens
+   * on. A channel without playlists returns an empty page.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 30 items per page (the playlists the channel created or added most recently first);
+   * `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubePlaylistsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Playlist>>;
+  list(params: YouTubePlaylistsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>>;
+  list(params: YouTubePlaylistsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>> {
+    return this.#core._list<Playlist>("/v1/youtube/playlists", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.youtube.playlists.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubePlaylistsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Playlist>;
+  iterate(params: YouTubePlaylistsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>>;
+  iterate(params: YouTubePlaylistsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>> {
+    return this.#core._iterate<Playlist>("/v1/youtube/playlists", { ...params }, 1, options);
+  }
+}
+
+/** Params of `youtube.post` (GET /v1/youtube/post). */
+export interface YouTubePostParams {
+  /**
+   * A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/, /live/, /embed/, /v/
+   * or /e/<id>, an attribution_link; m., music., gaming. or youtube-nocookie.com hosts) or 11-character video ID;
+   * or a community post link (/post/<id>, or a Posts tab's ?lb=<id>). At most 2048 characters. Example:
+   * https://www.youtube.com/watch?v=dQw4w9WgXcQ
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `youtube.post`: Video, short or community post with exact counts. */
 export class YouTubePost {
   readonly #core: Core;
   constructor(core: Core) {
@@ -22257,11 +22484,13 @@ export class YouTubePost {
   }
 
   /**
-   * Video or short with exact view, like and comment counts.
+   * Video, short or community post with exact counts.
    *
    * Returns a public YouTube video, short or live stream with its exact view, like and comment counts. It also has
    * the title, description with its hashtags and links, exact publish time, length, thumbnail, the channel and any
-   * collaborating channels, and YouTube's category, tags, chapters and stream times.
+   * collaborating channels, and YouTube's category, tags, chapters and stream times. is_sponsored is YouTube's
+   * paid-promotion label; the sponsor is named only in the description. A community post's link returns the post:
+   * its text, images, poll or quiz, and exact counts.
    *
    * Cost: 1 credit. Failed requests and cache hits are free.
    *
@@ -22272,6 +22501,98 @@ export class YouTubePost {
   get(params: YouTubePostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>>;
   get(params: YouTubePostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>> {
     return this.#core._get<Post>("/v1/youtube/post", { ...params }, options);
+  }
+}
+
+/** Params of `youtube.post_related_posts` (GET /v1/youtube/post_related_posts). */
+export interface YouTubePostRelatedPostsParams {
+  /**
+   * A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
+   * /embed/<id>; m., music. or youtube-nocookie.com hosts) or an 11-character video ID. At most 2048 characters.
+   * Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+   */
+  url: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Only videos uploaded at or after this time; each page is filtered. YouTube dates videos by a relative
+   * label ("2 years ago"), so videos up to one label unit older can come back. Example: 2026-10-01
+   */
+  since?: string;
+  /**
+   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only videos uploaded before this
+   * time (exclusive); each page is filtered. Example: 2026-10-08
+   */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `youtube.post_related_posts`: Videos YouTube recommends next, with views. */
+export class YouTubePostRelatedPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Videos YouTube recommends next, with views.
+   *
+   * Returns the videos YouTube recommends beside a video, short or live stream, from its link or ID, a page at a
+   * time. Each has its title, view count, upload time, length, channel with its handle and verification badge, and
+   * whether it is live now. A deleted video returns not_found, a private or age-restricted one
+   * private_or_unavailable.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 50 items per page (YouTube's up-next order for a signed-out viewer, which changes between
+   * requests); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubePostRelatedPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: YouTubePostRelatedPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: YouTubePostRelatedPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/youtube/post_related_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.youtube.postRelatedPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubePostRelatedPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/youtube/post_related_posts", { ...params }, 1, options);
   }
 }
 
@@ -22342,8 +22663,9 @@ export class YouTubePosts {
    * Videos, shorts and live streams of a channel.
    *
    * Returns a public YouTube channel's videos, shorts or live streams, a page at a time, newest, oldest or most
-   * viewed first. Each has its link, title, thumbnail and view count, and videos their length and upload day. The
-   * newest 15 also have exact views, upload times, likes and descriptions.
+   * viewed first. Each has its link, title, thumbnail and view count, exact for videos and streams, and videos
+   * their length and upload day. The newest 15, or the 15 most viewed, also have exact upload times, likes and
+   * descriptions.
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -22426,6 +22748,192 @@ export class YouTubeProfile {
   get(params: YouTubeProfileParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>>;
   get(params: YouTubeProfileParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>> {
     return this.#core._get<Profile>("/v1/youtube/profile", { ...params }, options);
+  }
+}
+
+/** Params of `youtube.replies` (GET /v1/youtube/replies). */
+export interface YouTubeRepliesParams {
+  /**
+   * A YouTube comment link (youtube.com/watch?v=<id>&lc=<comment>, /shorts/<id>?lc=…, youtu.be/<id>?lc=…: what a
+   * comment's time links to), or the video's link or 11-character ID with comment_id. At most 2048 characters.
+   * Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=UgwPwTibxdgqCHZxktd4AaABAg
+   */
+  url: string;
+  /**
+   * The ID of the top-level comment whose replies to list, as the YouTube Comments API returns it. A reply's ID
+   * (<comment>.<reply>) lists the thread it is in. Required unless url has lc=. At most 160 characters. Example:
+   * UgwPwTibxdgqCHZxktd4AaABAg
+   */
+  comment_id?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. YouTube dates replies by a relative label ("2 days ago"), so replies up to one label unit older can come
+   * back. Example: 2026-10-01
+   */
+  since?: string;
+  /**
+   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). The list is oldest first, so the
+   * walk stops at the first reply at or after it. Example: 2026-10-08
+   */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `youtube.replies`: Replies under a comment, with likes and authors. */
+export class YouTubeReplies {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Replies under a comment, with likes and authors.
+   *
+   * Returns the public replies to a comment on a YouTube video, short or live replay, oldest first, from a comment
+   * link. Each reply has its text, posting time, like count, the replier's handle and channel, and whether the
+   * creator wrote or hearted it. A video link with the comment's ID works too.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (oldest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubeRepliesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Comment>>;
+  list(params: YouTubeRepliesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>>;
+  list(params: YouTubeRepliesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>> {
+    return this.#core._list<Comment>("/v1/youtube/replies", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.youtube.replies.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubeRepliesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
+  iterate(params: YouTubeRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
+  iterate(params: YouTubeRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
+    return this.#core._iterate<Comment>("/v1/youtube/replies", { ...params }, 1, options);
+  }
+}
+
+/** Params of `youtube.search_playlists` (GET /v1/youtube/search_playlists). */
+export interface YouTubeSearchPlaylistsParams {
+  /**
+   * Words or a name, in any language, matched by YouTube's playlist search as on youtube.com against playlists'
+   * titles, descriptions and channels; its operators ("exact phrase", -word) pass through. At most 500 characters.
+   * Example: lofi hip hop
+   */
+  query: string;
+  /**
+   * Order of the results. relevance: YouTube's best match. popular: its Popularity ranking. One of: relevance,
+   * popular. Default: relevance.
+   */
+  sort?: "relevance" | "popular";
+  /**
+   * Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The region YouTube ranks the
+   * results for, by its country code: US, GB, BR, DE, JP, IN, MX and the other countries YouTube offers as a
+   * region (a country it doesn't, such as CN, returns invalid_input listing them). Default: US. Example: BR
+   */
+  country?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `youtube.search_playlists`: Playlists, podcasts and courses by keyword. */
+export class YouTubeSearchPlaylists {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Playlists, podcasts and courses by keyword.
+   *
+   * Returns the YouTube playlists that match a keyword, a page at a time, in YouTube's order or by popularity, for
+   * any region. Each has its ID, link, title, full description, channel, cover, video count and first video, and
+   * says whether it is a playlist, a podcast or a course.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 20 items per page (YouTube's relevance ranking (its search order)); `page.next_cursor` continues
+   * the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubeSearchPlaylistsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Playlist>>;
+  list(params: YouTubeSearchPlaylistsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>>;
+  list(params: YouTubeSearchPlaylistsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>> {
+    return this.#core._list<Playlist>("/v1/youtube/search_playlists", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.youtube.searchPlaylists.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubeSearchPlaylistsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Playlist>;
+  iterate(params: YouTubeSearchPlaylistsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>>;
+  iterate(params: YouTubeSearchPlaylistsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>> {
+    return this.#core._iterate<Playlist>("/v1/youtube/search_playlists", { ...params }, 1, options);
   }
 }
 
@@ -22778,22 +23286,35 @@ export class YouTubeTranscript {
  * Public YouTube channel profiles with subscriber counts, and posts: any video, short or live stream with exact
  * view, like and comment counts, or a channel's uploads, newest or most popular first. Get a video's timed
  * transcript, from its captions or its audio, and its comments a page at a time. Engagement adds a channel's
- * views per upload, median views and posting cadence. Search YouTube by keyword for videos, shorts and live
- * streams, or for channels, and get the suggestions its search box shows for a query.
+ * views per upload, median views and posting cadence. Read any public playlist or podcast with its owner, video
+ * count and exact views. Search YouTube by keyword for videos, shorts and live streams, or for channels, and get
+ * the suggestions its search box shows for a query.
  */
 export class YouTube {
+  /** `youtube.channel_posts`: Community posts of a channel: text, images, polls. */
+  readonly channelPosts: YouTubeChannelPosts;
   /** `youtube.comments`: Newest or top first, with likes and reply counts. */
   readonly comments: YouTubeComments;
   /** `youtube.engagement`: Views per upload, cadence and outlier videos. */
   readonly engagement: YouTubeEngagement;
   /** `youtube.hashtag_posts`: Videos and shorts under a hashtag with exact views. */
   readonly hashtagPosts: YouTubeHashtagPosts;
-  /** `youtube.post`: Video or short with exact view, like and comment counts. */
+  /** `youtube.playlist`: Owner, video count and exact views of any playlist. */
+  readonly playlist: YouTubePlaylist;
+  /** `youtube.playlists`: Playlists, podcasts and shows of a channel. */
+  readonly playlists: YouTubePlaylists;
+  /** `youtube.post`: Video, short or community post with exact counts. */
   readonly post: YouTubePost;
+  /** `youtube.post_related_posts`: Videos YouTube recommends next, with views. */
+  readonly postRelatedPosts: YouTubePostRelatedPosts;
   /** `youtube.posts`: Videos, shorts and live streams of a channel. */
   readonly posts: YouTubePosts;
   /** `youtube.profile`: Subscribers, exact view counts and social links. */
   readonly profile: YouTubeProfile;
+  /** `youtube.replies`: Replies under a comment, with likes and authors. */
+  readonly replies: YouTubeReplies;
+  /** `youtube.search_playlists`: Playlists, podcasts and courses by keyword. */
+  readonly searchPlaylists: YouTubeSearchPlaylists;
   /** `youtube.search_posts`: Videos, shorts and live streams by keyword. */
   readonly searchPosts: YouTubeSearchPosts;
   /** `youtube.search_profiles`: Channels by keyword, with subscribers and handles. */
@@ -22803,12 +23324,18 @@ export class YouTube {
   /** `youtube.transcript`: Timed transcript from captions or audio. */
   readonly transcript: YouTubeTranscript;
   constructor(core: Core) {
+    this.channelPosts = new YouTubeChannelPosts(core);
     this.comments = new YouTubeComments(core);
     this.engagement = new YouTubeEngagement(core);
     this.hashtagPosts = new YouTubeHashtagPosts(core);
+    this.playlist = new YouTubePlaylist(core);
+    this.playlists = new YouTubePlaylists(core);
     this.post = new YouTubePost(core);
+    this.postRelatedPosts = new YouTubePostRelatedPosts(core);
     this.posts = new YouTubePosts(core);
     this.profile = new YouTubeProfile(core);
+    this.replies = new YouTubeReplies(core);
+    this.searchPlaylists = new YouTubeSearchPlaylists(core);
     this.searchPosts = new YouTubeSearchPosts(core);
     this.searchProfiles = new YouTubeSearchProfiles(core);
     this.searchSuggestions = new YouTubeSearchSuggestions(core);
