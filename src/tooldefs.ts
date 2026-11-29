@@ -1094,6 +1094,365 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
+    name: "list_playlist_posts",
+    title: "Playlist posts",
+    description: "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "enum": [
+            "pinterest",
+            "tiktok",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "since": {
+          "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "list_sound_posts",
+    title: "Sound posts",
+    description: "The sound posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "enum": [
+            "instagram",
+            "tiktok",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "since": {
+          "description": "Only on Instagram or TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only on Instagram or TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 30,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "list_top_posts",
+    title: "Top posts",
+    description: "The top posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass platform; the other arguments choose the list. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "The platform.",
+          "enum": [
+            "applemusic",
+            "tiktok",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "country": {
+          "default": "US",
+          "description": "Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Only on Apple Music. The chart: most played songs or most played music videos.",
+          "enum": [
+            "song",
+            "music_video"
+          ],
+          "type": "string"
+        },
+        "lang": {
+          "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+          "type": "string"
+        },
+        "since": {
+          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "period": {
+          "description": "Only on TikTok. The time window, in days back from the platform's latest update; each endpoint lists its values.",
+          "enum": [
+            "7",
+            "30"
+          ],
+          "type": "string"
+        },
+        "rank_by": {
+          "description": "Only on TikTok. What the board ranks by: views (paid and organic), organic_views (views not bought as ads), engagement_rate (interactions per view) or…",
+          "enum": [
+            "views",
+            "organic_views",
+            "engagement_rate",
+            "six_second_view_rate"
+          ],
+          "type": "string"
+        },
+        "category": {
+          "description": "Only on TikTok. Only videos Creative Center files under this content category: its own board.",
+          "enum": [
+            "beauty_and_care",
+            "fashion",
+            "food_and_beverage",
+            "lifestyle_and_leisure",
+            "technology_and_finance"
+          ],
+          "type": "string"
+        },
+        "chart": {
+          "description": "Only on YouTube. The chart: trending (Trending 20, today's hottest songs), daily or weekly (top music videos), live (top live performances, some countries), a US…",
+          "enum": [
+            "trending",
+            "daily",
+            "weekly",
+            "live",
+            "hip_hop",
+            "pop",
+            "latin",
+            "country_americana",
+            "rock",
+            "hard_rock_metal",
+            "dance_electronic",
+            "jazz",
+            "hindi",
+            "punjabi",
+            "tamil",
+            "telugu",
+            "bhojpuri",
+            "haryanvi",
+            "international"
+          ],
+          "type": "string"
+        },
+        "limit": {
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "list_trending_posts",
+    title: "Trending posts",
+    description: "The trending posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass platform; the other arguments choose the list. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "The platform.",
+          "enum": [
+            "instagram",
+            "tiktok",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "since": {
+          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "category": {
+          "description": "Only on TikTok. Only posts of this explore tab.",
+          "enum": [
+            "singing_and_dancing",
+            "comedy",
+            "sports",
+            "anime_and_comics",
+            "relationship",
+            "shows",
+            "lipsync",
+            "daily_life",
+            "beauty_care",
+            "games",
+            "society",
+            "outfit",
+            "cars",
+            "food",
+            "animals",
+            "family",
+            "drama",
+            "fitness_and_health",
+            "education",
+            "technology"
+          ],
+          "type": "string"
+        },
+        "country": {
+          "description": "Only on YouTube. Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
+          "type": "string"
+        },
+        "lang": {
+          "description": "Only on YouTube. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 40,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
     name: "list_channel_posts",
     title: "Channel posts of a profile",
     description: "The channel posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -1302,71 +1661,6 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
-    name: "list_playlist_posts",
-    title: "Playlist posts",
-    description: "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
-          "enum": [
-            "pinterest",
-            "tiktok"
-          ],
-          "type": "string"
-        },
-        "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "since": {
-          "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-          "type": "string"
-        },
-        "until": {
-          "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-          "type": "string"
-        },
-        "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-          "maximum": 50,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "url"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
     name: "list_reels",
     title: "Reels of a profile",
     description: "The reels of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -1426,263 +1720,6 @@ export const TOOLS: readonly ToolDefinition[] = [
       },
       "required": [
         "handle"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
-    name: "list_sound_posts",
-    title: "Sound posts",
-    description: "The sound posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
-          "enum": [
-            "instagram",
-            "tiktok"
-          ],
-          "type": "string"
-        },
-        "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "since": {
-          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-          "type": "string"
-        },
-        "until": {
-          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-          "type": "string"
-        },
-        "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-          "maximum": 30,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "url"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
-    name: "list_top_posts",
-    title: "Top posts",
-    description: "The top posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass platform; the other arguments choose the list. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "The platform.",
-          "enum": [
-            "applemusic",
-            "tiktok"
-          ],
-          "type": "string"
-        },
-        "country": {
-          "default": "US",
-          "description": "Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive).",
-          "type": "string"
-        },
-        "kind": {
-          "description": "Only on Apple Music. The chart: most played songs or most played music videos.",
-          "enum": [
-            "song",
-            "music_video"
-          ],
-          "type": "string"
-        },
-        "lang": {
-          "description": "Only on Apple Music. Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
-          "type": "string"
-        },
-        "since": {
-          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-          "type": "string"
-        },
-        "until": {
-          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-          "type": "string"
-        },
-        "period": {
-          "description": "Only on TikTok. The time window, in days back from the platform's latest update; each endpoint lists its values.",
-          "enum": [
-            "7",
-            "30"
-          ],
-          "type": "string"
-        },
-        "rank_by": {
-          "description": "Only on TikTok. What the board ranks by: views (paid and organic), organic_views (views not bought as ads), engagement_rate (interactions per view) or…",
-          "enum": [
-            "views",
-            "organic_views",
-            "engagement_rate",
-            "six_second_view_rate"
-          ],
-          "type": "string"
-        },
-        "category": {
-          "description": "Only on TikTok. Only videos Creative Center files under this content category: its own board.",
-          "enum": [
-            "beauty_and_care",
-            "fashion",
-            "food_and_beverage",
-            "lifestyle_and_leisure",
-            "technology_and_finance"
-          ],
-          "type": "string"
-        },
-        "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-          "maximum": 100,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "platform"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
-    name: "list_trending_posts",
-    title: "Trending posts",
-    description: "The trending posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass platform; the other arguments choose the list. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "The platform.",
-          "enum": [
-            "instagram",
-            "tiktok"
-          ],
-          "type": "string"
-        },
-        "since": {
-          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-          "type": "string"
-        },
-        "until": {
-          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-          "type": "string"
-        },
-        "category": {
-          "description": "Only on TikTok. Only posts of this explore tab.",
-          "enum": [
-            "singing_and_dancing",
-            "comedy",
-            "sports",
-            "anime_and_comics",
-            "relationship",
-            "shows",
-            "lipsync",
-            "daily_life",
-            "beauty_care",
-            "games",
-            "society",
-            "outfit",
-            "cars",
-            "food",
-            "animals",
-            "family",
-            "drama",
-            "fitness_and_health",
-            "education",
-            "technology"
-          ],
-          "type": "string"
-        },
-        "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-          "maximum": 40,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "platform"
       ],
       "additionalProperties": false
     },
@@ -7509,6 +7546,7 @@ export const TOOLS: readonly ToolDefinition[] = [
                   "youtube.engagement",
                   "youtube.hashtag_posts",
                   "youtube.playlist",
+                  "youtube.playlist_posts",
                   "youtube.playlists",
                   "youtube.post",
                   "youtube.post_related_posts",
@@ -7519,7 +7557,10 @@ export const TOOLS: readonly ToolDefinition[] = [
                   "youtube.search_posts",
                   "youtube.search_profiles",
                   "youtube.search_suggestions",
-                  "youtube.transcript"
+                  "youtube.sound_posts",
+                  "youtube.top_posts",
+                  "youtube.transcript",
+                  "youtube.trending_posts"
                 ],
                 "type": "string"
               },
@@ -7649,7 +7690,7 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_hashtag_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_playlist_posts" | "list_reels" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_playlist" | "get_community" | "get_product" | "get_album" | "get_sound" | "get_topic" | "get_contributions" | "get_download" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_hashtag_posts" | "list_playlist_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_playlist" | "get_community" | "get_product" | "get_album" | "get_sound" | "get_topic" | "get_contributions" | "get_download" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
