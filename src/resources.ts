@@ -23416,6 +23416,110 @@ export class X {
   }
 }
 
+/** Params of `yelp.search_businesses` (GET /v1/yelp/search_businesses). */
+export interface YelpSearchBusinessesParams {
+  /**
+   * What the business is or is called (pizza, plumber, tartine bakery), or a Yelp search link
+   * (yelp.com/search?find_desc=<words>&find_loc=<place>, or cflt=<category> for its words). Quotes and a leading -
+   * work. site: is dropped. At most 200 characters. Example: pizza
+   */
+  query: string;
+  /**
+   * Where the businesses are: a city, neighborhood or postcode (San Francisco, CA). Its words join the query's, so
+   * results mostly name it in their address. At most 100 characters. Example: San Francisco, CA
+   */
+  location?: string;
+  /**
+   * Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One of AR, AT,
+   * AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL, NO, NZ, PH, PL,
+   * PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+   */
+  country?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `yelp.search_businesses`: Businesses by kind or name, in any city. */
+export class YelpSearchBusinesses {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Businesses by kind or name, in any city.
+   *
+   * Returns the Yelp businesses a web search finds for your words and location, each with its Yelp link. Most have
+   * a name and city, and some an address, category, review count, star rating and price range. Send words and a
+   * location, or a Yelp search link.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+   * continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<WebResult>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YelpSearchBusinessesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<WebResult>>;
+  list(params: YelpSearchBusinessesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WebResult>>>;
+  list(params: YelpSearchBusinessesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WebResult>>> {
+    return this.#core._list<WebResult>("/v1/yelp/search_businesses", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.yelp.searchBusinesses.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<WebResult>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YelpSearchBusinessesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
+  iterate(params: YelpSearchBusinessesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
+  iterate(params: YelpSearchBusinessesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
+    return this.#core._iterate<WebResult>("/v1/yelp/search_businesses", { ...params }, 1, options);
+  }
+}
+
+/**
+ * Yelp endpoints.
+ *
+ * Find Yelp businesses by what they are and where, in a search engine's web results of Yelp's business pages.
+ * Each comes with its Yelp link, and its name, city, address, category, review count and star rating where the
+ * results show them.
+ */
+export class Yelp {
+  /** `yelp.search_businesses`: Businesses by kind or name, in any city. */
+  readonly searchBusinesses: YelpSearchBusinesses;
+  constructor(core: Core) {
+    this.searchBusinesses = new YelpSearchBusinesses(core);
+  }
+}
+
 /** Params of `youtube.channel_posts` (GET /v1/youtube/channel_posts). */
 export interface YouTubeChannelPostsParams {
   /**
