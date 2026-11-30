@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -5050,6 +5050,888 @@ export class Facebook {
     this.searchPosts = new FacebookSearchPosts(core);
     this.searchProfiles = new FacebookSearchProfiles(core);
     this.transcript = new FacebookTranscript(core);
+  }
+}
+
+/** Params of `fandom.comments` (GET /v1/fandom/comments). */
+export interface FandomCommentsParams {
+  /**
+   * A Fandom Discussions thread's link (<wiki>.fandom.com/f/p/<thread ID>, /<lang>/f/p/<thread ID> on a language
+   * edition, a reply's /f/p/<thread ID>/r/<reply ID>, the older /d/p/<thread ID>, <wiki>.wikia.com). At most 2048
+   * characters. Example: https://fortnite.fandom.com/f/p/4400000000000172871
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /** Order of the results. One of: newest, oldest. Default: newest. */
+  sort?: "newest" | "oldest";
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.comments`: Thread replies with text, author and upvotes. */
+export class FandomComments {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Thread replies with text, author and upvotes.
+   *
+   * Returns the replies to a Fandom Discussions thread from its link, newest or oldest first, in any language
+   * edition. Each reply has its text, author, posting time, upvotes, images, mentions and links, its place in the
+   * thread, whether it was edited and whether the thread's author wrote it.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomCommentsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Comment>>;
+  list(params: FandomCommentsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>>;
+  list(params: FandomCommentsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>> {
+    return this.#core._list<Comment>("/v1/fandom/comments", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.fandom.comments.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
+  iterate(params: FandomCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
+  iterate(params: FandomCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
+    return this.#core._iterate<Comment>("/v1/fandom/comments", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.post` (GET /v1/fandom/post). */
+export interface FandomPostParams {
+  /**
+   * A Fandom Discussions thread link (<wiki>.fandom.com/f/p/<thread ID>, with a language edition's /de, the older
+   * /d/p/<thread ID>, a legacy wikia.com host) or a reply's link (/f/p/<thread ID>/r/<reply ID>), which returns
+   * its thread. At most 2048 characters. Example: https://fortnite.fandom.com/f/p/4400000000000172871
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `fandom.post`: Discussions thread with text, images, poll and upvotes. */
+export class FandomPost {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Discussions thread with text, images, poll and upvotes.
+   *
+   * Returns one Fandom Discussions thread from its link, on any wiki and language edition. It has the thread's
+   * title, text, images, poll with its votes, author, upvotes and reply count, its category, the wiki pages it is
+   * tagged with and when it last changed.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: FandomPostParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Post>>;
+  get(params: FandomPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>>;
+  get(params: FandomPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>> {
+    return this.#core._get<Post>("/v1/fandom/post", { ...params }, options);
+  }
+}
+
+/** Params of `fandom.search_wiki_pages` (GET /v1/fandom/search_wiki_pages). */
+export interface FandomSearchWikiPagesParams {
+  /**
+   * Words to find in the wiki's page titles and text, or the wiki's own search link
+   * (fortnite.fandom.com/wiki/Special:Search?query=peely), which names the wiki too. A * ends a word's prefix
+   * (pee*). At most 500 characters. Example: peely
+   */
+  query: string;
+  /**
+   * The wiki to search: its name (fortnite, or fortnite/de for a language edition), its host, or its link, its
+   * search page's too. Legacy wikia.com and gamepedia.com links work too. When query is the wiki's search link,
+   * wiki must name the same wiki. At most 2048 characters. Example: fortnite
+   */
+  wiki: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 14 categories. Default: 0.
+   * Example: 0
+   */
+  namespace?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 99. Default: 99.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.search_wiki_pages`: Search one wiki's pages by keyword. */
+export class FandomSearchWikiPages {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Search one wiki's pages by keyword.
+   *
+   * Returns the pages of a public Fandom wiki that match your words, best match first, from the wiki's name or
+   * link, on any language edition. Each page has its id, title, link, type, namespace, size, word count and when
+   * it was last edited. Pages follow each other without the rows skipped and repeated by Fandom's own page
+   * offsets.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 99 items per page (the wiki's own search ranking, best match first); `page.next_cursor` continues
+   * the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<WikiPage>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomSearchWikiPagesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<WikiPage>>;
+  list(params: FandomSearchWikiPagesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WikiPage>>>;
+  list(params: FandomSearchWikiPagesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WikiPage>>> {
+    return this.#core._list<WikiPage>("/v1/fandom/search_wiki_pages", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.fandom.searchWikiPages.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<WikiPage>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomSearchWikiPagesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WikiPage>;
+  iterate(params: FandomSearchWikiPagesParams, options?: IterateOptions): Paginator<PartialModel<WikiPage>>;
+  iterate(params: FandomSearchWikiPagesParams, options?: IterateOptions): Paginator<PartialModel<WikiPage>> {
+    return this.#core._iterate<WikiPage>("/v1/fandom/search_wiki_pages", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.wiki` (GET /v1/fandom/wiki). */
+export interface FandomWikiParams {
+  /**
+   * A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its root, a
+   * language edition (fortnite.fandom.com/de) or its Special:Statistics page. Legacy wikia.com and gamepedia.com
+   * links work too. At most 2048 characters. Example: https://fortnite.fandom.com
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `fandom.wiki`: Wiki stats, admins, language and Discussions activity. */
+export class FandomWiki {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Wiki stats, admins, language and Discussions activity.
+   *
+   * Returns a public Fandom wiki from its name or link, in any language edition, with its admins and its page,
+   * edit and active user counts. It also has the title, main page, language, license, logo and creation date, and
+   * its Discussions categories and totals. Flags say whether the wiki has Discussions, article comments and
+   * portable infoboxes.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Community>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: FandomWikiParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Community>>;
+  get(params: FandomWikiParams, options?: RequestOptions): Promise<Result<PartialModel<Community>>>;
+  get(params: FandomWikiParams, options?: RequestOptions): Promise<Result<PartialModel<Community>>> {
+    return this.#core._get<Community>("/v1/fandom/wiki", { ...params }, options);
+  }
+}
+
+/** Params of `fandom.wiki_activity` (GET /v1/fandom/wiki_activity). */
+export interface FandomWikiActivityParams {
+  /**
+   * A Fandom wiki: its name (fortnite, fortnite/de for a language edition), its host, a link to it
+   * (fortnite.fandom.com/de) or to its Special:RecentChanges page, in any language. Legacy wikia.com and
+   * gamepedia.com links too. At most 2048 characters. Example: https://fortnite.fandom.com
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Fandom keeps a wiki's changes for a limited time (90 days on most wikis): an older since returns all it
+   * keeps. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * all: every change. edit: edits to existing pages. new: pages created. log: log entries (uploads, deletions,
+   * moves, protections, blocks, rights changes). One of: all, edit, new, log. Default: all. Example: edit
+   */
+  type?: "all" | "edit" | "new" | "log";
+  /**
+   * Only changes to pages in these namespaces, by number, comma-separated: 0 articles, 1 talk, 2 user pages, 6
+   * files, 10 templates, 14 categories, 500 blogs. Omit for every namespace. Example: 0
+   */
+  namespace?: string;
+  /**
+   * include: changes by bot accounts too. exclude: none by bots. only: only bots' changes. One of: include,
+   * exclude, only. Default: include.
+   */
+  bots?: "include" | "exclude" | "only";
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.wiki_activity`: A wiki's edits, new pages, uploads and log entries. */
+export class FandomWikiActivity {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * A wiki's edits, new pages, uploads and log entries.
+   *
+   * Returns a public Fandom wiki's recent changes, newest first, from the wiki's name or link, in any language
+   * edition. Each edit, new page or log entry has its editor, page, edit summary and time. Revision IDs, the
+   * page's size before and after, minor and bot flags and edit tags come with it.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 500 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Activity>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomWikiActivityParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Activity>>;
+  list(params: FandomWikiActivityParams, options?: RequestOptions): Promise<ListResult<PartialModel<Activity>>>;
+  list(params: FandomWikiActivityParams, options?: RequestOptions): Promise<ListResult<PartialModel<Activity>>> {
+    return this.#core._list<Activity>("/v1/fandom/wiki_activity", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.fandom.wikiActivity.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Activity>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomWikiActivityParams & { fields?: undefined }, options?: IterateOptions): Paginator<Activity>;
+  iterate(params: FandomWikiActivityParams, options?: IterateOptions): Paginator<PartialModel<Activity>>;
+  iterate(params: FandomWikiActivityParams, options?: IterateOptions): Paginator<PartialModel<Activity>> {
+    return this.#core._iterate<Activity>("/v1/fandom/wiki_activity", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.wiki_page` (GET /v1/fandom/wiki_page). */
+export interface FandomWikiPageParams {
+  /**
+   * A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+   * (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, its index.php?title= or ?curid= link, or its id
+   * (fortnite:11594). At most 2048 characters. Example: https://fortnite.fandom.com/wiki/Peely
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /** Also return the page's rendered HTML in html, at the same price. Without it, html is null. Example: false */
+  include_html?: boolean;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `fandom.wiki_page`: Article text, wikitext and infoboxes as fields. */
+export class FandomWikiPage {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Article text, wikitext and infoboxes as fields.
+   *
+   * Returns a public Fandom wiki page from its link, in any language edition, with its readable text and wikitext.
+   * Its infoboxes come as labeled fields, with its headings, categories, links, other languages and its last edit:
+   * when, by whom and the edit summary.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<WikiPage>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: FandomWikiPageParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<WikiPage>>;
+  get(params: FandomWikiPageParams, options?: RequestOptions): Promise<Result<PartialModel<WikiPage>>>;
+  get(params: FandomWikiPageParams, options?: RequestOptions): Promise<Result<PartialModel<WikiPage>>> {
+    return this.#core._get<WikiPage>("/v1/fandom/wiki_page", { ...params }, options);
+  }
+}
+
+/** Params of `fandom.wiki_page_comments` (GET /v1/fandom/wiki_page_comments). */
+export interface FandomWikiPageCommentsParams {
+  /**
+   * A Fandom wiki page's link (fortnite.fandom.com/wiki/Peely), on any language edition
+   * (fortnite.fandom.com/de/wiki/…) or legacy wikia.com host, a comment's link (…/wiki/Peely?commentId=…), its
+   * index.php?title= or ?curid= link, or its id (fortnite:11594). At most 2048 characters. Example:
+   * https://blox-fruits.fandom.com/wiki/Swords
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 200. Default: 200.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.wiki_page_comments`: Comments on a wiki page with replies and upvotes. */
+export class FandomWikiPageComments {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Comments on a wiki page with replies and upvotes.
+   *
+   * Returns the comments under a Fandom wiki page from its link, newest first, each followed by its replies, in
+   * any language edition. Each comment has its text, author, posting time, upvotes, reply count, images, mentions
+   * and links, and whether it was edited.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 200 items per page (Newest comments first, each followed by its replies, oldest first);
+   * `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomWikiPageCommentsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Comment>>;
+  list(params: FandomWikiPageCommentsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>>;
+  list(params: FandomWikiPageCommentsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Comment>>> {
+    return this.#core._list<Comment>("/v1/fandom/wiki_page_comments", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.fandom.wikiPageComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Comment>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomWikiPageCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
+  iterate(params: FandomWikiPageCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
+  iterate(params: FandomWikiPageCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
+    return this.#core._iterate<Comment>("/v1/fandom/wiki_page_comments", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.wiki_pages` (GET /v1/fandom/wiki_pages). */
+export interface FandomWikiPagesParams {
+  /**
+   * A Fandom wiki: its name (fortnite, or fortnite/de for a language edition), its host, or a link to its root or
+   * a language edition (fortnite.fandom.com/de). Legacy wikia.com and gamepedia.com links work too. At most 2048
+   * characters. Example: https://fortnite.fandom.com
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * List this category's members instead of every page: its name (Outfits or Category:Outfits; Kategorie:Outfits
+   * on the German edition), or its page's link. At most 1024 characters.
+   */
+  category?: string;
+  /**
+   * With category, only its members of one kind. page: every page but categories and files. category: its
+   * subcategories. file: its files. all: every member. One of: all, page, category, file. Default: all. Example:
+   * page
+   */
+  type?: "all" | "page" | "category" | "file";
+  /**
+   * Only pages in this namespace, by number: 0 articles, 2 user pages, 6 files, 10 templates, 14 categories.
+   * Default: 0, or every namespace with category. Example: 0
+   */
+  namespace?: string;
+  /** Only pages whose title starts with this text (Peel). Not with category. At most 255 characters. */
+  prefix?: string;
+  /** Also list redirects. Not with category, whose list has every member. Example: false */
+  include_redirects?: boolean;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 500. Default: 500.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.wiki_pages`: Every page of a wiki, or a category's members. */
+export class FandomWikiPages {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Every page of a wiki, or a category's members.
+   *
+   * Returns a public Fandom wiki's pages in title order, or the members of one of its categories, on any language
+   * edition. Each page has its id, title, link, type and namespace; a category's members also have when they
+   * joined it. Filter by namespace or title prefix, and leave out or include redirects.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 500 items per page (by title, in code point order with a space read as an underscore (digits and
+   * most punctuation before capitals, capitals before lowercase); with category, the category's own order: its
+   * pages, then its subcategories, then its files, each by sort key (the title in capitals unless the page sets
+   * its own)); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<WikiPage>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomWikiPagesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<WikiPage>>;
+  list(params: FandomWikiPagesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WikiPage>>>;
+  list(params: FandomWikiPagesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WikiPage>>> {
+    return this.#core._list<WikiPage>("/v1/fandom/wiki_pages", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.fandom.wikiPages.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<WikiPage>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomWikiPagesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WikiPage>;
+  iterate(params: FandomWikiPagesParams, options?: IterateOptions): Paginator<PartialModel<WikiPage>>;
+  iterate(params: FandomWikiPagesParams, options?: IterateOptions): Paginator<PartialModel<WikiPage>> {
+    return this.#core._iterate<WikiPage>("/v1/fandom/wiki_pages", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.wiki_posts` (GET /v1/fandom/wiki_posts). */
+export interface FandomWikiPostsParams {
+  /**
+   * A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, or its Discussions link
+   * (fortnite.fandom.com/f). A category's link (/f?catId=…) lists that category, in the link's sort unless sort is
+   * hot or oldest. At most 2048 characters. Example: https://fortnite.fandom.com
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * Order of the results. newest: Fandom's Latest. hot: Fandom's Trending, recent threads with the most replies
+   * and upvotes first. One of: newest, oldest, hot. Default: newest.
+   */
+  sort?: "newest" | "oldest" | "hot";
+  /**
+   * Only the threads of one Discussions category, by its ID: any post's platform_specific.fandom.forum.id. Omit
+   * for every category. At most 20 characters. Example: 3100000000000000016
+   */
+  forum?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.wiki_posts`: Discussions threads with text, images, polls and replies. */
+export class FandomWikiPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Discussions threads with text, images, polls and replies.
+   *
+   * Returns a Fandom wiki's Discussions threads from its name or link, newest, oldest or trending first, in any
+   * language edition. Each thread has its title, text, images, poll, author, upvotes and reply count, its category
+   * and the wiki pages it is tagged with. Filter by category with forum, and by time with since and until.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomWikiPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: FandomWikiPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: FandomWikiPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/fandom/wiki_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.fandom.wikiPosts.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomWikiPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: FandomWikiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: FandomWikiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/fandom/wiki_posts", { ...params }, 1, options);
+  }
+}
+
+/** Params of `fandom.wiki_recent_posts` (GET /v1/fandom/wiki_recent_posts). */
+export interface FandomWikiRecentPostsParams {
+  /**
+   * A Fandom wiki: its name (fortnite; fortnite/de for a language edition), host or link, its Discussions link or
+   * its Special:SocialActivity page. At most 2048 characters. Example: https://fortnite.fandom.com
+   */
+  url: string;
+  /** Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Example: en */
+  lang?: string;
+  /**
+   * all: every new post. forum: Discussions threads and replies. article_comment: comments on wiki pages and their
+   * replies. wall: Message Wall posts. One of: all, forum, article_comment, wall. Default: all. Example: forum
+   */
+  type?: "all" | "forum" | "article_comment" | "wall";
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 40. Default: 40.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `fandom.wiki_recent_posts`: New posts, replies, article comments, wall posts. */
+export class FandomWikiRecentPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * New posts, replies, article comments, wall posts.
+   *
+   * Returns every new post on a Fandom wiki, newest first, from its name or link, in any language edition.
+   * Discussions threads and replies, article comments and Message Wall posts each come with text, images, poll,
+   * author, upvotes and where they were posted. Filter by kind with type, and by time with since and until.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 40 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FandomWikiRecentPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: FandomWikiRecentPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: FandomWikiRecentPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/fandom/wiki_recent_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.fandom.wikiRecentPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FandomWikiRecentPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: FandomWikiRecentPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: FandomWikiRecentPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/fandom/wiki_recent_posts", { ...params }, 1, options);
+  }
+}
+
+/**
+ * Fandom endpoints.
+ *
+ * Public Fandom wikis, each a community with its own pages and forums: its title, main page, language, license,
+ * admins and moderators, its page, article, edit and file counts, its active users and its Discussions activity,
+ * by wiki name or link, in any language edition. Its Discussions posts too, newest or trending first, with their
+ * text, images, polls, upvotes and reply counts, and the comments that reply to each. Its wiki pages come with
+ * their readable text, wikitext, infoboxes as fields and their last edit.
+ */
+export class Fandom {
+  /** `fandom.comments`: Thread replies with text, author and upvotes. */
+  readonly comments: FandomComments;
+  /** `fandom.post`: Discussions thread with text, images, poll and upvotes. */
+  readonly post: FandomPost;
+  /** `fandom.search_wiki_pages`: Search one wiki's pages by keyword. */
+  readonly searchWikiPages: FandomSearchWikiPages;
+  /** `fandom.wiki`: Wiki stats, admins, language and Discussions activity. */
+  readonly wiki: FandomWiki;
+  /** `fandom.wiki_activity`: A wiki's edits, new pages, uploads and log entries. */
+  readonly wikiActivity: FandomWikiActivity;
+  /** `fandom.wiki_page`: Article text, wikitext and infoboxes as fields. */
+  readonly wikiPage: FandomWikiPage;
+  /** `fandom.wiki_page_comments`: Comments on a wiki page with replies and upvotes. */
+  readonly wikiPageComments: FandomWikiPageComments;
+  /** `fandom.wiki_pages`: Every page of a wiki, or a category's members. */
+  readonly wikiPages: FandomWikiPages;
+  /** `fandom.wiki_posts`: Discussions threads with text, images, polls and replies. */
+  readonly wikiPosts: FandomWikiPosts;
+  /** `fandom.wiki_recent_posts`: New posts, replies, article comments, wall posts. */
+  readonly wikiRecentPosts: FandomWikiRecentPosts;
+  constructor(core: Core) {
+    this.comments = new FandomComments(core);
+    this.post = new FandomPost(core);
+    this.searchWikiPages = new FandomSearchWikiPages(core);
+    this.wiki = new FandomWiki(core);
+    this.wikiActivity = new FandomWikiActivity(core);
+    this.wikiPage = new FandomWikiPage(core);
+    this.wikiPageComments = new FandomWikiPageComments(core);
+    this.wikiPages = new FandomWikiPages(core);
+    this.wikiPosts = new FandomWikiPosts(core);
+    this.wikiRecentPosts = new FandomWikiRecentPosts(core);
   }
 }
 
