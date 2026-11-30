@@ -2602,6 +2602,85 @@ export class CosmosProfile {
   }
 }
 
+/** Params of `cosmos.search_collections` (GET /v1/cosmos/search_collections). */
+export interface CosmosSearchCollectionsParams {
+  /**
+   * Words to find in Cosmos collection titles, such as architecture or mid-century modern; case doesn't matter. Or
+   * a link to Cosmos's collection search (cosmos.so/search/collections/<words>). At most 300 characters. Example:
+   * architecture
+   */
+  query: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `cosmos.search_collections`: Collections by keyword with exact counts. */
+export class CosmosSearchCollections {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Collections by keyword with exact counts.
+   *
+   * Searches Cosmos's public collections by keyword, a page at a time, in Cosmos's best-match order. Each has its
+   * title, link, cover, owner, exact element and follower counts, collaborators, sub-collection count and last
+   * change. A query no collection title matches is an empty page.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (Cosmos's best match for the query (its search ranking)); `page.next_cursor`
+   * continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: CosmosSearchCollectionsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Playlist>>;
+  list(params: CosmosSearchCollectionsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>>;
+  list(params: CosmosSearchCollectionsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>> {
+    return this.#core._list<Playlist>("/v1/cosmos/search_collections", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.cosmos.searchCollections.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: CosmosSearchCollectionsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Playlist>;
+  iterate(params: CosmosSearchCollectionsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>>;
+  iterate(params: CosmosSearchCollectionsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>> {
+    return this.#core._iterate<Playlist>("/v1/cosmos/search_collections", { ...params }, 1, options);
+  }
+}
+
 /** Params of `cosmos.search_posts` (GET /v1/cosmos/search_posts). */
 export interface CosmosSearchPostsParams {
   /**
@@ -2727,6 +2806,8 @@ export class Cosmos {
   readonly posts: CosmosPosts;
   /** `cosmos.profile`: Exact followers, elements and collections. */
   readonly profile: CosmosProfile;
+  /** `cosmos.search_collections`: Collections by keyword with exact counts. */
+  readonly searchCollections: CosmosSearchCollections;
   /** `cosmos.search_posts`: Saved pictures, videos and products by keyword. */
   readonly searchPosts: CosmosSearchPosts;
   constructor(core: Core) {
@@ -2736,6 +2817,7 @@ export class Cosmos {
     this.post = new CosmosPost(core);
     this.posts = new CosmosPosts(core);
     this.profile = new CosmosProfile(core);
+    this.searchCollections = new CosmosSearchCollections(core);
     this.searchPosts = new CosmosSearchPosts(core);
   }
 }
