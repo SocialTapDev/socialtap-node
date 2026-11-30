@@ -9529,7 +9529,8 @@ export interface Account {
   available: number;
   /**
    * credits.low fires (event and email) when a request takes the balance from above this to at or below it; null
-   * when off.
+   * when off. Until a person sets it, an account that has never paid has one before its free credits run out, and
+   * a purchase sets one from its size.
    */
   low_balance_threshold: number | null;
   /**
