@@ -10274,10 +10274,11 @@ export interface CreditTransaction {
    * grant: free credits (signup) or a goodwill grant; promo: a promo code's credits; purchase: a credit pack;
    * plan: a monthly plan's credits added, or what was left of them ended at renewal; usage: credits spent, rolled
    * up per hour; adjustment: a correction by support, unspent credits of a refunded or disputed purchase taken
-   * back, or given back when a dispute is won. New values may be added. Known values: grant, promo, purchase,
-   * plan, usage, adjustment.
+   * back, or given back when a dispute is won; affiliate: credits earned on what an account you referred paid, or
+   * taken back when that payment was refunded or disputed. New values may be added. Known values: grant, promo,
+   * purchase, plan, usage, adjustment, affiliate.
    */
-  type: "grant" | "promo" | "purchase" | "plan" | "usage" | "adjustment" | (string & {});
+  type: "grant" | "promo" | "purchase" | "plan" | "usage" | "adjustment" | "affiliate" | (string & {});
   /** Credits added (positive) or spent (negative). */
   credits: number;
   /**
@@ -11124,8 +11125,8 @@ export interface UsageRateQuery {
 
 /** A request's params or body (gateway routes). */
 export interface CreditTransactionsQuery {
-  /** Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment. */
-  type?: "grant" | "promo" | "purchase" | "plan" | "usage" | "adjustment";
+  /** Only this kind. Known values: grant, promo, purchase, plan, usage, adjustment, affiliate. */
+  type?: "grant" | "promo" | "purchase" | "plan" | "usage" | "adjustment" | "affiliate";
   /** Created at or after: RFC 3339 or a date (UTC). */
   since?: string;
   /** Created before: RFC 3339 or a date (UTC). */
