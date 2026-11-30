@@ -284,4 +284,12 @@ test("iterate follows cursors and stops at the end, max_pages or max_credits", a
   const none = client._iterate<number>("/v1/test/list", {}, 5, { maxCredits: 4 });
   assert.deepEqual(await none.toArray(), []);
   assert.equal(none.stopReason, "max_credits");
+
+  // A page whose price an opt-in param raises (fill=true) counts at its base without it, at its ceiling with it.
+  const optIn = { base: 1, optIn: { fill: 5 } };
+  mock.reply(page({ has_more: false, next_cursor: null, next_cursor_expires_at: null }, "1"));
+  const unfilled = client._iterate<number>("/v1/test/list", { fill: "false" }, optIn, { maxCredits: 4 });
+  assert.deepEqual([(await unfilled.toArray()).length, unfilled.stopReason], [2, "end"]);
+  const filled = client._iterate<number>("/v1/test/list", { fill: "true" }, optIn, { maxCredits: 4 });
+  assert.deepEqual([await filled.toArray(), filled.stopReason], [[], "max_credits"]);
 });

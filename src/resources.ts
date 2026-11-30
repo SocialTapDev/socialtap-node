@@ -3898,7 +3898,8 @@ export class FacebookSearchGroups {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.searchGroups.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -3908,7 +3909,7 @@ export class FacebookSearchGroups {
   iterate(params: FacebookSearchGroupsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchGroupsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchGroupsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_groups", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_groups", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -4227,7 +4228,8 @@ export class FacebookSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -4237,7 +4239,7 @@ export class FacebookSearchPosts {
   iterate(params: FacebookSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_posts", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -4325,7 +4327,7 @@ export class FacebookSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.facebook.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -4335,7 +4337,7 @@ export class FacebookSearchProfiles {
   iterate(params: FacebookSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_profiles", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -8949,7 +8951,7 @@ export class InstagramSearchPlaces {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchPlaces.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -8959,7 +8961,7 @@ export class InstagramSearchPlaces {
   iterate(params: InstagramSearchPlacesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_places", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_places", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -9126,7 +9128,7 @@ export class InstagramSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -9136,7 +9138,7 @@ export class InstagramSearchProfiles {
   iterate(params: InstagramSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_profiles", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -9218,7 +9220,7 @@ export class InstagramSearchSounds {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchSounds.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -9228,7 +9230,7 @@ export class InstagramSearchSounds {
   iterate(params: InstagramSearchSoundsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_sounds", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_sounds", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -11941,7 +11943,8 @@ export class LinkedInSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -11951,7 +11954,7 @@ export class LinkedInSearchPosts {
   iterate(params: LinkedInSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: LinkedInSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: LinkedInSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/linkedin/search_posts", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/linkedin/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -12039,7 +12042,7 @@ export class LinkedInSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.linkedin.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -12049,7 +12052,7 @@ export class LinkedInSearchProfiles {
   iterate(params: LinkedInSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: LinkedInSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: LinkedInSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/linkedin/search_profiles", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/linkedin/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -16457,7 +16460,7 @@ export class TelegramSearchChannels {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.telegram.searchChannels.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 51 credits).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -16467,7 +16470,7 @@ export class TelegramSearchChannels {
   iterate(params: TelegramSearchChannelsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TelegramSearchChannelsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TelegramSearchChannelsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/telegram/search_channels", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/telegram/search_channels", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -18569,7 +18572,8 @@ export class TikTokSearchHashtags {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchHashtags.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -18579,7 +18583,7 @@ export class TikTokSearchHashtags {
   iterate(params: TikTokSearchHashtagsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_hashtags", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_hashtags", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -18749,7 +18753,8 @@ export class TikTokSearchProfiles {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchProfiles.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -18759,7 +18764,7 @@ export class TikTokSearchProfiles {
   iterate(params: TikTokSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_profiles", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -18839,7 +18844,8 @@ export class TikTokSearchSounds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchSounds.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -18849,7 +18855,7 @@ export class TikTokSearchSounds {
   iterate(params: TikTokSearchSoundsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_sounds", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_sounds", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -19013,7 +19019,8 @@ export class TikTokSearchTop {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchTop.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -19023,7 +19030,7 @@ export class TikTokSearchTop {
   iterate(params: TikTokSearchTopParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchTopParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchTopParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_top", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_top", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -21500,7 +21507,8 @@ export class XSearchCommunities {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchCommunities.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21510,7 +21518,7 @@ export class XSearchCommunities {
   iterate(params: XSearchCommunitiesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchCommunitiesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchCommunitiesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_communities", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_communities", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -21683,7 +21691,8 @@ export class XSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchPosts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21693,7 +21702,7 @@ export class XSearchPosts {
   iterate(params: XSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_posts", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -21773,7 +21782,8 @@ export class XSearchProfiles {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchProfiles.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 51 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
+   * fill=true).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21783,7 +21793,7 @@ export class XSearchProfiles {
   iterate(params: XSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_profiles", { ...params }, 51, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
   }
 }
 
@@ -22160,6 +22170,59 @@ export class YouTubeComments {
   }
 }
 
+/** Params of `youtube.download` (GET /v1/youtube/download). */
+export interface YouTubeDownloadParams {
+  /**
+   * A YouTube video, short or live link (youtube.com/watch?v=<id>, youtu.be/<id>, /shorts/<id>, /live/<id>,
+   * /embed/<id>, /v/<id>, /e/<id>, an attribution_link; m., music., gaming. or youtube-nocookie.com hosts) or an
+   * 11-character video ID. At most 2048 characters. Example: https://www.youtube.com/shorts/3cWm9B_0_kI
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `youtube.download`: MP4 and audio files of shorts and videos. */
+export class YouTubeDownload {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * MP4 and audio files of shorts and videos.
+   *
+   * Returns direct download links for a public YouTube short, video or live replay, from its link or video ID. You
+   * get an MP4 with sound, the sharpest video stream and the audio streams, each with its size, resolution, codec
+   * and link expiry. The title, channel and publish time come too, and every link is checked to download whole.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Download>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: YouTubeDownloadParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Download>>;
+  get(params: YouTubeDownloadParams, options?: RequestOptions): Promise<Result<PartialModel<Download>>>;
+  get(params: YouTubeDownloadParams, options?: RequestOptions): Promise<Result<PartialModel<Download>>> {
+    return this.#core._get<Download>("/v1/youtube/download", { ...params }, options);
+  }
+}
+
 /** Params of `youtube.engagement` (GET /v1/youtube/engagement). */
 export interface YouTubeEngagementParams {
   /**
@@ -22314,9 +22377,9 @@ export class YouTubeHashtagPosts {
 export interface YouTubePlaylistParams {
   /**
    * A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its embed
-   * (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…,
-   * YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
-   * https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+   * (youtube.com/embed/videoseries?list=…), a video's link opened in it (watch?v=…&list=…, youtu.be/…?list=…) or
+   * its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048
+   * characters. Example: https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
    */
   url: string;
   /**
@@ -22368,9 +22431,9 @@ export class YouTubePlaylist {
 export interface YouTubePlaylistPostsParams {
   /**
    * A YouTube playlist: its link (youtube.com/playlist?list=…, also on m. and music.youtube.com), its embed
-   * (youtube.com/embed/videoseries?list=…) or its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…,
-   * YouTube Music's RDCLAK5uy_…). At most 2048 characters. Example:
-   * https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
+   * (youtube.com/embed/videoseries?list=…), a video's link opened in it (watch?v=…&list=…, youtu.be/…?list=…) or
+   * its list ID (PL…, a channel's uploads UU…, an album OLAK5uy_…, YouTube Music's RDCLAK5uy_…). At most 2048
+   * characters. Example: https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI
    */
   url: string;
   /**
@@ -22538,6 +22601,13 @@ export interface YouTubePostParams {
    */
   url: string;
   /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The title and
+   * description in this language, each one the uploader translated; otherwise the video's own. One of YouTube's
+   * languages (en, es, pt, ja, ko, zh-TW, …). language is set to it when the description comes back translated,
+   * and is null otherwise. Example: es
+   */
+  lang?: string;
+  /**
    * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
    * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
    */
@@ -22566,11 +22636,9 @@ export class YouTubePost {
   /**
    * Video, short or community post with exact counts.
    *
-   * Returns a public YouTube video, short or live stream with its exact view, like and comment counts. It also has
-   * the title, description with its hashtags and links, exact publish time, length, thumbnail, the channel and any
-   * collaborating channels, and YouTube's category, tags, chapters and stream times. is_sponsored is YouTube's
-   * paid-promotion label; the sponsor is named only in the description. A community post's link returns the post:
-   * its text, images, poll or quiz, and exact counts.
+   * Returns a public YouTube video, short or live stream with its exact view, like and comment counts. It adds the
+   * title, description, publish time, length, spoken language, channel, collaborators, tags, chapters and
+   * YouTube's paid-promotion label. A community post's link returns the post with its images and poll.
    *
    * Cost: 1 credit. Failed requests and cache hits are free.
    *
@@ -22604,6 +22672,12 @@ export interface YouTubePostRelatedPostsParams {
    * time (exclusive); each page is filtered. Example: 2026-10-08
    */
   until?: string;
+  /**
+   * true reads each video on the page for its exact published_at, views, likes, comments, description, length,
+   * category and tags, at a higher price. One it can't read stays as listed, named in a partial_data warning. One
+   * of: true, false. Example: true
+   */
+  fill?: "true" | "false";
   /**
    * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
    * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
@@ -22641,11 +22715,12 @@ export class YouTubePostRelatedPosts {
    * Videos YouTube recommends next, with views.
    *
    * Returns the videos YouTube recommends beside a video, short or live stream, from its link or ID, a page at a
-   * time. Each has its title, view count, upload time, length, channel with its handle and verification badge, and
-   * whether it is live now. A deleted video returns not_found, a private or age-restricted one
-   * private_or_unavailable.
+   * time. Each has its title, view count, upload time, length, channel and whether it is live now, and with
+   * fill=true its likes, comments, description and exact counts. A deleted video returns not_found, a private or
+   * age-restricted one private_or_unavailable.
    *
-   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
+   * cache hits are free.
    *
    * Lists up to 50 items per page (YouTube's up-next order for a signed-out viewer, which changes between
    * requests); `page.next_cursor` continues the list. An empty page with has_more is not the end.
@@ -22662,9 +22737,10 @@ export class YouTubePostRelatedPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.youtube.postRelatedPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 5 with fill=true).
    *
-   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
+   * cache hits are free.
    *
    * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
    * absent.
@@ -22672,7 +22748,7 @@ export class YouTubePostRelatedPosts {
   iterate(params: YouTubePostRelatedPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/post_related_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/post_related_posts", { ...params }, { base: 1, optIn: { fill: 5 } }, options);
   }
 }
 
@@ -22706,6 +22782,12 @@ export interface YouTubePostsParams {
    * 2026-10-08
    */
   until?: string;
+  /**
+   * true reads each video on the page for its exact published_at, views, likes, comments, description, length,
+   * category and tags, at a higher price. One it can't read stays as listed, named in a partial_data warning. One
+   * of: true, false. Example: true
+   */
+  fill?: "true" | "false";
   /**
    * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
    * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
@@ -22743,11 +22825,12 @@ export class YouTubePosts {
    * Videos, shorts and live streams of a channel.
    *
    * Returns a public YouTube channel's videos, shorts or live streams, a page at a time, newest, oldest or most
-   * viewed first. Each has its link, title, thumbnail and view count, exact for videos and streams, and videos
-   * their length and upload day. The newest 15, or the 15 most viewed, also have exact upload times, likes and
-   * descriptions.
+   * viewed first. Each has its link, title, thumbnail and view count, and videos their length and upload day. The
+   * newest or most viewed 15 also have exact upload times, likes and descriptions, and with fill=true every video
+   * has them.
    *
-   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
+   * cache hits are free.
    *
    * Lists up to 48 items per page (newest first); `page.next_cursor` continues the list. An empty page with
    * has_more is not the end.
@@ -22763,9 +22846,11 @@ export class YouTubePosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 5 with
+   * fill=true).
    *
-   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
+   * cache hits are free.
    *
    * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
    * absent.
@@ -22773,7 +22858,7 @@ export class YouTubePosts {
   iterate(params: YouTubePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/posts", { ...params }, { base: 1, optIn: { fill: 5 } }, options);
   }
 }
 
@@ -23297,9 +23382,9 @@ export class YouTubeSearchSuggestions {
 /** Params of `youtube.sound_posts` (GET /v1/youtube/sound_posts). */
 export interface YouTubeSoundPostsParams {
   /**
-   * A YouTube sound link (youtube.com/source/<id>/shorts, the page a Short's sound opens, with or without ?bp=) or
-   * the sound's ID: the 11-character ID of the video its audio comes from. Not a Short's link. At most 2048
-   * characters. Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
+   * A YouTube sound link (youtube.com/source/<id>/shorts, with or without ?bp=), its ID, or a Short's or video's
+   * link, read as the sound it uses. A sound's ID is its source video's 11-character ID. At most 2048 characters.
+   * Example: https://www.youtube.com/source/nmzVcXXOD2g/shorts
    */
   url: string;
   /**
@@ -23338,9 +23423,9 @@ export class YouTubeSoundPosts {
   /**
    * Shorts that use a sound, with views and channels.
    *
-   * Returns the YouTube Shorts that use a sound, a page at a time, in YouTube's order, from the sound's link or
-   * ID. Each Short has its title, hashtags, channel ID and view count, and names the sound with its title and
-   * page.
+   * Returns the YouTube Shorts that use a sound, a page at a time, in YouTube's order, from the sound's link or ID
+   * or a Short's link. Each Short has its title, hashtags, channel ID and view count, and names the sound with its
+   * title and page.
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23478,7 +23563,8 @@ export interface YouTubeTranscriptParams {
   /**
    * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The caption track's
    * language: the creator's track in it, else the auto-generated one (en matches en-US). One the video lacks
-   * returns no_transcript listing those it has; nothing is translated. Omit for the spoken language. Example: en
+   * returns no_transcript listing those it has; nothing is translated. Omit for the original audio's language
+   * where YouTube marks it, else the uploader's default track; never a dub's. Example: en
    */
   lang?: string;
   /**
@@ -23630,16 +23716,18 @@ export class YouTubeTrendingPosts {
  *
  * Public YouTube channel profiles with subscriber counts, and posts: any video, short or live stream with exact
  * view, like and comment counts, or a channel's uploads, newest or most popular first. Get a video's timed
- * transcript, from its captions or its audio, and its comments a page at a time. Engagement adds a channel's
- * views per upload, median views and posting cadence. Read any public playlist or podcast with its owner, video
- * count and exact views. Search YouTube by keyword for videos, shorts and live streams, or for channels, and get
- * the suggestions its search box shows for a query.
+ * transcript, from its captions or its audio, its comments a page at a time, and downloads of its files.
+ * Engagement adds a channel's views per upload, median views and posting cadence. Read any public playlist or
+ * podcast with its owner, video count and exact views. Search YouTube by keyword for videos, shorts and live
+ * streams, or for channels, and get the suggestions its search box shows for a query.
  */
 export class YouTube {
   /** `youtube.channel_posts`: Community posts of a channel: text, images, polls. */
   readonly channelPosts: YouTubeChannelPosts;
   /** `youtube.comments`: Newest or top first, with likes and reply counts. */
   readonly comments: YouTubeComments;
+  /** `youtube.download`: MP4 and audio files of shorts and videos. */
+  readonly download: YouTubeDownload;
   /** `youtube.engagement`: Views per upload, cadence and outlier videos. */
   readonly engagement: YouTubeEngagement;
   /** `youtube.hashtag_posts`: Videos and shorts under a hashtag with exact views. */
@@ -23679,6 +23767,7 @@ export class YouTube {
   constructor(core: Core) {
     this.channelPosts = new YouTubeChannelPosts(core);
     this.comments = new YouTubeComments(core);
+    this.download = new YouTubeDownload(core);
     this.engagement = new YouTubeEngagement(core);
     this.hashtagPosts = new YouTubeHashtagPosts(core);
     this.playlist = new YouTubePlaylist(core);

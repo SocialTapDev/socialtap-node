@@ -95,6 +95,23 @@ export type PartialModel<T> = T extends readonly (infer U)[] ? PartialModel<U>[]
 export type QueryValue = string | number | boolean | null | undefined;
 export type Query = Record<string, QueryValue>;
 
+/** @internal A list page's price ceiling without an opt-in param (base) and with each one set (optIn: param → credits). */
+export type PagePrice = { base: number; optIn: Record<string, number> };
+
+/** The values an opt-in param is off at (the API's own: anything else asks for it). */
+const OFF = new Set(["", "false", "0", "no"]);
+
+/** The most one page can cost for these params: an opt-in param left out or off doesn't count. */
+function pagePrice(params: Query, price: number | PagePrice): number {
+  if (typeof price === "number") return price;
+  let most = price.base;
+  for (const [name, credits] of Object.entries(price.optIn)) {
+    const v = params[name];
+    if (v !== undefined && v !== null && !OFF.has(String(v).trim().toLowerCase())) most = Math.max(most, credits);
+  }
+  return most;
+}
+
 /** A raw request (the extension point for routes without a generated method). */
 export interface RawRequest {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -220,9 +237,13 @@ export class Core {
     return this.#listResult<T, EnvelopeMeta>(r);
   }
 
-  /** @internal Auto-paginate a list endpoint; maxCreditsPerPage is the catalog's price ceiling of one page. */
-  _iterate<T>(path: string, params: Query, maxCreditsPerPage: number, options: IterateOptions = {}): Paginator<T> {
-    return new Paginator<T>((cursor) => this._list<T>(path, { ...params, cursor }, options), str(params.cursor) ?? undefined, maxCreditsPerPage, options);
+  /**
+   * @internal Auto-paginate a list endpoint; maxCreditsPerPage is the catalog's price ceiling of one page: a number, or
+   * the ceiling without an opt-in param (base) and with each one set (optIn: param → credits), for a price whose part
+   * is charged only with it (fill=true).
+   */
+  _iterate<T>(path: string, params: Query, maxCreditsPerPage: number | PagePrice, options: IterateOptions = {}): Paginator<T> {
+    return new Paginator<T>((cursor) => this._list<T>(path, { ...params, cursor }, options), str(params.cursor) ?? undefined, pagePrice(params, maxCreditsPerPage), options);
   }
 
   /**
