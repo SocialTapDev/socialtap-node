@@ -2195,6 +2195,551 @@ export class Bluesky {
   }
 }
 
+/** Params of `cosmos.collection` (GET /v1/cosmos/collection). */
+export interface CosmosCollectionParams {
+  /**
+   * The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+   * (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric ID. At
+   * most 2048 characters. Example: https://www.cosmos.so/cosmos/the-blue-zones
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `cosmos.collection`: Collection with exact elements and followers. */
+export class CosmosCollection {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Collection with exact elements and followers.
+   *
+   * Returns a public Cosmos collection from its link or ID, a collection inside another too. It has the exact
+   * element and follower counts, the owner, cover and description, the collaborators who add to it, its
+   * sub-collections' count and when it last changed. A collection Cosmos doesn't have is a not_found error, a
+   * private one private_or_unavailable.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: CosmosCollectionParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Playlist>>;
+  get(params: CosmosCollectionParams, options?: RequestOptions): Promise<Result<PartialModel<Playlist>>>;
+  get(params: CosmosCollectionParams, options?: RequestOptions): Promise<Result<PartialModel<Playlist>>> {
+    return this.#core._get<Playlist>("/v1/cosmos/collection", { ...params }, options);
+  }
+}
+
+/** Params of `cosmos.collection_posts` (GET /v1/cosmos/collection_posts). */
+export interface CosmosCollectionPostsParams {
+  /**
+   * The Cosmos collection: its link (cosmos.so/<username>/<collection>), a collection inside another
+   * (cosmos.so/<username>/<collection>/<sub-collection>), either's canvas or search view, or its numeric ID. At
+   * most 2048 characters. Example: https://www.cosmos.so/joris.kahl/teh-nerd-stuff
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `cosmos.collection_posts`: Elements in a collection with files and sources. */
+export class CosmosCollectionPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Elements in a collection with files and sources.
+   *
+   * Returns the elements in a public Cosmos collection or sub-collection, from its link or ID, page by page in the
+   * collection's own order. Each has every file, the page it came from and its creator, who saved it to Cosmos,
+   * and who added it to this collection and when. A missing collection is not_found, a private one
+   * private_or_unavailable.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (the collection's own order: the latest added first, unless its owner moved
+   * them); `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: CosmosCollectionPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: CosmosCollectionPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: CosmosCollectionPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/cosmos/collection_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.cosmos.collectionPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: CosmosCollectionPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: CosmosCollectionPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: CosmosCollectionPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/cosmos/collection_posts", { ...params }, 1, options);
+  }
+}
+
+/** Params of `cosmos.collections` (GET /v1/cosmos/collections). */
+export interface CosmosCollectionsParams {
+  /**
+   * The Cosmos account: its username, a link to its profile or a tab of it, a brand page (cosmos.so/brand/<name>,
+   * or brand/<name>), or its numeric ID. A username of digits alone needs its @. At most 2048 characters. Example:
+   * joris.kahl
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `cosmos.collections`: Every public collection of an account. */
+export class CosmosCollections {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Every public collection of an account.
+   *
+   * Returns the public collections a Cosmos account owns or adds to, page by page, from its username, profile
+   * link, brand page or ID. Each has its title, description, link, cover, owner, exact element and follower
+   * counts, collaborators, sub-collection count and last change. An account Cosmos doesn't have is not_found; one
+   * with no public collections is an empty page.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (the order the account's Collections tab shows: pinned collections first, then
+   * Cosmos's own recent-activity ranking (mostly, not strictly, by last update)); `page.next_cursor` continues the
+   * list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: CosmosCollectionsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Playlist>>;
+  list(params: CosmosCollectionsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>>;
+  list(params: CosmosCollectionsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Playlist>>> {
+    return this.#core._list<Playlist>("/v1/cosmos/collections", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.cosmos.collections.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Playlist>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: CosmosCollectionsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Playlist>;
+  iterate(params: CosmosCollectionsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>>;
+  iterate(params: CosmosCollectionsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>> {
+    return this.#core._iterate<Playlist>("/v1/cosmos/collections", { ...params }, 1, options);
+  }
+}
+
+/** Params of `cosmos.post` (GET /v1/cosmos/post). */
+export interface CosmosPostParams {
+  /**
+   * A Cosmos element's link (cosmos.so/e/<id>, its /canvas view, or a shop product's
+   * cosmos.so/product/<brand>/<id>) or its numeric ID. At most 2048 characters. Example:
+   * https://www.cosmos.so/e/547956585
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `cosmos.post`: Saved element with every file, source and saves. */
+export class CosmosPost {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Saved element with every file, source and saves.
+   *
+   * Returns a public Cosmos element (a saved picture, video, product, link or note) from its link or ID. It has
+   * every file, the page it came from and its creator, the exact save count and who saved it. Shop products add
+   * brand, price and stock; an element Cosmos hides is a not_found error.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: CosmosPostParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Post>>;
+  get(params: CosmosPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>>;
+  get(params: CosmosPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>> {
+    return this.#core._get<Post>("/v1/cosmos/post", { ...params }, options);
+  }
+}
+
+/** Params of `cosmos.posts` (GET /v1/cosmos/posts). */
+export interface CosmosPostsParams {
+  /**
+   * The Cosmos account: its username, a link to its profile or a tab of it, a brand page (cosmos.so/brand/<name>,
+   * or brand/<name>), or its numeric ID. A username of digits alone needs its @. At most 2048 characters. Example:
+   * joris.kahl
+   */
+  handle: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Compared with published_at, when each element was first saved to Cosmos. The list is not in time order,
+   * so since and until filter each page and never end the walk. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 100. Default: 100.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `cosmos.posts`: Every saved image, video and link of an account. */
+export class CosmosPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Every saved image, video and link of an account.
+   *
+   * Returns the public elements of a Cosmos account, page by page, from its username, profile link, brand page or
+   * ID. Each has its full-size images or video, the page it was saved from and its creator there, and a product's
+   * price and stock. A verified brand returns the products and pictures of its brand page.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 100 items per page (the order the account's profile shows, not by time); `page.next_cursor`
+   * continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: CosmosPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: CosmosPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: CosmosPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/cosmos/posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.cosmos.posts.iterate({...}))`. Starts
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: CosmosPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: CosmosPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: CosmosPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/cosmos/posts", { ...params }, 1, options);
+  }
+}
+
+/** Params of `cosmos.profile` (GET /v1/cosmos/profile). */
+export interface CosmosProfileParams {
+  /**
+   * The Cosmos account: its username, a link to its profile or a tab of it, a brand page (cosmos.so/brand/<name>,
+   * or brand/<name>), or its numeric ID. A username of digits alone needs its @. At most 2048 characters. Example:
+   * joris.kahl
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `cosmos.profile`: Exact followers, elements and collections. */
+export class CosmosProfile {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Exact followers, elements and collections.
+   *
+   * Returns a public Cosmos account from its username, profile link, brand page or ID. It has exact follower,
+   * following, element and collection counts, the bio, picture, website and linked accounts, and whether it is a
+   * verified brand or a Premium member. An account Cosmos doesn't have is a not_found error.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Profile>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: CosmosProfileParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Profile>>;
+  get(params: CosmosProfileParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>>;
+  get(params: CosmosProfileParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>> {
+    return this.#core._get<Profile>("/v1/cosmos/profile", { ...params }, options);
+  }
+}
+
+/** Params of `cosmos.search_posts` (GET /v1/cosmos/search_posts). */
+export interface CosmosSearchPostsParams {
+  /**
+   * Words to search Cosmos's elements for, matched by meaning, so related posts match too; case doesn't matter. Or
+   * a Cosmos search link (cosmos.so/search/elements/<words>, /search/products/<words>), with its filters. At most
+   * 300 characters. Example: architecture
+   */
+  query: string;
+  /**
+   * image: pictures. video: videos and gifs. link: saved web pages and their pictures. text: notes. product:
+   * Cosmos's shop products, each with its price and stock. One of: all, image, video, link, text, product.
+   * Default: all.
+   */
+  kind?: "all" | "image" | "video" | "link" | "text" | "product";
+  /**
+   * Only elements in this colour: a hex colour such as #c0392b, ff8800 or #f80. Not with kind text: notes have no
+   * colour. At most 7 characters. Example: #c0392b
+   */
+  color?: string;
+  /**
+   * Order of the results. relevance: Cosmos's best match. popular: Cosmos's Popular order. newest, oldest and
+   * popular sort Cosmos's best matches, a few hundred, so their walk ends sooner. One of: relevance, newest,
+   * oldest, popular. Default: relevance.
+   */
+  sort?: "relevance" | "newest" | "oldest" | "popular";
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `cosmos.search_posts`: Saved pictures, videos and products by keyword. */
+export class CosmosSearchPosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Saved pictures, videos and products by keyword.
+   *
+   * Searches Cosmos's public elements by keyword, a page at a time, by best match, newest, oldest or popular.
+   * Filter by kind (pictures, videos, links, notes or shop products) and colour. Each element has its files, when
+   * it was saved and by whom, the page it came from and its creator there, and a product's price and stock.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 50 items per page (Cosmos's relevance order (its search ranking)); `page.next_cursor` continues
+   * the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: CosmosSearchPostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: CosmosSearchPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: CosmosSearchPostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/cosmos/search_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.cosmos.searchPosts.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: CosmosSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: CosmosSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: CosmosSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/cosmos/search_posts", { ...params }, 1, options);
+  }
+}
+
+/**
+ * Cosmos endpoints.
+ *
+ * Cosmos profiles with their exact follower, following, element and collection counts, bio, links and brand
+ * page. Send a username, a profile link, a brand page or an account's ID. Elements (posts): the pictures,
+ * videos, products, links and notes people save, with every file, the source and its creator, the save count and
+ * who saved it. Collections, sub-collections too, with their owner, collaborators and exact element and follower
+ * counts, from a link or ID.
+ */
+export class Cosmos {
+  /** `cosmos.collection`: Collection with exact elements and followers. */
+  readonly collection: CosmosCollection;
+  /** `cosmos.collection_posts`: Elements in a collection with files and sources. */
+  readonly collectionPosts: CosmosCollectionPosts;
+  /** `cosmos.collections`: Every public collection of an account. */
+  readonly collections: CosmosCollections;
+  /** `cosmos.post`: Saved element with every file, source and saves. */
+  readonly post: CosmosPost;
+  /** `cosmos.posts`: Every saved image, video and link of an account. */
+  readonly posts: CosmosPosts;
+  /** `cosmos.profile`: Exact followers, elements and collections. */
+  readonly profile: CosmosProfile;
+  /** `cosmos.search_posts`: Saved pictures, videos and products by keyword. */
+  readonly searchPosts: CosmosSearchPosts;
+  constructor(core: Core) {
+    this.collection = new CosmosCollection(core);
+    this.collectionPosts = new CosmosCollectionPosts(core);
+    this.collections = new CosmosCollections(core);
+    this.post = new CosmosPost(core);
+    this.posts = new CosmosPosts(core);
+    this.profile = new CosmosProfile(core);
+    this.searchPosts = new CosmosSearchPosts(core);
+  }
+}
+
 /** Params of `facebook.ad` (GET /v1/facebook/ad). */
 export interface FacebookAdParams {
   /**

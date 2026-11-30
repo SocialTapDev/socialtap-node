@@ -29,6 +29,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "amazon",
             "applemusic",
             "bluesky",
+            "cosmos",
             "facebook",
             "github",
             "google",
@@ -86,6 +87,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "enum": [
             "applemusic",
             "bluesky",
+            "cosmos",
             "facebook",
             "hackernews",
             "instagram",
@@ -155,7 +157,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "list_posts",
     title: "Posts of a profile",
-    description: "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
+    description: "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Cosmos, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -163,6 +165,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
           "enum": [
             "bluesky",
+            "cosmos",
             "facebook",
             "instagram",
             "kwai",
@@ -276,7 +279,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "get_profile",
     title: "Profile by handle",
-    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Facebook, GitHub, Google, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
+    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -285,6 +288,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "enum": [
             "applemusic",
             "bluesky",
+            "cosmos",
             "facebook",
             "github",
             "google",
@@ -591,9 +595,63 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
+    name: "get_playlist",
+    title: "Playlist by link",
+    description: "Public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "enum": [
+            "cosmos",
+            "pinterest",
+            "spotify",
+            "x",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
     name: "search",
     title: "Search by query",
-    description: "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+    description: "Search a platform by query for ads, advertisers, albums, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions or top. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; github: issues, profiles, repositories; google: ads, profiles, suggestions; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, GitHub, Google, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -603,6 +661,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "amazon",
             "applemusic",
             "bluesky",
+            "cosmos",
             "facebook",
             "github",
             "google",
@@ -666,8 +725,8 @@ export const TOOLS: readonly ToolDefinition[] = [
             "price_desc",
             "newest",
             "popular",
-            "nearest",
             "oldest",
+            "nearest",
             "recent_activity",
             "most_comments",
             "spend"
@@ -934,6 +993,73 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
+    name: "list_playlist_posts",
+    title: "Playlist posts",
+    description: "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "enum": [
+            "cosmos",
+            "pinterest",
+            "tiktok",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "since": {
+          "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
     name: "list_community_posts",
     title: "Community posts",
     description: "The community posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -1063,72 +1189,6 @@ export const TOOLS: readonly ToolDefinition[] = [
         "limit": {
           "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
           "maximum": 36,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "url"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
-    name: "list_playlist_posts",
-    title: "Playlist posts",
-    description: "The playlist posts, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
-          "enum": [
-            "pinterest",
-            "tiktok",
-            "youtube"
-          ],
-          "type": "string"
-        },
-        "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "since": {
-          "description": "Only on TikTok. Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
-          "type": "string"
-        },
-        "until": {
-          "description": "Only on TikTok. Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
-          "type": "string"
-        },
-        "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
-          "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
@@ -4200,59 +4260,6 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
-    name: "get_playlist",
-    title: "Playlist by link",
-    description: "Public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass url: its link or ID. Price per successful call: 1 credit.",
-    inputSchema: {
-      "type": "object",
-      "properties": {
-        "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
-          "enum": [
-            "pinterest",
-            "spotify",
-            "x",
-            "youtube"
-          ],
-          "type": "string"
-        },
-        "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "detail": {
-          "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
-          "enum": [
-            "concise",
-            "full"
-          ],
-          "type": "string"
-        },
-        "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
-          "minimum": 1,
-          "type": "integer"
-        },
-        "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "url"
-      ],
-      "additionalProperties": false
-    },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
-  },
-  {
     name: "get_community",
     title: "Community by link",
     description: "Public communities people join and post in (subreddits, Facebook groups), with their description, rules, privacy and member count. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -5573,6 +5580,63 @@ export const TOOLS: readonly ToolDefinition[] = [
           "default": 50,
           "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
           "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "list_collections",
+    title: "Collections of a profile",
+    description: "The collections of a profile, a page per call: public playlists and collections of posts curated by an account, with their title, owner, cover and post count. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "enum": [
+            "cosmos"
+          ],
+          "type": "string"
+        },
+        "handle": {
+          "description": "The Cosmos account: its username, a link to its profile or a tab of it, a brand page (cosmos.so/brand/\u003cname\u003e, or brand/\u003cname\u003e), or its numeric ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "limit": {
+          "default": 100,
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
@@ -7305,6 +7369,13 @@ export const TOOLS: readonly ToolDefinition[] = [
                   "bluesky.posts",
                   "bluesky.profile",
                   "bluesky.search_posts",
+                  "cosmos.collection",
+                  "cosmos.collection_posts",
+                  "cosmos.collections",
+                  "cosmos.post",
+                  "cosmos.posts",
+                  "cosmos.profile",
+                  "cosmos.search_posts",
                   "facebook.ad",
                   "facebook.ad_transcript",
                   "facebook.ads",
@@ -7700,13 +7771,13 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_hashtag_posts" | "list_playlist_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_playlist" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_playlist_posts" | "list_community_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
  * kinds of data most platforms have, call_endpoint for every other endpoint, the docs and the account.
  */
-export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "search", "call_endpoint", "search_docs", "read_doc", "get_account", "buy_credits"];
+export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "search_docs", "read_doc", "get_account", "buy_credits"];
 
 /** The tools the server answers without an API key, free (catalog mcp.tools keyless): finding an endpoint and the docs. */
 export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc"];

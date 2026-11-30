@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.624.44). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.633.44). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
 
 ## Install
 
@@ -125,6 +125,13 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `bluesky.posts` | `client.bluesky.posts.list()` | 1 credit |
 | `bluesky.profile` | `client.bluesky.profile.get()` | 1 credit |
 | `bluesky.search_posts` | `client.bluesky.searchPosts.list()` | 1 credit |
+| `cosmos.collection` | `client.cosmos.collection.get()` | 1 credit |
+| `cosmos.collection_posts` | `client.cosmos.collectionPosts.list()` | 1 credit |
+| `cosmos.collections` | `client.cosmos.collections.list()` | 1 credit |
+| `cosmos.post` | `client.cosmos.post.get()` | 1 credit |
+| `cosmos.posts` | `client.cosmos.posts.list()` | 1 credit |
+| `cosmos.profile` | `client.cosmos.profile.get()` | 1 credit |
+| `cosmos.search_posts` | `client.cosmos.searchPosts.list()` | 1 credit |
 | `facebook.ad` | `client.facebook.ad.get()` | 1 credit |
 | `facebook.ad_transcript` | `client.facebook.adTranscript.get()` | 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `facebook.ads` | `client.facebook.ads.list()` | 1 credit |
@@ -579,6 +586,7 @@ console.log(r.isError, r.output);
 | `list_comments` | Comments of a post |
 | `get_transcript` | Transcript by link |
 | `get_engagement` | Engagement by handle |
+| `get_playlist` | Playlist by link |
 | `search` | Search by query |
 | `call_endpoint` | Call any endpoint |
 | `search_docs` | Search the docs |
@@ -586,9 +594,9 @@ console.log(r.isError, r.output);
 | `get_account` | Get account balance |
 | `buy_credits` | Buy credits (checkout link) |
 | `get_story` | Story by link |
+| `list_playlist_posts` | Playlist posts |
 | `list_community_posts` | Community posts |
 | `list_hashtag_posts` | Hashtag posts |
-| `list_playlist_posts` | Playlist posts |
 | `list_sound_posts` | Sound posts |
 | `list_top_posts` | Top posts |
 | `list_trending_posts` | Trending posts |
@@ -632,7 +640,6 @@ console.log(r.isError, r.output);
 | `list_top_ads` | Top ads |
 | `get_hashtag` | Hashtag by link |
 | `list_trending_hashtags` | Trending hashtags |
-| `get_playlist` | Playlist by link |
 | `get_community` | Community by link |
 | `get_product` | Product by link |
 | `get_album` | Album by link |
@@ -658,6 +665,7 @@ console.log(r.isError, r.output);
 | `list_reviews` | Reviews of a product |
 | `list_activity` | Activity of a profile |
 | `list_boards` | Boards of a profile |
+| `list_collections` | Collections of a profile |
 | `list_deal_products` | Deal products |
 | `list_events` | Events of a profile |
 | `list_highlights` | Highlights of a profile |
