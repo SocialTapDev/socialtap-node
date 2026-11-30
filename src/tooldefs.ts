@@ -4757,6 +4757,56 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
+    name: "get_audience",
+    title: "Audience by handle",
+    description: "Where an account's followers are: the countries of a sample of its followers, ranked, with each country's share, and the sample itself. Pass handle: a profile link, @handle, username or ID. Price per successful call: 5 credits.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "enum": [
+            "tiktok"
+          ],
+          "type": "string"
+        },
+        "handle": {
+          "description": "A TikTok username, with or without the @, a profile link (tiktok.com/@\u003cusername\u003e, tiktok.com/share/user/\u003cid\u003e), a numeric user ID or a secUid (MS4wLjABAAAA…).",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without sample and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
     name: "get_contributions",
     title: "Contributions by handle",
     description: "Get a contributions. An account's contributions on each day of a year or the last twelve months: per-day counts, the platform's shade for each day, and the total. Pass handle: a profile link, @handle, username or ID. Price per successful call: 1 credit.",
@@ -7989,6 +8039,7 @@ export const TOOLS: readonly ToolDefinition[] = [
                   "threads.search_posts",
                   "threads.search_profiles",
                   "tiktok.ad",
+                  "tiktok.audience",
                   "tiktok.comment",
                   "tiktok.comments",
                   "tiktok.download",
@@ -8202,7 +8253,7 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the

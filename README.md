@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.642.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.643.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
 
 ## Install
 
@@ -326,6 +326,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `threads.search_posts` | `client.threads.searchPosts.list()` | 1 credit |
 | `threads.search_profiles` | `client.threads.searchProfiles.list()` | 1 credit |
 | `tiktok.ad` | `client.tiktok.ad.get()` | 1 credit |
+| `tiktok.audience` | `client.tiktok.audience.get()` | 5 credits |
 | `tiktok.comment` | `client.tiktok.comment.get()` | 1 credit |
 | `tiktok.comments` | `client.tiktok.comments.list()` | 1 credit |
 | `tiktok.download` | `client.tiktok.download.get()` | 1 credit |
@@ -660,6 +661,7 @@ console.log(r.isError, r.output);
 | `get_download` | Download by link |
 | `get_sound` | Sound by link |
 | `get_topic` | Topic by link |
+| `get_audience` | Audience by handle |
 | `get_contributions` | Contributions by handle |
 | `get_effect` | Effect by link |
 | `get_embed` | Embed by link |

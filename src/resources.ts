@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -18539,6 +18539,60 @@ export class TikTokAd {
   }
 }
 
+/** Params of `tiktok.audience` (GET /v1/tiktok/audience). */
+export interface TikTokAudienceParams {
+  /**
+   * A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>),
+   * a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share link. At most 2048 characters.
+   * Example: nasa
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `tiktok.audience`: Audience countries of an account, from its followers. */
+export class TikTokAudience {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Audience countries of an account, from its followers.
+   *
+   * Returns where a public TikTok account's followers are: the countries of a sample of its newest followers,
+   * ranked, with each one's share. It takes a username, profile link, user ID or secUid. Each follower's country
+   * is the region TikTok attributes to their account, and the answer lists every sampled follower with its
+   * country, so the estimate can be checked.
+   *
+   * Cost: 5 credits. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Audience>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TikTokAudienceParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Audience>>;
+  get(params: TikTokAudienceParams, options?: RequestOptions): Promise<Result<PartialModel<Audience>>>;
+  get(params: TikTokAudienceParams, options?: RequestOptions): Promise<Result<PartialModel<Audience>>> {
+    return this.#core._get<Audience>("/v1/tiktok/audience", { ...params }, options);
+  }
+}
+
 /** Params of `tiktok.comment` (GET /v1/tiktok/comment). */
 export interface TikTokCommentParams {
   /**
@@ -21142,17 +21196,19 @@ export class TikTokTrendingPosts {
  * TikTok endpoints.
  *
  * Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes, comments
- * and transcripts. You also get engagement rates, playlists, effects, LIVE rooms, watermark-free downloads and
- * what's trending by country. Search videos, hashtags and sounds by keyword, get the search box's suggestions
- * for a partial query, and find accounts by keyword, niche or place in a search engine's web results. TikTok Ad
- * Library: Ads shown in Europe from TikTok's public ad library, looked up by link or ID or searched by keyword
- * or advertiser. Each ad has its advertiser and who paid, text, media, landing page, days shown, reach,
- * targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads by market, the US
- * included.
+ * and transcripts. You also get engagement rates, audience countries, playlists, effects, LIVE rooms,
+ * watermark-free downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get
+ * the search box's suggestions for a partial query, and find accounts by keyword, niche or place in a search
+ * engine's web results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by
+ * link or ID or searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing
+ * page, days shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads
+ * by market, the US included.
  */
 export class TikTok {
   /** `tiktok.ad`: Targeting, reach by country and takedowns. */
   readonly ad: TikTokAd;
+  /** `tiktok.audience`: Audience countries of an account, from its followers. */
+  readonly audience: TikTokAudience;
   /** `tiktok.comment`: Comment or reply with its likes and author. */
   readonly comment: TikTokComment;
   /** `tiktok.comments`: Top-level comments with exact like and reply counts. */
@@ -21221,6 +21277,7 @@ export class TikTok {
   readonly trendingPosts: TikTokTrendingPosts;
   constructor(core: Core) {
     this.ad = new TikTokAd(core);
+    this.audience = new TikTokAudience(core);
     this.comment = new TikTokComment(core);
     this.comments = new TikTokComments(core);
     this.download = new TikTokDownload(core);
