@@ -524,23 +524,24 @@ export async function applyInstructions(ch: InstructionsChange): Promise<void> {
 // ---- skills ----
 
 /**
- * The skills the site publishes: its Agent Skills discovery index (agentskills.io, schema 0.2.0), each SKILL.md
- * fetched and checked against the index's sha256 digest.
+ * A skill the site publishes, by name: from its Agent Skills discovery index (agentskills.io, schema 0.2.0), its
+ * SKILL.md fetched and checked against the index's sha256 digest. The index also lists a skill per use case, which the
+ * product's own skill links by URL: init installs only that one, so an agent's context holds one skill of ours.
  */
-export async function fetchSkills(env: SetupEnv, origin: string, indexPath: string): Promise<Skill[]> {
+export async function fetchSkills(env: SetupEnv, origin: string, indexPath: string, name: string): Promise<Skill[]> {
   const indexURL = new URL(indexPath, origin);
   const index = (await getOK(env, indexURL).then((r) => r.json())) as { skills?: unknown };
   const skills: Skill[] = [];
   for (const entry of Array.isArray(index.skills) ? index.skills : []) {
     const e = (entry ?? {}) as { name?: unknown; type?: unknown; url?: unknown; digest?: unknown };
-    if (e.type !== "skill-md" || typeof e.name !== "string" || typeof e.url !== "string") continue;
+    if (e.type !== "skill-md" || e.name !== name || typeof e.url !== "string") continue;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(e.name)) throw new Error(`skill index ${indexURL}: invalid skill name ${JSON.stringify(e.name)}`);
     const content = await getOK(env, new URL(e.url, indexURL)).then((r) => r.text());
     const digest = skillDigest(content);
     if (typeof e.digest === "string" && e.digest !== digest) throw new Error(`skill ${e.name}: digest mismatch (the index says ${e.digest}, got ${digest})`);
     skills.push({ name: e.name, content });
   }
-  if (skills.length === 0) throw new Error(`skill index ${indexURL} lists no SKILL.md`);
+  if (skills.length === 0) throw new Error(`skill index ${indexURL} lists no skill ${name}`);
   return skills;
 }
 

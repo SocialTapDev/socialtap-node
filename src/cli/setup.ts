@@ -54,7 +54,7 @@ async function verifyKey(ctx: Ctx, key: string, from: string): Promise<void> {
 
 async function skill(ctx: Ctx): Promise<number> {
   if (SKILLS_INDEX_PATH === null) throw new CliError("unsupported", `${PRODUCT_NAME} publishes no Agent Skill`);
-  const skills = await fetchSkills(ctx.io, await siteOrigin(ctx), SKILLS_INDEX_PATH);
+  const skills = await fetchSkills(ctx.io, await siteOrigin(ctx), SKILLS_INDEX_PATH, MCP_SERVER_NAME);
   ctx.out(skills.map((s) => s.content).join("\n"));
   return 0;
 }
@@ -290,7 +290,7 @@ async function init(ctx: Ctx, { values }: Args): Promise<number> {
   const skillFiles: { path: string; digest: string }[] = [];
   if (skillDirs.length) {
     try {
-      const skills = await fetchSkills(io, await siteOrigin(ctx), SKILLS_INDEX_PATH!);
+      const skills = await fetchSkills(io, await siteOrigin(ctx), SKILLS_INDEX_PATH!, MCP_SERVER_NAME);
       for (const dir of skillDirs) {
         const users = agents.filter((a) => a.skillsDir(io) === dir).map((a) => a.name);
         for (const file of await writeSkills(dir, skills)) {

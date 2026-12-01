@@ -307,7 +307,13 @@ test("init installs the site's skill and registers the MCP server in every agent
   await writeFile(join(home, ".gemini", "settings.json"), JSON.stringify({ theme: "dark" }));
 
   const skill = "---\nname: socialtap\ndescription: test\n---\n# Skill\n";
-  const index = { skills: [{ name: "socialtap", type: "skill-md", url: "socialtap/SKILL.md", digest: `sha256:${createHash("sha256").update(skill).digest("hex")}` }] };
+  // A use case's skill beside it: listed, never fetched or installed (the product's own skill links it).
+  const index = {
+    skills: [
+      { name: "socialtap", type: "skill-md", url: "socialtap/SKILL.md", digest: `sha256:${createHash("sha256").update(skill).digest("hex")}` },
+      { name: "socialtap-creator-vetting", type: "skill-md", url: "socialtap-creator-vetting/SKILL.md" },
+    ],
+  };
   const mock = await MockServer.start();
   t.after(() => mock.close());
   // The key check (free, before anything is written), then the skill index and the skill.
@@ -319,6 +325,8 @@ test("init installs the site's skill and registers the MCP server in every agent
   assert.equal(mock.requests[0]!.headers["x-api-key"], "st_live_key");
   assert.equal(mock.requests[1]!.path, SKILLS_INDEX_PATH);
   for (const dir of [".claude/skills", ".agents/skills", ".grok/skills"]) assert.equal(await readFile(join(home, dir, "socialtap", "SKILL.md"), "utf8"), skill);
+  assert.equal(mock.requests.length, 3, "the index and one skill, after the key check");
+  await assert.rejects(readFile(join(home, ".claude/skills", "socialtap-creator-vetting", "SKILL.md")));
 
   const url = mock.url + MCP_PATH;
   const add = r.calls.find((c) => c[0] === "claude" && c[2] === "add-json")!;
@@ -562,7 +570,7 @@ test("init: a key is stored only when given, never from the environment, never o
   const codex = join(home, ".codex", "config.toml");
   const codexBefore = '[mcp_servers."socialtap"]\nurl = "https://elsewhere.example/mcp"\n';
   await writeFile(codex, codexBefore);
-  const index = { skills: [{ name: "s", type: "skill-md", url: "/s.md" }] };
+  const index = { skills: [{ name: MCP_SERVER_NAME, type: "skill-md", url: "/s.md" }] };
   const init = (args: string[], io: Partial<IO>) => {
     // The key check (only for a key given), then the skill index and the skill.
     if (args.includes("--api-key")) mock.reply({ body: { data: {}, meta: {} } });
