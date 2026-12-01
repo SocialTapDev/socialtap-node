@@ -929,7 +929,7 @@ test("instagram.comment: fields= returns a PartialModel", async (t) => {
 test("route account.get: GET /v1/account", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"api_key":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.account.get();
@@ -947,7 +947,7 @@ test("route account.get: GET /v1/account", async (t) => {
 test("route account.update: PATCH /v1/account", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"api_key":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.account.update({"keep_response_bodies":true,"low_balance_threshold":1});
@@ -1223,10 +1223,10 @@ test("route requests.get_response: GET /v1/requests/{id}/response", async (t) =>
 test("route api_keys.create: POST /v1/api_keys", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"secret":"x","spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"secret":"x","spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 201, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
-  const res = await client.apiKeys.create({"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"mode":"live","name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
+  const res = await client.apiKeys.create({"confirm_above":1,"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"mode":"live","name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
   assert.deepEqual([res.status, res.replayed], [201, true]);
   assert.deepEqual(res.data, reply.data);
   assert.deepEqual(res.meta, reply.meta);
@@ -1235,13 +1235,13 @@ test("route api_keys.create: POST /v1/api_keys", async (t) => {
   assert.equal(req.path, "/v1/api_keys");
   assert.equal(req.headers[HEADERS.apiKey], API_KEY);
   assert.match(String(req.headers[HEADERS.idempotencyKey]), /^[0-9a-f-]{36}$/);
-  assert.deepEqual(JSON.parse(req.body), {"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"mode":"live","name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
+  assert.deepEqual(JSON.parse(req.body), {"confirm_above":1,"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"mode":"live","name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
 });
 
 test("route api_keys.list: GET /v1/api_keys", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const reply = {"data":[{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.apiKeys.list({"cursor":"x","limit":1});
@@ -1257,7 +1257,7 @@ test("route api_keys.list: GET /v1/api_keys", async (t) => {
   assert.equal(req.query.get("limit"), "1");
   assert.equal(req.query.get("cursor"), "x");
   assert.equal(req.body, "");
-  mock.reply({ body: {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  mock.reply({ body: {"data":[{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
   const all = client.apiKeys.iterate({"cursor":"x","limit":1});
   assert.equal((await all.toArray()).length, 2 * reply.data.length);
   assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
@@ -1267,7 +1267,7 @@ test("route api_keys.list: GET /v1/api_keys", async (t) => {
 test("route api_keys.get: GET /v1/api_keys/{id}", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.apiKeys.get("id 1");
@@ -1285,10 +1285,10 @@ test("route api_keys.get: GET /v1/api_keys/{id}", async (t) => {
 test("route api_keys.update: PATCH /v1/api_keys/{id}", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
-  const res = await client.apiKeys.update("id 1", {"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
+  const res = await client.apiKeys.update("id 1", {"confirm_above":1,"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
   assert.deepEqual([res.status, res.replayed], [200, true]);
   assert.deepEqual(res.data, reply.data);
   assert.deepEqual(res.meta, reply.meta);
@@ -1297,13 +1297,13 @@ test("route api_keys.update: PATCH /v1/api_keys/{id}", async (t) => {
   assert.equal(req.path, "/v1/api_keys/id%201");
   assert.equal(req.headers[HEADERS.apiKey], API_KEY);
   assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
-  assert.deepEqual(JSON.parse(req.body), {"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
+  assert.deepEqual(JSON.parse(req.body), {"confirm_above":1,"expires_at":"2030-01-01T00:00:00Z","ip_allowlist":["x"],"name":"x","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day"}});
 });
 
 test("route api_keys.rotate_secret: POST /v1/api_keys/{id}/rotate_secret", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"secret":"x","spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"secret":"x","spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.apiKeys.rotateSecret("id 1", {"previous_secret_expires_in":1});
@@ -1321,7 +1321,7 @@ test("route api_keys.rotate_secret: POST /v1/api_keys/{id}/rotate_secret", async
 test("route api_keys.revoke: DELETE /v1/api_keys/{id}", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"also_revoked":[{"id":"x","name":"x","prefix":"x","scopes":["endpoints"]}],"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","left_standing":[{"id":"x","name":"x","prefix":"x","scopes":["endpoints"]}],"name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"also_revoked":[{"id":"x","name":"x","prefix":"x","scopes":["endpoints"]}],"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","left_standing":[{"id":"x","name":"x","prefix":"x","scopes":["endpoints"]}],"name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.apiKeys.revoke("id 1");

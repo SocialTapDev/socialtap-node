@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
-import { SocialTap, verifyWebhook, WEBHOOK, WebhookVerificationError } from "../src/index.ts";
+import { SocialTap, signWebhook, verifyWebhook, WEBHOOK, WebhookVerificationError } from "../src/index.ts";
 
 test("verifyWebhook accepts a Standard Webhooks signature and rejects tampering, old timestamps and wrong secrets", async () => {
   const key = Buffer.from("0123456789abcdef0123456789abcdef");
@@ -22,4 +22,6 @@ test("verifyWebhook accepts a Standard Webhooks signature and rejects tampering,
   await assert.rejects(verifyWebhook(body, headers, other), WebhookVerificationError);
   await assert.rejects(verifyWebhook(body, headers, secret, { now: new Date((ts + WEBHOOK.toleranceS + 1) * 1000) }), WebhookVerificationError);
   await assert.rejects(verifyWebhook(body, {}, secret), WebhookVerificationError);
+  // signWebhook signs as the API does: what verifies one verifies the other.
+  assert.equal(await signWebhook(secret, "evt_1", ts, body), `${WEBHOOK.version},${sig}`);
 });

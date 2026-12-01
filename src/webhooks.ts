@@ -4,7 +4,10 @@
 import { SocialTapError } from "./error.ts";
 import type { Event } from "./models.ts";
 
-/** The delivery headers, the secret prefix, the signature version and the default timestamp tolerance (seconds). */
+/**
+ * The delivery headers, the secret prefix, the signature version, the default timestamp tolerance (seconds), and the
+ * content type and User-Agent deliveries are sent with.
+ */
 export const WEBHOOK = {
   idHeader: "webhook-id",
   timestampHeader: "webhook-timestamp",
@@ -12,6 +15,8 @@ export const WEBHOOK = {
   secretPrefix: "whsec_",
   version: "v1",
   toleranceS: 300,
+  contentType: "application/json",
+  userAgent: "SocialTap-Webhooks/1",
 } as const;
 
 /** A delivery that does not verify: never act on its body. */
@@ -52,6 +57,14 @@ async function sign(secret: string, content: string): Promise<string> {
   let s = "";
   for (const byte of mac) s += String.fromCharCode(byte);
   return btoa(s);
+}
+
+/**
+ * The signature header of a delivery, as the API signs it: a test sender (`socialtap listen`) signs its deliveries
+ * with it, so a receiver's verifyWebhook checks them as it checks real ones.
+ */
+export async function signWebhook(secret: string, id: string, timestamp: number, payload: string): Promise<string> {
+  return `${WEBHOOK.version},${await sign(secret, `${id}.${timestamp}.${payload}`)}`;
 }
 
 /**

@@ -10147,6 +10147,11 @@ export interface APIKey {
   scopes: ("endpoints" | "jobs" | "jobs:read" | "account:read" | "admin" | (string & {}))[];
   /** The key's spend limit and what it used this interval; null when the key has none. */
   spend_limit: SpendLimitState | null;
+  /**
+   * Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+   * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+   */
+  confirm_above: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -10719,6 +10724,11 @@ export interface APIKeyCreated {
   scopes: ("endpoints" | "jobs" | "jobs:read" | "account:read" | "admin" | (string & {}))[];
   /** The key's spend limit and what it used this interval; null when the key has none. */
   spend_limit: SpendLimitState | null;
+  /**
+   * Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+   * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+   */
+  confirm_above: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -10784,6 +10794,11 @@ export interface APIKeyRevoked {
   scopes: ("endpoints" | "jobs" | "jobs:read" | "account:read" | "admin" | (string & {}))[];
   /** The key's spend limit and what it used this interval; null when the key has none. */
   spend_limit: SpendLimitState | null;
+  /**
+   * Credits: an MCP call that could cost more than this asks the person to confirm first in a client that can ask
+   * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
+   */
+  confirm_above: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -11275,6 +11290,12 @@ export interface APIKeyCreate {
   /** Default: none; made with an API key, that key's own (a key never creates a looser one). */
   spend_limit?: SpendLimit | null;
   /**
+   * Credits: an MCP call that could cost more than this asks the person to confirm first, or stops free in a
+   * client that can't ask unless the call sets max_credits. Default: the creating key's (none from the dashboard);
+   * a key with one can't set it higher or remove it.
+   */
+  confirm_above?: number | null;
+  /**
    * RFC 3339, in the future. Default: never; made with an API key, that key's expiry (never later). Format:
    * date-time.
    */
@@ -11302,6 +11323,11 @@ export interface APIKeyUpdate {
   scopes?: ("endpoints" | "jobs" | "jobs:read" | "account:read" | "admin")[] | null;
   /** New spend limit; null removes it. */
   spend_limit?: SpendLimit | null;
+  /**
+   * New confirmation threshold in credits; null removes it. A key with one of its own can't set it higher or
+   * remove it.
+   */
+  confirm_above?: number | null;
   /** New expiry (RFC 3339, in the future); null: never expires. Format: date-time. */
   expires_at?: string | null;
   /** New allowlist; [] or null: any IP. */

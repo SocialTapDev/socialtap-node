@@ -155,7 +155,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_posts",
@@ -277,7 +277,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_profile",
@@ -362,7 +362,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_comments",
@@ -467,7 +467,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_transcript",
@@ -534,7 +534,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_engagement",
@@ -600,7 +600,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_playlist",
@@ -654,7 +654,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "search",
@@ -816,7 +816,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": true
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "call_endpoint",
@@ -842,7 +842,61 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
+    name: "batch",
+    title: "Several inputs in one call",
+    description: "For two or more links, handles or queries of one kind (three profiles, ten posts' comments): one call for all of them, instead of one call each. It calls one tool for up to 25 at once: the same arguments for each, with values filling its url, handle or query (or items, each with its own arguments). Results come in the order sent, each with its data or its error. Each item costs what its call costs; failed and invalid items are free.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "description": "The tool to call: an endpoint tool (get_post, list_comments, …) or call_endpoint.",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "description": "The arguments every item shares: platform, detail, a list's limit (with call_endpoint: endpoint and its arguments).",
+          "type": "object"
+        },
+        "values": {
+          "description": "The links, handles or queries: each fills the tool's url, handle or query.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 25,
+          "minItems": 1,
+          "type": "array"
+        },
+        "items": {
+          "description": "Instead of values: each item's own arguments, over the shared ones.",
+          "items": {
+            "type": "object"
+          },
+          "maxItems": 25,
+          "minItems": 1,
+          "type": "array"
+        },
+        "max_credits": {
+          "description": "The most the whole batch may be charged, in credits. Items that would pass it are canceled, free.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the rest of its results. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "search_docs",
@@ -923,7 +977,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "buy_credits",
     title: "Buy credits (checkout link)",
-    description: "Buy a credit pack (Stripe Checkout). Creates a Stripe Checkout session for a credit pack; open the returned url to pay. Credits are added when payment completes; GET /v1/billing/checkout/{id} follows it. Use it when your user wants more credits or a call answered insufficient_credits: give them the url, which opens Stripe Checkout in their browser. Nothing is charged until they pay there, and the credits are added when they do. Ask them which pack first.",
+    description: "Buy a credit pack (Stripe Checkout). Creates a Stripe Checkout session for a credit pack; open the returned url to pay. Use it when your user wants more credits or a call answered insufficient_credits: give them the url, which opens Stripe Checkout in their browser. Nothing is charged until they pay there, and the credits are added when they do. Ask them which pack first.",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -952,7 +1006,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
     name: "get_story",
@@ -1002,7 +1056,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_community_posts",
@@ -1103,7 +1157,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_playlist_posts",
@@ -1170,7 +1224,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_hashtag_posts",
@@ -1244,7 +1298,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_sound_posts",
@@ -1310,7 +1364,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_posts",
@@ -1442,7 +1496,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_trending_posts",
@@ -1537,7 +1591,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_channel_posts",
@@ -1607,7 +1661,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_liked_posts",
@@ -1672,7 +1726,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_place_posts",
@@ -1745,7 +1799,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_reels",
@@ -1810,7 +1864,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_community_recent_posts",
@@ -1890,7 +1944,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_effect_posts",
@@ -1955,7 +2009,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_feed_posts",
@@ -2028,7 +2082,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_photos",
@@ -2102,7 +2156,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_pins",
@@ -2175,7 +2229,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_playlist_stories",
@@ -2240,7 +2294,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_playlist_tracks",
@@ -2297,7 +2351,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_podcast_episodes",
@@ -2362,7 +2416,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_post_related_posts",
@@ -2431,7 +2485,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_post_reposts",
@@ -2496,7 +2550,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_profile_mentions",
@@ -2561,7 +2615,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_shop_posts",
@@ -2632,7 +2686,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_tracks",
@@ -2697,7 +2751,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_user_favorites",
@@ -2754,7 +2808,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_user_stories",
@@ -2833,7 +2887,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_videos",
@@ -2918,7 +2972,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_advertiser",
@@ -2968,7 +3022,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_seller",
@@ -3022,7 +3076,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_shop",
@@ -3076,7 +3130,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_following",
@@ -3144,7 +3198,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_followers",
@@ -3201,7 +3255,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_employees",
@@ -3263,7 +3317,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_playlist_followers",
@@ -3320,7 +3374,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_post_reactions",
@@ -3394,7 +3448,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_repository_contributors",
@@ -3451,7 +3505,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_similar_profiles",
@@ -3508,7 +3562,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_trending_profiles",
@@ -3575,7 +3629,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_comment",
@@ -3632,7 +3686,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_profile_comments",
@@ -3708,7 +3762,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_replies",
@@ -3779,7 +3833,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_issue_comments",
@@ -3844,7 +3898,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_wiki_page_comments",
@@ -3913,7 +3967,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_ad_transcript",
@@ -3971,7 +4025,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_ad",
@@ -4024,7 +4078,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_ads",
@@ -4146,7 +4200,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_ads",
@@ -4290,7 +4344,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_hashtag",
@@ -4341,7 +4395,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_trending_hashtags",
@@ -4429,7 +4483,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_community",
@@ -4486,7 +4540,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_product",
@@ -4542,7 +4596,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_album",
@@ -4601,7 +4655,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_download",
@@ -4652,7 +4706,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_sound",
@@ -4703,7 +4757,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_topic",
@@ -4754,7 +4808,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_audience",
@@ -4804,7 +4858,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_contributions",
@@ -4859,7 +4913,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_effect",
@@ -4909,7 +4963,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_embed",
@@ -4972,7 +5026,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_event",
@@ -5022,7 +5076,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_issue",
@@ -5072,7 +5126,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_job_posting",
@@ -5122,7 +5176,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_live",
@@ -5172,7 +5226,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_place",
@@ -5222,7 +5276,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_podcast",
@@ -5272,7 +5326,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_readme",
@@ -5322,7 +5376,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_relationship",
@@ -5378,7 +5432,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_repository",
@@ -5428,7 +5482,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_space",
@@ -5482,7 +5536,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_username",
@@ -5532,7 +5586,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_web_page",
@@ -5582,7 +5636,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "get_wiki_page",
@@ -5640,7 +5694,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_playlists",
@@ -5706,7 +5760,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_reviews",
@@ -5775,7 +5829,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_activity",
@@ -5840,7 +5894,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_boards",
@@ -5897,7 +5951,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_collections",
@@ -5954,7 +6008,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_community_activity",
@@ -6048,7 +6102,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_deal_products",
@@ -6109,7 +6163,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_events",
@@ -6183,7 +6237,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_highlights",
@@ -6240,7 +6294,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_issues",
@@ -6341,7 +6395,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_job_related_jobs",
@@ -6407,7 +6461,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_jobs",
@@ -6481,7 +6535,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_offers",
@@ -6542,7 +6596,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_pinned_repositories",
@@ -6599,7 +6653,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_place_events",
@@ -6675,7 +6729,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_popular_trends",
@@ -6740,7 +6794,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_products",
@@ -6797,7 +6851,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_profile_groups",
@@ -6854,7 +6908,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_profile_pull_requests",
@@ -6941,7 +6995,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_releases",
@@ -7006,7 +7060,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_repositories",
@@ -7091,7 +7145,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_schedule",
@@ -7148,7 +7202,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_shop_lists",
@@ -7209,7 +7263,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_albums",
@@ -7278,7 +7332,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_playlists",
@@ -7339,7 +7393,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_products",
@@ -7412,7 +7466,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_top_trends",
@@ -7540,7 +7594,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_trending_repositories",
@@ -7612,7 +7666,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_whoishiring_jobs",
@@ -7677,7 +7731,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "list_wiki_pages",
@@ -7767,12 +7821,12 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "create_background_job",
     title: "Create a background job",
-    description: "Run many requests (or one long one) as a job. Runs up to 1000 endpoint requests in the background, each exactly as its endpoint answers it directly: same price, same caches, and failed items are free. Each page is charged when it runs, as a direct request is, against the balance and the calling key's spend limit: a job starts once its first page could run. max_credits caps the total. Follow it with GET /v1/jobs/{id}, free to poll, or the job.completed event. Use it instead of a loop of single calls for many items or for walking a whole list; poll it with get_background_job and read its results with list_background_job_results. Retrying with the same arguments (and idempotency_key) never creates a second job.",
+    description: "Run many requests (or one long one) as a job. Runs up to 1000 endpoint requests in the background, each exactly as its endpoint answers it directly: same price, same caches, and failed items are free. Each page is charged when it runs, as a direct request is, against the balance and the calling key's spend limit: a job starts once its first page could run. max_credits caps the total. Use it instead of a loop of single calls for many items or for walking a whole list; poll it with get_background_job and read its results with list_background_job_results. Retrying with the same arguments (and idempotency_key) never creates a second job.",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -7811,320 +7865,8 @@ export const TOOLS: readonly ToolDefinition[] = [
                 "type": "string"
               },
               "endpoint": {
-                "description": "The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not its operationId or path).",
-                "enum": [
-                  "amazon.deal_products",
-                  "amazon.offers",
-                  "amazon.product",
-                  "amazon.reviews",
-                  "amazon.search_products",
-                  "amazon.seller",
-                  "amazon.shop",
-                  "amazon.shop_lists",
-                  "amazon.shop_posts",
-                  "amazon.top_products",
-                  "applemusic.album",
-                  "applemusic.artist",
-                  "applemusic.search_albums",
-                  "applemusic.search_artists",
-                  "applemusic.search_playlists",
-                  "applemusic.search_tracks",
-                  "applemusic.top_albums",
-                  "applemusic.top_playlists",
-                  "applemusic.top_tracks",
-                  "applemusic.track",
-                  "bluesky.comments",
-                  "bluesky.post",
-                  "bluesky.posts",
-                  "bluesky.profile",
-                  "bluesky.search_posts",
-                  "cosmos.collection",
-                  "cosmos.collection_posts",
-                  "cosmos.collections",
-                  "cosmos.post",
-                  "cosmos.posts",
-                  "cosmos.profile",
-                  "cosmos.search_collections",
-                  "cosmos.search_posts",
-                  "facebook.ad",
-                  "facebook.ad_transcript",
-                  "facebook.ads",
-                  "facebook.advertiser",
-                  "facebook.comments",
-                  "facebook.engagement",
-                  "facebook.event",
-                  "facebook.events",
-                  "facebook.group",
-                  "facebook.group_posts",
-                  "facebook.listing",
-                  "facebook.photos",
-                  "facebook.place_events",
-                  "facebook.post",
-                  "facebook.posts",
-                  "facebook.profile",
-                  "facebook.reels",
-                  "facebook.replies",
-                  "facebook.search_ads",
-                  "facebook.search_advertisers",
-                  "facebook.search_events",
-                  "facebook.search_groups",
-                  "facebook.search_listings",
-                  "facebook.search_places",
-                  "facebook.search_posts",
-                  "facebook.search_profiles",
-                  "facebook.transcript",
-                  "fandom.comments",
-                  "fandom.post",
-                  "fandom.search_wiki_pages",
-                  "fandom.wiki",
-                  "fandom.wiki_activity",
-                  "fandom.wiki_page",
-                  "fandom.wiki_page_comments",
-                  "fandom.wiki_pages",
-                  "fandom.wiki_posts",
-                  "fandom.wiki_recent_posts",
-                  "github.activity",
-                  "github.contributions",
-                  "github.followers",
-                  "github.following",
-                  "github.issue",
-                  "github.issue_comments",
-                  "github.issues",
-                  "github.pinned_repositories",
-                  "github.profile",
-                  "github.profile_pull_requests",
-                  "github.readme",
-                  "github.releases",
-                  "github.repositories",
-                  "github.repository",
-                  "github.repository_contributors",
-                  "github.search_issues",
-                  "github.search_profiles",
-                  "github.search_repositories",
-                  "github.trending_profiles",
-                  "github.trending_repositories",
-                  "google.ad",
-                  "google.ads",
-                  "google.advertiser",
-                  "google.search_ads",
-                  "google.search_advertisers",
-                  "google.search_suggestions",
-                  "hackernews.comment",
-                  "hackernews.comments",
-                  "hackernews.feed_stories",
-                  "hackernews.search_comments",
-                  "hackernews.search_stories",
-                  "hackernews.story",
-                  "hackernews.user",
-                  "hackernews.user_comments",
-                  "hackernews.user_favorites",
-                  "hackernews.user_stories",
-                  "hackernews.whoishiring_jobs",
-                  "instagram.comment",
-                  "instagram.comments",
-                  "instagram.embed",
-                  "instagram.engagement",
-                  "instagram.hashtag",
-                  "instagram.hashtag_posts",
-                  "instagram.highlights",
-                  "instagram.place",
-                  "instagram.place_posts",
-                  "instagram.playlist_stories",
-                  "instagram.popular_trends",
-                  "instagram.post",
-                  "instagram.posts",
-                  "instagram.profile",
-                  "instagram.reels",
-                  "instagram.search_hashtags",
-                  "instagram.search_places",
-                  "instagram.search_posts",
-                  "instagram.search_profiles",
-                  "instagram.search_sounds",
-                  "instagram.search_suggestions",
-                  "instagram.similar_profiles",
-                  "instagram.sound",
-                  "instagram.sound_posts",
-                  "instagram.story",
-                  "instagram.topic",
-                  "instagram.transcript",
-                  "instagram.trending_posts",
-                  "instagram.username",
-                  "kick.post",
-                  "kick.transcript",
-                  "komi.page",
-                  "kwai.post",
-                  "kwai.posts",
-                  "kwai.profile",
-                  "linkbio.profile",
-                  "linkedin.ad",
-                  "linkedin.comments",
-                  "linkedin.employees",
-                  "linkedin.engagement",
-                  "linkedin.following",
-                  "linkedin.job",
-                  "linkedin.job_related_jobs",
-                  "linkedin.jobs",
-                  "linkedin.liked_posts",
-                  "linkedin.post",
-                  "linkedin.post_reactions",
-                  "linkedin.post_reposts",
-                  "linkedin.posts",
-                  "linkedin.profile",
-                  "linkedin.profile_comments",
-                  "linkedin.profile_groups",
-                  "linkedin.search_ads",
-                  "linkedin.search_jobs",
-                  "linkedin.search_posts",
-                  "linkedin.search_profiles",
-                  "linkedin.transcript",
-                  "linkme.profile",
-                  "linktree.profile",
-                  "pillar.page",
-                  "pinterest.board",
-                  "pinterest.board_pins",
-                  "pinterest.boards",
-                  "pinterest.pin",
-                  "pinterest.pins",
-                  "pinterest.profile",
-                  "pinterest.search_pins",
-                  "pinterest.top_trends",
-                  "pinterest.topic",
-                  "pinterest.web_page",
-                  "reddit.comments",
-                  "reddit.engagement",
-                  "reddit.post",
-                  "reddit.posts",
-                  "reddit.profile",
-                  "reddit.profile_comments",
-                  "reddit.search_comments",
-                  "reddit.search_posts",
-                  "reddit.search_profiles",
-                  "reddit.search_subreddits",
-                  "reddit.subreddit",
-                  "reddit.subreddit_posts",
-                  "reddit.transcript",
-                  "rumble.comments",
-                  "rumble.engagement",
-                  "rumble.post",
-                  "rumble.posts",
-                  "rumble.profile",
-                  "rumble.search_posts",
-                  "rumble.transcript",
-                  "snapchat.comments",
-                  "snapchat.profile",
-                  "snapchat.spotlight",
-                  "soundcloud.artist",
-                  "soundcloud.track",
-                  "soundcloud.tracks",
-                  "spotify.album",
-                  "spotify.artist",
-                  "spotify.playlist",
-                  "spotify.playlist_tracks",
-                  "spotify.podcast",
-                  "spotify.podcast_episodes",
-                  "spotify.search_albums",
-                  "spotify.search_artists",
-                  "spotify.search_playlists",
-                  "spotify.search_podcasts",
-                  "spotify.search_tracks",
-                  "spotify.track",
-                  "telegram.channel",
-                  "telegram.channel_posts",
-                  "telegram.post",
-                  "telegram.search_channels",
-                  "threads.comments",
-                  "threads.post",
-                  "threads.posts",
-                  "threads.profile",
-                  "threads.search_posts",
-                  "threads.search_profiles",
-                  "tiktok.ad",
-                  "tiktok.audience",
-                  "tiktok.comment",
-                  "tiktok.comments",
-                  "tiktok.download",
-                  "tiktok.effect",
-                  "tiktok.effect_posts",
-                  "tiktok.engagement",
-                  "tiktok.followers",
-                  "tiktok.following",
-                  "tiktok.hashtag",
-                  "tiktok.hashtag_posts",
-                  "tiktok.liked_posts",
-                  "tiktok.live",
-                  "tiktok.place_posts",
-                  "tiktok.playlist_posts",
-                  "tiktok.playlists",
-                  "tiktok.post",
-                  "tiktok.posts",
-                  "tiktok.profile",
-                  "tiktok.replies",
-                  "tiktok.search_ads",
-                  "tiktok.search_hashtags",
-                  "tiktok.search_posts",
-                  "tiktok.search_profiles",
-                  "tiktok.search_sounds",
-                  "tiktok.search_suggestions",
-                  "tiktok.search_top",
-                  "tiktok.sound",
-                  "tiktok.sound_posts",
-                  "tiktok.top_ads",
-                  "tiktok.top_posts",
-                  "tiktok.transcript",
-                  "tiktok.trending_hashtags",
-                  "tiktok.trending_posts",
-                  "tiktokshop.product",
-                  "tiktokshop.products",
-                  "tiktokshop.reviews",
-                  "tiktokshop.search_products",
-                  "truthsocial.post",
-                  "truthsocial.posts",
-                  "truthsocial.profile",
-                  "twitch.profile",
-                  "twitch.schedule",
-                  "twitch.transcript",
-                  "twitch.video",
-                  "twitch.videos",
-                  "x.comments",
-                  "x.community",
-                  "x.community_posts",
-                  "x.engagement",
-                  "x.friendship",
-                  "x.list",
-                  "x.list_followers",
-                  "x.post",
-                  "x.posts",
-                  "x.profile",
-                  "x.profile_mentions",
-                  "x.search_communities",
-                  "x.search_hashtags",
-                  "x.search_posts",
-                  "x.search_profiles",
-                  "x.space",
-                  "x.transcript",
-                  "yelp.search_businesses",
-                  "youtube.channel_posts",
-                  "youtube.comments",
-                  "youtube.download",
-                  "youtube.engagement",
-                  "youtube.hashtag_posts",
-                  "youtube.playlist",
-                  "youtube.playlist_posts",
-                  "youtube.playlists",
-                  "youtube.post",
-                  "youtube.post_related_posts",
-                  "youtube.posts",
-                  "youtube.profile",
-                  "youtube.replies",
-                  "youtube.search_playlists",
-                  "youtube.search_posts",
-                  "youtube.search_profiles",
-                  "youtube.search_suggestions",
-                  "youtube.sound_posts",
-                  "youtube.top_posts",
-                  "youtube.transcript",
-                  "youtube.trending_posts"
-                ],
+                "description": "The endpoint ID: Endpoint ID on its reference page, x-socialtap-endpoint in OpenAPI (youtube.transcript; not its operationId or path). Any endpoint ID find_endpoint gives.",
+                "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
                 "type": "string"
               },
               "max_pages": {
@@ -8146,6 +7888,8 @@ export const TOOLS: readonly ToolDefinition[] = [
             ],
             "type": "object"
           },
+          "maxItems": 1000,
+          "minItems": 1,
           "type": "array"
         },
         "webhook_url": {
@@ -8174,7 +7918,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       ],
       "additionalProperties": false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
     name: "get_background_job",
@@ -8253,13 +7997,13 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
  * kinds of data most platforms have, call_endpoint for every other endpoint, the docs and the account.
  */
-export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "search_docs", "read_doc", "get_account", "buy_credits"];
+export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits"];
 
 /** The tools the server answers without an API key, free (catalog mcp.tools keyless): finding an endpoint and the docs. */
 export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc"];

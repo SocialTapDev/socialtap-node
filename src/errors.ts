@@ -41,7 +41,7 @@ export class UnauthorizedError extends APIError {
  *
  * Remediation: Act on details.reason. suspended: contact support. scope: use a key with details.required_scope.
  * previous_secret: use the new secret. key_expired or key_revoked: create a new key. ip_not_allowed: call from
- * an allowed IP.
+ * an allowed IP. not_confirmed: ask your user before calling again.
  */
 export class ForbiddenError extends APIError {
   override name = "ForbiddenError";
@@ -149,6 +149,16 @@ export class JobNotFoundError extends APIError {
  */
 export class UnknownEndpointError extends APIError {
   override name = "UnknownEndpointError";
+}
+
+/**
+ * `not_cached` (HTTP 504): The request was sent with Cache-Control: only-if-cached and no cached answer was
+ * within its max-age (or the longest an answer is kept). Nothing was fetched or charged.
+ *
+ * Remediation: Repeat the request without only-if-cached to read the platform live, at the endpoint's price.
+ */
+export class NotCachedError extends APIError {
+  override name = "NotCachedError";
 }
 
 /**
@@ -274,6 +284,7 @@ export const ERROR_CLASSES = {
   idempotency_key_in_progress: IdempotencyKeyInProgressError,
   job_not_found: JobNotFoundError,
   unknown_endpoint: UnknownEndpointError,
+  not_cached: NotCachedError,
   not_found: NotFoundError,
   private_or_unavailable: PrivateOrUnavailableError,
   no_transcript: NoTranscriptError,

@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.644.45). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.654.54). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
 
 ## Install
 
@@ -460,6 +460,7 @@ try {
 | `idempotency_key_in_progress` | `IdempotencyKeyInProgressError` | 409 | yes |
 | `job_not_found` | `JobNotFoundError` | 404 | no |
 | `unknown_endpoint` | `UnknownEndpointError` | 404 | no |
+| `not_cached` | `NotCachedError` | 504 | no |
 | `not_found` | `NotFoundError` | 404 | no |
 | `private_or_unavailable` | `PrivateOrUnavailableError` | 403 | no |
 | `no_transcript` | `NoTranscriptError` | 404 | no |
@@ -602,6 +603,7 @@ console.log(r.isError, r.output);
 | `get_playlist` | Playlist by link |
 | `search` | Search by query |
 | `call_endpoint` | Call any endpoint |
+| `batch` | Several inputs in one call |
 | `search_docs` | Search the docs |
 | `read_doc` | Read a docs page |
 | `get_account` | Get account balance |
@@ -714,24 +716,82 @@ console.log(r.isError, r.output);
 
 ## CLI
 
-The package's bin: every endpoint as a command (JSON on stdout; a list walk with `--all` prints one item per
-line), the agent tools, and `init`, which sets up coding agents.
+The package's bin, for a person at a terminal and for scripts and coding agents: every endpoint as a command, batches
+from a file, incremental runs, file downloads, background jobs, webhooks, sign-in, the agent tools, a local MCP server,
+and `init`, which sets up MCP clients. `npm install -g socialtap` puts `socialtap` on your PATH; `npx socialtap` runs it without
+installing.
 
 ```sh
-npx socialtap tiktok profile --handle nasa
-npx socialtap endpoints          # every command, its params and price
-npx socialtap tool find_endpoint '{"query":"TikTok profile"}'
-npx socialtap init               # Claude Code, Codex, Cursor, Gemini CLI: the Agent Skill + the MCP server
+npx socialtap tiktok profile nasa                 # a table or colored JSON at a terminal, JSON when piped
+npx socialtap tiktok profile nasa --jq .data.id   # a jq subset built in; --format json|jsonl|table|csv|md, -o file
+npx socialtap tiktok profile nasa --dry-run       # the request and its price, sent nowhere
+npx socialtap tiktok profile --input-file links.txt   # one call per line, records in input order
+npx socialtap login                     # sign in with your browser (agents: login --non-interactive)
+npx socialtap search "<need or link>"   # the endpoint for a need, no key needed
+npx socialtap describe tiktok profile   # an endpoint as JSON: params, price, output fields, files, exit codes
+npx socialtap init                      # every MCP client found: the MCP server + the Agent Skill
 ```
 
-`find_endpoint`, `search_docs` and `read_doc` need no API key. Every other command and tool takes your key from `--api-key` or `SOCIALTAP_API_KEY`.
+Global flags go anywhere on the line. A lone argument is the endpoint's link, handle or query; on/off params take
+`--x`, `--x=false` and `--no-x`. A list takes `--all` (one JSON item per line, a summary on stderr with the cursor to
+resume from), `--max-pages` and `--max-credits`. `npx socialtap help` lists every command; `<command> --help` leads with examples.
 
-`init` installs the Agent Skill the site publishes (its discovery index, digest checked) into each agent's user
-skills directory and registers the MCP server in each agent's own user config: Claude Code through
-`claude mcp add-json`, Codex's `config.toml`, Cursor's `mcp.json`, Gemini CLI's `settings.json`. Each agent signs
-you in with your browser the first time a tool needs a key. `--api-key` stores your key in the agent's config
-instead (plain text, readable only by you). `SOCIALTAP_API_KEY` does too, except for Claude Code in a terminal, which
-signs you in with your browser. It sets up every agent it finds (`--agent <id>` to choose) and is safe to run again.
+Your key comes from `--api-key` (avoid it: other users can see a command line), then `SOCIALTAP_API_KEY`, then the file
+`login` writes (under `$XDG_CONFIG_HOME`, readable only by you; profiles with `--profile`). Coding agents are detected from
+the environment (or `--agent yes|no`): compact JSON, the MCP server's concise fields, no color, prompts or notices.
+Piped or run by an agent, every error is one JSON object on stderr with a stable `code`, a `message` and a
+`remediation` (at a terminal, the same as lines), and the exit code is its class. `--jq` and `-o` are checked before
+anything is sent; a `--jq` that fails on a paid answer prints the answer unfiltered and the command that reads it again
+free.
+
+| exit | meaning |
+|---|---|
+| 0 | Success. |
+| 1 | Any other error. |
+| 2 | The command, a flag or a param is wrong (the CLI's check or the API's invalid_input): fix it, don't retry. |
+| 3 | No API key, a key the API refuses, or not enough credits: sign in or add credits. |
+| 4 | What you asked for doesn't exist or isn't public. |
+| 5 | Try again later: a rate limit, an upstream failure, a network error or a timeout. |
+| 6 | A batch finished with some lines failed or not run, and the others done: each line's record says how it went. |
+| 7 | The call succeeded and was charged, but --jq failed on its answer: the unfiltered JSON is on stdout. |
+
+### Batches, archives and files
+
+Every endpoint command takes `--input-file <file|->`: one link, handle or query per line (or a JSON object of params;
+`#` comments and blank lines skipped), the command's other flags shared. Each line's record comes out in input order,
+`{input, line, data | error, credits_charged}` (rows with `--format csv|table|md`), a failing line doesn't stop the rest
+(`--abort-on-error` does), `--concurrency` sets the calls at once and `--max-credits` caps the whole batch. A progress
+file in the CLI's state directory (`$XDG_STATE_HOME`, written once the first request is sent) lets an interrupted
+batch continue with `--resume`, without paying again for the lines it finished. A batch exits 0 when every line
+succeeded, `partial` when some did, and the failures' class when none did. `--job` sends the lines as background
+jobs instead.
+
+`--archive <file>` keeps the IDs of the items seen (`platform:id`, one per line) and leaves them out of later runs; with
+`--all`, `--break-on-existing` stops a newest-first walk at the first one already seen. `--download[=dir]` saves the
+items' files (videos, photos; `--files cover,avatar` or `all` for the rest) by `--name-template`
+(`{platform}/{id}-{name}.{ext}` by default, any `{field.path}` of the item), skips files already there and never writes
+outside the directory. stdout then lists each file; `-o` keeps the data.
+
+`jobs create|get|wait|results|cancel|list` runs background jobs (`wait` exits 0 only when every request succeeded;
+`--wait-timeout` gives up first).
+`webhooks list|create|delete|test` manages webhook endpoints, and `listen --forward-to <url>` forwards your account's
+events to a local receiver, signed as webhooks are (`--print-secret` gives the secret to verify them with).
+
+`init` registers the MCP server in each MCP client's own config and installs the Agent Skill the site publishes
+(digest checked) where the client reads skills: Claude Code through `claude mcp add-json`, the `config.toml` of Codex
+and Grok Build, the `mcp.json` of Cursor, VS Code, Windsurf, Devin and Cline, Gemini CLI's `settings.json`, and Claude
+Desktop's config, which runs `npx socialtap mcp`: a local MCP server that bridges to the remote one with the CLI's key.
+For ChatGPT and claude.ai it prints the steps. JSON configs are edited in place, comments kept. Each client signs you in
+with your browser the first time a tool needs a key; `--api-key` stores your key in the user configs instead (plain
+text, readable only by you), never in a config a client's own CLI writes (on its command line, other users could
+read it), and a key merely set in `SOCIALTAP_API_KEY` is never stored. An entry that already sends a key is kept, a server of the
+same name that isn't this one is left alone without `--force`, and a config written in a form init can't edit
+safely (a quoted table name, a dotted key, an inline table) is left untouched, with what to paste. `--dry-run --json`
+prints the plan, `--project` writes this project's configs (no key in them), `--status` shows what is set up where,
+and `init --uninstall` removes only what it added. It is safe to run again. Without `--agent` it sets up every
+client installed and the agent running it; `--agent a,b` names clients, and one that isn't installed is an error.
+`mcp --tools` and `--platforms` choose the tools the local MCP server lists. A saved key is sent only to the origin it
+was saved for: `--base-url` elsewhere needs a key given for it.
 
 ## Versioning
 

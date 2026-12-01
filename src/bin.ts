@@ -6,4 +6,10 @@
 
 import { main } from "./cli.ts";
 
+// Output piped into a program that stops reading (head, a closed pager) ends the CLI quietly.
+process.stdout.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code === "EPIPE") process.exit(process.exitCode ?? 0);
+  throw e;
+});
+
 process.exitCode = await main(process.argv.slice(2));
