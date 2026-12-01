@@ -359,8 +359,16 @@ test("init --dry-run plans without writing; uninstall removes only this server's
   const home = await mkdtemp(join(tmpdir(), "socialtap-init-"));
   t.after(() => rm(home, { recursive: true, force: true }));
   const env = { SOCIALTAP_CONFIG_DIR: join(home, "cfg"), XDG_CONFIG_HOME: join(home, ".config") };
-  for (const d of [".cursor", ".gemini", ".config/Code/User"]) await mkdir(join(home, d), { recursive: true });
-  const vscode = join(home, ".config/Code/User/mcp.json");
+  // VS Code keeps its user settings where the platform's apps do (src/agents.ts appConfig): Application Support on
+  // macOS, %APPDATA% on Windows, XDG elsewhere.
+  const codeUser =
+    process.platform === "darwin"
+      ? join("Library", "Application Support", "Code", "User")
+      : process.platform === "win32"
+        ? join("AppData", "Roaming", "Code", "User")
+        : join(".config", "Code", "User");
+  for (const d of [".cursor", ".gemini", codeUser]) await mkdir(join(home, d), { recursive: true });
+  const vscode = join(home, codeUser, "mcp.json");
   const vscodeBefore = '{\n  // mine\n  "servers": {\n    "other": { "url": "https://o" },\n  },\n}\n';
   await writeFile(vscode, vscodeBefore);
   // Someone else's server under this name in Gemini CLI's: never ours to remove.
