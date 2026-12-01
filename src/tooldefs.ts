@@ -1009,6 +1009,60 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   {
+    name: "send_feedback",
+    title: "Report a problem to SocialTap",
+    description: "Report a problem. Sends us a report about wrong or missing data in a result, an endpoint or platform you needed, an error that didn't help, or a docs page that misled. Free, with or without an API key: with one, the report is kept with your account; without one, it is limited per IP address. A repeat of the same report answers the first one, with repeat true. Use it when a result had wrong or missing data, an input that should work was refused, an error didn't say what to do, a docs page misled you, or no endpoint did what your user needed. Send request_id from the result's meta. Ask your user first when the report would quote anything from their work.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "description": "Your client and model, such as Claude Code with Claude Opus.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "category": {
+          "description": "What went wrong. wrong_data: a value in a result is wrong. missing_data: a field came back null, or a list short, where the platform shows it. missing_endpoint: no endpoint, platform or parameter does what you needed. error: an error that was wrong or didn't say what to do. docs: a docs page was wrong, unclear or missing something. other: anything else.",
+          "enum": [
+            "wrong_data",
+            "missing_data",
+            "missing_endpoint",
+            "error",
+            "docs",
+            "other"
+          ],
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "The endpoint ID it is about (tiktok.post), or for missing_endpoint the one you looked for.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "message": {
+          "description": "What happened and what you expected, in plain words: the input you sent, what came back, what should have. Never include API keys or anything private from your user's work.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "request_id": {
+          "description": "The request the report is about: its x-request-id header, or meta.request_id (req_…).",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "url": {
+          "description": "The link it is about: the input you sent, or the docs page for docs.",
+          "maxLength": 2048,
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
     name: "get_story",
     title: "Story by link",
     description: "Get a story. Public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass url: its link or ID. Price per successful call: 1 credit.",
@@ -7997,13 +8051,13 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_place" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
  * kinds of data most platforms have, call_endpoint for every other endpoint, the docs and the account.
  */
-export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits"];
+export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback"];
 
 /** The tools the server answers without an API key, free (catalog mcp.tools keyless): finding an endpoint and the docs. */
-export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc"];
+export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc", "send_feedback"];
