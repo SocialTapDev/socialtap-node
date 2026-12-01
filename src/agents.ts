@@ -13,9 +13,9 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { type AgentId, MCP_CLIENTS } from "./commands.ts";
+import { chmod, mkdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { type AgentId, MCP_CLIENTS, MCP_ROUTING, MCP_SERVER_NAME } from "./commands.ts";
 import { getMember, parseJsonc, removeMember, setMember } from "./cli/jsonc.ts";
 
 export type { AgentId };
@@ -59,6 +59,17 @@ export interface McpClientFacts {
   /** The environment variables it sets in the commands it runs: one set means it runs this CLI (* a prefix, ! never). */
   running?: string[];
   skills?: McpPathFacts;
+  /** The files it loads as standing instructions, where `init --default` writes the routing block. */
+  instructions?: { scope: Scope; path: McpPathFacts; format: InstructionsFormat }[];
+}
+
+/** markdown: a file of the person's, where init owns only its block; cursor_rule: a Cursor rule of init's own. */
+export type InstructionsFormat = "markdown" | "cursor_rule";
+
+/** A file a client loads as standing instructions, on this machine. */
+export interface InstructionsFile {
+  path: string;
+  format: InstructionsFormat;
 }
 
 /** What the installers touch: the user's home, their environment, subprocesses and the network. */
@@ -120,6 +131,8 @@ export interface Agent {
   configs(env: SetupEnv, scope: Scope): McpConfig[];
   /** Where init looked for it and found nothing, for this scope: why configs() is empty (the directory that would say it is installed). */
   missing(env: SetupEnv, scope: Scope): string[];
+  /** The files it loads as standing instructions for this scope (where init --default writes the routing block). */
+  instructions(env: SetupEnv, scope: Scope): InstructionsFile[];
   /** For an app set up in its own settings: the steps, for its person. */
   steps?(s: McpServer, product: string): string[];
   /** Registers the server in its user config (replacing an earlier entry of that name); returns the file that holds it. */
@@ -164,13 +177,13 @@ function baseDir(env: SetupEnv, base: McpPathFacts["base"]): string {
   }
 }
 
-/** A path on this machine, or null where it doesn't apply (its `when` directory is missing). */
-function resolvePath(env: SetupEnv, p: McpPathFacts): string | null {
+/** A path on this machine, or null where it doesn't apply (its `when` directory is missing). {name} in a part is the server's. */
+function resolvePath(env: SetupEnv, p: McpPathFacts, name = ""): string | null {
   const own = p.env ? env.env[p.env] : undefined;
   if (own) return own;
   const base = baseDir(env, p.base);
   if (p.when && !existsSync(join(base, ...p.when))) return null;
-  return join(base, ...p.parts);
+  return join(base, ...p.parts.map((x) => x.replaceAll("{name}", name)));
 }
 
 /** A template's value for this server: its URL, or the URL that asks for sign-in first when it holds no key. */
@@ -249,6 +262,11 @@ function agentOf(x: McpClientFacts): Agent {
     },
     skillsDir: (env) => (x.skills ? resolvePath(env, x.skills) : null),
     configs,
+    instructions: (env, scope) =>
+      (x.instructions ?? []).flatMap((f) => {
+        const path = f.scope === scope && MCP_ROUTING ? resolvePath(env, f.path, MCP_SERVER_NAME) : null;
+        return path ? [{ path, format: f.format }] : [];
+      }),
     missing,
     ...(steps?.length ? { steps: (s: McpServer, product: string) => steps.map((l) => fillValue(l, s).replaceAll("{product}", product)) } : {}),
     addMcp: (env, s) => addUser(env, full, s),
@@ -383,6 +401,124 @@ export async function applyChange(env: SetupEnv, ch: Change, s: McpServer): Prom
     await mkdir(join(c.path, ".."), { recursive: true });
     await writeFile(c.path, next);
   }
+}
+
+// ---- the routing block (init --default) ----
+
+/** The routing block's lines, markers included. */
+function blockLines(): string[] {
+  return MCP_ROUTING ? [MCP_ROUTING.start, ...MCP_ROUTING.text.split("\n"), MCP_ROUTING.end] : [];
+}
+
+/** Where the block is in a text's lines: its first and last line; null for none; a string saying why it can't be edited. */
+function findBlock(lines: readonly string[]): { from: number; to: number } | null | string {
+  if (!MCP_ROUTING) return null;
+  const start = `<!-- ${MCP_ROUTING.marker} start`;
+  const end = `<!-- ${MCP_ROUTING.marker} end`;
+  const from = lines.findIndex((l) => l.trim().startsWith(start));
+  const to = lines.findIndex((l, i) => i > from && l.trim().startsWith(end));
+  if (from < 0) return lines.some((l) => l.trim().startsWith(end)) ? `it has the block's end marker (${MCP_ROUTING.end}) without its start` : null;
+  if (to < 0) return `it has the block's start marker (${MCP_ROUTING.start}) without its end`;
+  if (lines.slice(to + 1).some((l) => l.trim().startsWith(start))) return "it has the block twice";
+  return { from, to };
+}
+
+/** A Cursor rule's front matter: always applied, described by the block's title. */
+function cursorFrontMatter(): string[] {
+  return ["---", `description: ${JSON.stringify(MCP_ROUTING?.title ?? "")}`, "alwaysApply: true", "---"];
+}
+
+/**
+ * A text with the block written in (replacing the one it has, else at its end after a blank line), or taken out (with
+ * the blank line before it). Nothing outside the block changes. A Cursor rule init creates gets its front matter.
+ */
+export function withBlock(text: string, format: InstructionsFormat, mode: "add" | "remove"): string {
+  const lines = text === "" ? [] : text.replace(/\n$/, "").split("\n");
+  const at = findBlock(lines);
+  if (typeof at === "string") throw new Error(at);
+  if (mode === "remove") {
+    if (at === null) return text;
+    const from = at.from > 0 && lines[at.from - 1]!.trim() === "" ? at.from - 1 : at.from;
+    const rest = [...lines.slice(0, from), ...lines.slice(at.to + 1)];
+    return rest.length ? `${rest.join("\n")}\n` : "";
+  }
+  if (at !== null) return `${[...lines.slice(0, at.from), ...blockLines(), ...lines.slice(at.to + 1)].join("\n")}\n`;
+  const head = lines.length ? [...lines, ...(lines.at(-1)!.trim() === "" ? [] : [""])] : format === "cursor_rule" ? cursorFrontMatter() : [];
+  return `${[...head, ...blockLines()].join("\n")}\n`;
+}
+
+/** Whether a text is only what init writes: nothing but the block (and a Cursor rule's front matter it wrote). */
+function onlyOurs(text: string, format: InstructionsFormat): boolean {
+  const rest = withBlock(text, format, "remove").trim();
+  return rest === "" || (format === "cursor_rule" && rest === cursorFrontMatter().join("\n"));
+}
+
+/** One change to one instructions file: what init --default (or --default=off, uninstall) does to it. */
+export interface InstructionsChange {
+  path: string;
+  format: InstructionsFormat;
+  /** The clients that read it. */
+  agents: AgentId[];
+  /** add: no block yet; replace: an older block; keep: this block already, or (note) a file that imports one that gets it; remove: the block goes (the file too when it held nothing else); manual: init can't find the block's edges (note). */
+  action: "add" | "replace" | "keep" | "remove" | "manual";
+  note?: string;
+}
+
+/**
+ * The changes writing (or removing) the block makes to these files, one per path (a file several clients read is
+ * written once). A Markdown file that imports another one of them (Claude Code's `@AGENTS.md`) gets no copy of its own.
+ */
+export async function planInstructions(files: readonly { agent: AgentId; file: InstructionsFile }[], mode: "add" | "remove"): Promise<InstructionsChange[]> {
+  const byPath = new Map<string, InstructionsChange>();
+  for (const { agent, file } of files) {
+    const had = byPath.get(file.path);
+    if (had) {
+      if (!had.agents.includes(agent)) had.agents.push(agent);
+      continue;
+    }
+    byPath.set(file.path, { path: file.path, format: file.format, agents: [agent], action: "keep" });
+  }
+  const paths = [...byPath.keys()];
+  for (const ch of byPath.values()) {
+    const text = await readText(ch.path);
+    const lines = text.split("\n");
+    const at = findBlock(lines);
+    if (typeof at === "string") {
+      ch.action = "manual";
+      ch.note = `${at}: edit it by hand`;
+    } else if (mode === "remove") ch.action = at === null ? "keep" : "remove";
+    else if (at !== null) ch.action = lines.slice(at.from, at.to + 1).join("\n") === blockLines().join("\n") ? "keep" : "replace";
+    else {
+      const imported = importedFrom(ch.path, lines, paths);
+      if (imported) ch.note = `it imports ${imported}, which gets the block`;
+      else ch.action = "add";
+    }
+  }
+  return [...byPath.values()];
+}
+
+/** The file of these a Markdown file imports (a line `@AGENTS.md`, as Claude Code writes an import), as written there; undefined for none. */
+function importedFrom(path: string, lines: readonly string[], paths: readonly string[]): string | undefined {
+  for (const l of lines) {
+    const f = /^@(\S+)$/.exec(l.trim())?.[1];
+    if (f && !f.startsWith("~") && resolve(dirname(path), f) !== path && paths.includes(resolve(dirname(path), f))) return f;
+  }
+  return undefined;
+}
+
+/** Makes an instructions change: the block written or taken out; a file that held nothing else is deleted. */
+export async function applyInstructions(ch: InstructionsChange): Promise<void> {
+  if (ch.action === "keep") return;
+  if (ch.action === "manual") throw new Error(`${ch.path}: ${ch.note}`);
+  const text = await readText(ch.path);
+  if (ch.action === "remove" && onlyOurs(text, ch.format)) {
+    await rm(ch.path, { force: true });
+    // A rules directory init made for its rule goes too, when nothing else is in it.
+    if (ch.format === "cursor_rule") await rmdir(dirname(ch.path)).catch(() => undefined);
+    return;
+  }
+  await mkdir(dirname(ch.path), { recursive: true });
+  await writeFile(ch.path, withBlock(text, ch.format, ch.action === "remove" ? "remove" : "add"));
 }
 
 // ---- skills ----

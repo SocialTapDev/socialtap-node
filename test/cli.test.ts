@@ -14,7 +14,7 @@ import { checkTemplate, type FoundFile, pathFor, safeSegment } from "../src/cli/
 import { batchExit } from "../src/cli/batch.ts";
 import { compileJq, JqRuntimeError, runJq } from "../src/cli/jq.ts";
 import { parseJsonc, removeMember, setMember } from "../src/cli/jsonc.ts";
-import { COMMANDS, type Command, FILES, MCP_CLIENTS, MCP_SERVER_NAME, PLATFORMS, SKILLS_INDEX_PATH } from "../src/commands.ts";
+import { COMMANDS, type Command, FILES, MCP_CLIENTS, MCP_ROUTING, MCP_SERVER_NAME, PLATFORMS, SKILLS_INDEX_PATH } from "../src/commands.ts";
 import { API_KEY_ENV, MCP_PATH, TOOLS, VERSION } from "../src/index.ts";
 import { MockServer } from "./mock.ts";
 
@@ -398,6 +398,50 @@ test("init --dry-run plans without writing; uninstall removes only this server's
   assert.deepEqual(JSON.parse(await readFile(join(home, ".cursor/mcp.json"), "utf8")).mcpServers, {});
   assert.equal(await readFile(join(home, ".gemini/settings.json"), "utf8"), foreign);
   assert.equal(await readFile(join(home, ".agents/skills/socialtap/SKILL.md"), "utf8"), "# s\nmy own notes\n");
+});
+
+test("init --default writes its block into the person's own instructions files once, never a line outside it, and --default=off takes it out", async (t) => {
+  if (MCP_ROUTING === null || MCP_PATH === null || !MCP_CLIENTS.some((c) => c.id === "cursor") || !MCP_CLIENTS.some((c) => c.id === "codex")) return;
+  const home = await mkdtemp(join(tmpdir(), "socialtap-default-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const project = join(home, "p");
+  await mkdir(project);
+  const env = { SOCIALTAP_CONFIG_DIR: join(home, "cfg") };
+  const init = (...args: string[]) => run(["init", "--project", "--agent", "claude,codex,cursor", "--yes", ...args], { home, env, cwd: project });
+  const mine = "# Mine\r\nno trailing newline";
+  await writeFile(join(project, "CLAUDE.md"), mine);
+  const rule = join(project, ".cursor", "rules", `${MCP_SERVER_NAME}.mdc`);
+
+  assert.equal((await init("--default")).code, 0);
+  const claude = await readFile(join(project, "CLAUDE.md"), "utf8");
+  assert.ok(claude.startsWith(`${mine}\n\n${MCP_ROUTING.start}\n${MCP_ROUTING.text}\n${MCP_ROUTING.end}`), "appended after a blank line, the person's text as it was");
+  assert.match(await readFile(rule, "utf8"), /^---\ndescription: ".*"\nalwaysApply: true\n---\n<!-- /, "a Cursor rule applied always");
+  assert.equal((await init("--default")).code, 0);
+  assert.equal(await readFile(join(project, "CLAUDE.md"), "utf8"), claude, "running it again changes nothing");
+
+  // An older block is replaced in place; a file that imports AGENTS.md (which gets the block) gets no copy.
+  await writeFile(join(project, "CLAUDE.md"), claude.replace(MCP_ROUTING.text, "old words") + "after\n");
+  await writeFile(join(project, "AGENTS.md"), "");
+  assert.equal((await init("--default")).code, 0);
+  assert.equal(await readFile(join(project, "CLAUDE.md"), "utf8"), `${claude}after\n`);
+  await writeFile(join(project, "CLAUDE.md"), "@AGENTS.md\n");
+  await rm(join(project, "AGENTS.md"));
+  assert.equal((await init("--default")).code, 0);
+  assert.equal(await readFile(join(project, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
+  assert.match(await readFile(join(project, "AGENTS.md"), "utf8"), new RegExp(MCP_ROUTING.marker));
+
+  // A block whose end marker is gone is left to the person.
+  await writeFile(join(project, "GEMINI.md"), `${MCP_ROUTING.start}\nhalf\n`);
+  const half = await run(["init", "--project", "--agent", "gemini", "--yes", "--default"], { home, env, cwd: project });
+  assert.equal(half.code, 1);
+  assert.equal(await readFile(join(project, "GEMINI.md"), "utf8"), `${MCP_ROUTING.start}\nhalf\n`);
+
+  await writeFile(join(project, "CLAUDE.md"), claude);
+  assert.equal((await init("--default=off")).code, 0);
+  assert.equal(await readFile(join(project, "CLAUDE.md"), "utf8"), mine + "\n", "back as it was (a newline at its end)");
+  await assert.rejects(stat(join(project, "AGENTS.md")), "a file that held only the block is deleted");
+  await assert.rejects(stat(join(project, ".cursor", "rules")), "and the rule with its directory");
+  assert.ok((await stat(join(project, ".mcp.json"))).isFile(), "--default=off leaves the MCP server");
 });
 
 test("a batch: records in input order, a failing line doesn't stop the rest, and --resume pays only for what didn't finish", async (t) => {

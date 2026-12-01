@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.656.55). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.657.56). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
 
 ## Install
 
@@ -789,7 +789,9 @@ read it), and a key merely set in `SOCIALTAP_API_KEY` is never stored. An entry 
 same name that isn't this one is left alone without `--force`, and a config written in a form init can't edit
 safely (a quoted table name, a dotted key, an inline table) is left untouched, with what to paste. `--dry-run --json`
 prints the plan, `--project` writes this project's configs (no key in them), `--status` shows what is set up where,
-and `init --uninstall` removes only what it added. It is safe to run again. Without `--agent` it sets up every
+and `init --uninstall` removes only what it added. It is safe to run again. `--default` also writes a marked block
+into each agent's instructions file (`CLAUDE.md`, `AGENTS.md`, a Cursor rule) sending social media links to the MCP
+tools instead of its web fetch; `--default=off` removes it. Without `--agent` it sets up every
 client installed and the agent running it; `--agent a,b` names clients, and one that isn't installed is an error.
 `mcp --tools` and `--platforms` choose the tools the local MCP server lists. A saved key is sent only to the origin it
 was saved for: `--base-url` elsewhere needs a key given for it.

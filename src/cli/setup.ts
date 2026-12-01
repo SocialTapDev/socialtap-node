@@ -7,9 +7,9 @@
 
 import { rm, readdir, rmdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { AGENTS, type Agent, type AgentId, applyChange, type Change, currentEntry, fetchSkills, isOurs, type McpServer, planChange, readText, type Scope, skillDigest, writeSkills } from "../agents.ts";
+import { AGENTS, type Agent, type AgentId, applyChange, applyInstructions, type Change, currentEntry, fetchSkills, type InstructionsChange, isOurs, type McpServer, planChange, planInstructions, readText, type Scope, skillDigest, writeSkills } from "../agents.ts";
 import { SocialTap } from "../client.ts";
-import { AGENTS_DOCS_URL, getAccount, MCP_AUTH_QUERY, MCP_SERVER_NAME, NPM_PACKAGE, PRODUCT_NAME, SKILLS_INDEX_PATH } from "../commands.ts";
+import { AGENTS_DOCS_URL, getAccount, MCP_AUTH_QUERY, MCP_ROUTING, MCP_SERVER_NAME, NPM_PACKAGE, PRODUCT_NAME, SKILLS_INDEX_PATH } from "../commands.ts";
 import { API_KEY_ENV, CLI_CLIENT_NAME, CLI_SIGNUP_URL, DEFAULT_BASE_URL } from "../constants.ts";
 import { APIError } from "../error.ts";
 import { MCP_PATH } from "../tooldefs.ts";
@@ -139,11 +139,68 @@ function mask(text: string): string {
   return text.replace(/(Bearer )([A-Za-z0-9_.-]{8,})/g, (_, b: string, k: string) => b + maskKey(k)).replace(new RegExp(`("${API_KEY_ENV}"\\s*:\\s*")([^"]{8,})`, "g"), (_, b: string, k: string) => b + maskKey(k));
 }
 
+/** The instructions files of these clients for a scope, each with its client: where the routing block goes. */
+function routingFiles(ctx: Ctx, agents: readonly Agent[], scope: Scope) {
+  return agents.flatMap((a) => a.instructions(ctx.io, scope).map((file) => ({ agent: a.id, file })));
+}
+
+/** An instructions change as init prints it: where, what, and which clients read the file. */
+function shownDefault(ch: InstructionsChange) {
+  return { path: ch.path, action: ch.action, agents: ch.agents, ...(ch.note ? { note: ch.note } : {}) };
+}
+
+/** The clients' names, for a line: "Claude Code, Codex". */
+function namesOf(ids: readonly AgentId[]): string {
+  return ids.map((id) => AGENTS.find((a) => a.id === id)?.name ?? id).join(", ");
+}
+
+/** What --default can't do for these clients in this scope (a client whose instructions file is the other scope's): one line each, for a person. */
+function defaultGaps(ctx: Ctx, agents: readonly Agent[], scope: Scope): string[] {
+  const other: Scope = scope === "user" ? "project" : "user";
+  return agents
+    .filter((a) => !a.steps && a.instructions(ctx.io, scope).length === 0)
+    .map((a) => `${a.name}: ${a.instructions(ctx.io, other).length ? `its instructions file is ${other === "project" ? "the project's: add --project" : "the user's: drop --project"}` : "init knows no instructions file of its to write"}`);
+}
+
+/** --default=off: the routing block taken out of every client's instructions files (or --agent's), the rest of each file left as it was. */
+async function removeDefault(ctx: Ctx, scope: Scope, values: Args["values"]): Promise<number> {
+  const asked = wantedAgents(values);
+  const plan = (await planInstructions(routingFiles(ctx, asked.length ? asked : AGENTS, scope), "remove")).filter((c) => c.action !== "keep");
+  const dry = ctx.flags["dry-run"] === true;
+  if (dry || plan.length === 0) {
+    if (ctx.human && ctx.flags.format === undefined && ctx.flags.jq === undefined) {
+      if (plan.length === 0) ctx.out(`No ${scope} instructions file has the ${PRODUCT_NAME} block: nothing to remove.`);
+      else {
+        ctx.out("init --default=off would make these changes (--dry-run: nothing is written):");
+        for (const c of plan) ctx.out(`  ${c.action === "remove" ? "- remove " : "! by hand"} the ${PRODUCT_NAME} block: ${tilde(ctx, c.path)}${c.note ? ` (${c.note})` : ""}`);
+      }
+    } else await emit(ctx, { value: { dry_run: dry, scope, defaults: plan.map(shownDefault) }, items: plan.map(shownDefault), list: true });
+    return 0;
+  }
+  let failed = 0;
+  const results: Record<string, unknown>[] = [];
+  for (const c of plan) {
+    try {
+      await applyInstructions(c);
+      results.push({ ...shownDefault(c), ok: true });
+      if (ctx.human) ctx.out(`${paint(ctx.color, "green", "✓")} removed the ${PRODUCT_NAME} block from ${tilde(ctx, c.path)} (${namesOf(c.agents)})`);
+    } catch (e) {
+      failed++;
+      results.push({ ...shownDefault(c), ok: false, error: e instanceof Error ? e.message : String(e) });
+      if (ctx.human) ctx.out(`${paint(ctx.color, "red", "✗")} ${tilde(ctx, c.path)}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (!ctx.human) await emit(ctx, { value: { ok: failed === 0, scope, results }, items: results, list: true });
+  return failed === 0 ? 0 : EXIT.error;
+}
+
 async function init(ctx: Ctx, { values }: Args): Promise<number> {
   if (MCP_PATH === null) throw new CliError("unsupported", `${PRODUCT_NAME} has no MCP server`);
   const scope: Scope = values.project === true ? "project" : "user";
   if (values.status === true) return status(ctx, scope, values);
   if (values.uninstall === true) return uninstall(ctx, { values, positionals: [] });
+  if (values.default !== undefined && MCP_ROUTING === null) throw new CliError("unsupported", `${PRODUCT_NAME} has no instructions block for agents`);
+  if (values.default === false) return removeDefault(ctx, scope, values);
   const agents = chosen(ctx, values, scope, false);
   const apps = agents.filter((a) => a.steps);
   if (agents.length === 0) {
@@ -176,18 +233,26 @@ async function init(ctx: Ctx, { values }: Args): Promise<number> {
   }
   const skillDirs = scope === "user" && SKILLS_INDEX_PATH !== null ? [...new Set(agents.map((a) => a.skillsDir(ctx.io)).filter((d): d is string => d !== null))] : [];
   const steps = apps.map((a) => ({ agent: a.id, name: a.name, steps: a.steps!(noKey, PRODUCT_NAME) }));
+  // The routing block (--default): asked for, or offered to a person at the terminal once the rest is confirmed.
+  const io = ctx.io;
+  const person = values.yes !== true && io.interactive && io.ask !== undefined && !ctx.agent;
+  const offer = values.default === undefined && person && MCP_ROUTING !== null;
+  let defaults = values.default === true || offer ? (await planInstructions(routingFiles(ctx, agents, scope), "add")).filter((c) => values.default === true || c.action === "add" || c.action === "replace") : [];
+  const gaps = values.default === true ? defaultGaps(ctx, agents, scope) : [];
   const out = {
     dry_run: dry,
     scope,
     changes: plan.map((p) => shown(p.a, scope, p.ch)),
     skills: skillDirs.map((dir) => ({ dir, action: "write" })),
     instructions: steps,
+    defaults: values.default === true ? defaults.map(shownDefault) : [],
     key: key ? { stored: plan.some((p) => p.server.key), source: "--api-key" } : null,
   };
   if (dry) {
     if (ctx.human && ctx.flags.format === undefined && ctx.flags.jq === undefined) {
       ctx.out(`init would make these changes (--dry-run: nothing is written):`);
       showPlan(ctx, out.changes, out.skills);
+      showDefaults(ctx, out.defaults, gaps);
       for (const st of steps) {
         ctx.out(`  ${st.name}: add the server in its settings:`);
         for (const l of st.steps) ctx.out(`      ${l}`);
@@ -198,17 +263,22 @@ async function init(ctx: Ctx, { values }: Args): Promise<number> {
   }
 
   // Unasked (no --agent), every agent found: a person at the terminal confirms the plan first (--yes skips it).
-  const io = ctx.io;
-  if ((values.agent === undefined || plan.length > 1) && values.yes !== true && io.interactive && io.ask && !ctx.agent) {
+  if ((values.agent === undefined || plan.length > 1) && person) {
     showPlan(ctx, out.changes, out.skills, true);
+    showDefaults(ctx, out.defaults, gaps, true);
     const names = [...new Set(plan.map((p) => `${p.a.name} (${p.a.id})`))].join(", ");
-    const answer = await io.ask(`Set up ${PRODUCT_NAME} in ${names}? This edits the files above. [y/N] `);
+    const answer = await io.ask!(`Set up ${PRODUCT_NAME} in ${names}? This edits the files above. [y/N] `);
     if (!/^y(es)?$/i.test(answer.trim())) {
       ctx.out(`Nothing changed. Choose agents with --agent <${AGENTS.map((a) => a.id).join("|")}>, or see the plan with --dry-run.`);
       return 0;
     }
   } else if (values.agent === undefined && ctx.human) {
     ctx.out(`Setting up every coding agent found: ${[...new Set(plan.map((p) => p.a.name))].join(", ")} (choose with --agent).`);
+  }
+  if (offer && defaults.length) {
+    const files = defaults.map((c) => tilde(ctx, c.path)).join(", ");
+    const answer = await io.ask!(`Also tell ${namesOf([...new Set(defaults.flatMap((c) => c.agents))])} to use ${PRODUCT_NAME} for social media links? This adds a short marked block to ${files} (init --default=off removes it). [y/N] `);
+    if (!/^y(es)?$/i.test(answer.trim())) defaults = [];
   }
 
   const results: Record<string, unknown>[] = [];
@@ -255,6 +325,17 @@ async function init(ctx: Ctx, { values }: Args): Promise<number> {
       line(false, `MCP server in ${p.a.name}: ${why}${AGENTS_DOCS_URL ? `. Setup by hand: ${AGENTS_DOCS_URL}` : ""}`);
     }
   }
+  for (const c of defaults) {
+    try {
+      await applyInstructions(c);
+      results.push({ ...shownDefault(c), ok: true });
+      line(true, `${PRODUCT_NAME} block for social media links in ${tilde(ctx, c.path)} (${namesOf(c.agents)})${c.action === "keep" ? ` (${c.note ?? "already there"})` : ""}`);
+    } catch (e) {
+      results.push({ ...shownDefault(c), ok: false, error: e instanceof Error ? e.message : String(e) });
+      line(false, `${tilde(ctx, c.path)}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (ctx.human) for (const g of gaps) ctx.out(`  no ${PRODUCT_NAME} block for ${g}`);
   if (skillFiles.length) {
     const config = await ctx.config();
     const kept = (config.installed_skills ?? []).filter((s) => !skillFiles.some((f) => f.path === s.path));
@@ -297,6 +378,11 @@ async function status(ctx: Ctx, scope: Scope, values: Args["values"]): Promise<n
     }
     // Every client has a row: one init can't set up here says where it looked.
     if (rows.length === before) rows.push({ agent: a.id, name: a.name, detected: false, scope, path: a.missing(ctx.io, scope)[0] ?? null, state: "not found", auth: null });
+    for (const sc of scopes) {
+      for (const c of await planInstructions(routingFiles(ctx, [a], sc), "remove")) {
+        if (c.action !== "keep") rows.push({ agent: a.id, name: a.name, detected: a.detect(ctx.io), scope: sc, path: c.path, state: c.action === "remove" ? "default" : "default unreadable", auth: null });
+      }
+    }
     const dir = a.skillsDir(ctx.io);
     if (dir && SKILLS_INDEX_PATH !== null && rows.slice(before).some((r) => r.state !== "not found")) {
       const has = (config.installed_skills ?? []).some((x) => x.path.startsWith(dir));
@@ -305,7 +391,7 @@ async function status(ctx: Ctx, scope: Scope, values: Args["values"]): Promise<n
   }
   if (ctx.human && ctx.flags.format === undefined && ctx.flags.jq === undefined) {
     ctx.out(`MCP server ${server.name} (${server.url}):`);
-    const said: Record<string, string> = { "set up": "set up", other: "has another server of this name", absent: "not set up", "not found": "not found", settings: "set up in its own settings", skill: "Agent Skill installed", "no skill": "no Agent Skill" };
+    const said: Record<string, string> = { "set up": "set up", other: "has another server of this name", absent: "not set up", "not found": "not found", settings: "set up in its own settings", skill: "Agent Skill installed", "no skill": "no Agent Skill", default: "default for social media links", "default unreadable": "a block init can't edit" };
     for (const a of asked.length ? asked : AGENTS) {
       const mine = rows.filter((r) => r.agent === a.id);
       const parts = mine.map((r) => `${said[String(r.state)] ?? r.state}${r.path ? ` (${tilde(ctx, String(r.path))}${r.auth ? `, ${r.auth === "browser" ? "browser sign-in" : r.auth}` : ""})` : ""}`);
@@ -340,8 +426,9 @@ async function uninstall(ctx: Ctx, { values }: Args): Promise<number> {
       if (text && skillDigest(text) === s.digest) skills.push(s);
     }
   }
-  const out = { dry_run: ctx.flags["dry-run"] === true, scope, changes: plan.map((p) => shown(p.a, scope, p.ch)), skills: skills.map((s) => ({ path: s.path, action: "remove" })) };
-  if (plan.length === 0 && skills.length === 0) {
+  const blocks = (await planInstructions(routingFiles(ctx, chosen(ctx, values, scope, true), scope), "remove")).filter((c) => c.action === "remove");
+  const out = { dry_run: ctx.flags["dry-run"] === true, scope, changes: plan.map((p) => shown(p.a, scope, p.ch)), skills: skills.map((s) => ({ path: s.path, action: "remove" })), defaults: blocks.map(shownDefault) };
+  if (plan.length === 0 && skills.length === 0 && blocks.length === 0) {
     if (ctx.human) ctx.out(`${PRODUCT_NAME} isn't set up in any client (${scope} configs): nothing to remove.`);
     else await emit(ctx, { value: { ...out, ok: true }, items: [], list: true });
     return 0;
@@ -353,6 +440,7 @@ async function uninstall(ctx: Ctx, { values }: Args): Promise<number> {
   if (values.yes !== true && ctx.io.interactive && ctx.io.ask && !ctx.agent) {
     for (const p of out.changes) ctx.err(`  - ${p.name}: ${p.path}`);
     for (const s of out.skills) ctx.err(`  - skill ${s.path}`);
+    for (const b of blocks) ctx.err(`  - the ${PRODUCT_NAME} block in ${b.path}`);
     if (!/^y(es)?$/i.test((await ctx.io.ask(`Remove ${PRODUCT_NAME} from the above? [y/N] `)).trim())) {
       ctx.out("Nothing changed.");
       return 0;
@@ -378,6 +466,17 @@ async function uninstall(ctx: Ctx, { values }: Args): Promise<number> {
     results.push({ skill: s.path, action: "remove", ok: true });
     if (ctx.human) ctx.out(`${paint(ctx.color, "green", "✓")} removed the skill ${s.path}`);
   }
+  for (const b of blocks) {
+    try {
+      await applyInstructions(b);
+      results.push({ ...shownDefault(b), ok: true });
+      if (ctx.human) ctx.out(`${paint(ctx.color, "green", "✓")} removed the ${PRODUCT_NAME} block from ${b.path}`);
+    } catch (e) {
+      failed++;
+      results.push({ ...shownDefault(b), ok: false, error: e instanceof Error ? e.message : String(e) });
+      if (ctx.human) ctx.out(`${paint(ctx.color, "red", "✗")} ${b.path}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
   config.installed_skills = (config.installed_skills ?? []).filter((x) => !skills.includes(x));
   await writeConfig(ctx.configDir, config);
   if (!ctx.human) await emit(ctx, { value: { ok: failed === 0, scope, results }, items: results, list: true });
@@ -401,6 +500,14 @@ function showPlan(ctx: Ctx, changes: { action: string; name: string; path: strin
   for (const sk of skills) say(`  + skill   the Agent Skill in ${tilde(ctx, sk.dir)}`);
 }
 
+/** The routing block's planned changes, one a line, and what --default can't do here. */
+function showDefaults(ctx: Ctx, changes: { action: string; path: string; agents: AgentId[]; note?: string }[], gaps: string[], toErr = false): void {
+  const say = (l: string) => (toErr ? ctx.err(l) : ctx.out(l));
+  const mark: Record<string, string> = { add: "+ add    ", replace: "~ replace", keep: "= keep   ", manual: "! by hand" };
+  for (const c of changes) say(`  ${mark[c.action] ?? c.action} the ${PRODUCT_NAME} block for social media links: ${tilde(ctx, c.path)} (${namesOf(c.agents)})${c.note ? `: ${c.note}` : c.action === "keep" ? " (already there)" : ""}`);
+  for (const g of gaps) say(`  · no block for ${g}`);
+}
+
 /** Names as a sentence lists them: "A, B and C". */
 const listed = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
@@ -409,7 +516,8 @@ const INIT_FLAGS = {
   project: { type: "switch", doc: "This project's configs (.mcp.json, .cursor/mcp.json, .vscode/mcp.json, …), to commit: no key goes in them." },
   yes: { type: "switch", short: "y", doc: "Don't ask: apply the plan." },
   status: { type: "switch", doc: "What is set up where: each client's configs and skill." },
-  uninstall: { type: "switch", doc: "Remove what init added (only the entries that are this server's, and unchanged skill files)." },
+  uninstall: { type: "switch", doc: "Remove what init added (only the entries that are this server's, unchanged skill files, and the block --default wrote)." },
+  default: { type: "switch", doc: "Also write a short marked block into each agent's instructions file (CLAUDE.md, AGENTS.md, GEMINI.md, a Cursor rule) telling it to read social media links with the MCP tools instead of its web fetch. Running it again updates the block; --default=off removes only the block." },
 } as const;
 
 export const SETUP_COMMANDS: readonly CliCommand[] = [
@@ -417,18 +525,22 @@ export const SETUP_COMMANDS: readonly CliCommand[] = [
     name: "init",
     group: "Agents",
     summary: "Set up MCP clients and coding agents: the MCP server in each one's config, and the Agent Skill.",
-    usage: "init [--agent <id>[,<id>]...] [--project] [--dry-run] [--yes] [--status] [--uninstall] [--api-key <key>]",
+    usage: "init [--agent <id>[,<id>]...] [--project] [--default[=off]] [--dry-run] [--yes] [--status] [--uninstall] [--api-key <key>]",
     examples: [
       "socialtap init  # every client found, after you confirm",
       `socialtap init --agent ${AGENTS[0]?.id ?? "claude"} --yes`,
       "socialtap init --dry-run --json  # the plan: files and entries, keys masked",
       "socialtap init --project  # this project's configs, to commit",
+      "socialtap init --default  # agents use it for social links",
+      "socialtap init --default --project  # in this project's files",
+      "socialtap init --default=off  # remove only that block",
       "socialtap init --status",
       "socialtap init --uninstall",
     ],
     flags: INIT_FLAGS,
     more: [
       `Registers the MCP server in each client's config and installs the ${PRODUCT_NAME} Agent Skill where it reads skills. Clients: ${AGENTS.map((a) => `${a.id} (${a.name})`).join(", ")}. ${listed(AGENTS.filter((a) => a.steps).map((a) => a.name))} are set up in their own settings: init prints the steps. JSON configs are edited in place: comments and other entries stay.`,
+      `--default also writes a short block between marker comments into each agent's instructions file (the user's, or with --project this project's): it sends the agent to the MCP tools for social media links, instead of its web fetch. Init never changes a line outside the block, a file several agents read gets it once, and a file that imports another (CLAUDE.md's @AGENTS.md) gets no copy. --default=off removes the block, and the file too when the block was all it held.`,
       `Each client signs you in with your browser the first time a tool needs it. With --api-key, init stores that key in plain text in the user configs (readable only by you) and the client sends it instead; a key merely set in ${API_KEY_ENV} is never stored. A config a client's own CLI writes (Claude Code's) never gets a key: it would be on that command's line, which other users can read. An entry that already sends a key is kept, and a server of the same name that isn't this one is left alone unless you pass --force. Claude Desktop runs \`npx ${NPM_PACKAGE} mcp\`, the CLI's bridge, signed in as the CLI is.`,
     ],
     complete: () => AGENTS.map((a) => a.id),
