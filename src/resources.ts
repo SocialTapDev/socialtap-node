@@ -8339,6 +8339,163 @@ export class GoogleMapsPlace {
   }
 }
 
+/** Params of `googlemaps.place_photos` (GET /v1/googlemaps/place_photos). */
+export interface GoogleMapsPlacePhotosParams {
+  /**
+   * A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…,
+   * g.page/…), or the place's ID: a place ID (ChIJ…), feature ID (0x…:0x…) or CID. At most 2048 characters.
+   * Example: https://maps.google.com/?cid=3545819340560108778
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `googlemaps.place_photos`: Place photos and videos at full size, with dates. */
+export class GoogleMapsPlacePhotos {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Place photos and videos at full size, with dates.
+   *
+   * Returns a Google Maps place's photos, videos and Street View panoramas, page by page, from its Maps link,
+   * share link, place ID, feature ID or CID. Each comes at full size with a video's stream and length, the hour it
+   * was added, where it was taken and whether the business posted it.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 10 items per page (Google's order for the place's photos (its All tab), not by date);
+   * `page.next_cursor` continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: GoogleMapsPlacePhotosParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: GoogleMapsPlacePhotosParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: GoogleMapsPlacePhotosParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/googlemaps/place_photos", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.googlemaps.placePhotos.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: GoogleMapsPlacePhotosParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: GoogleMapsPlacePhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: GoogleMapsPlacePhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/googlemaps/place_photos", { ...params }, 1, options);
+  }
+}
+
+/** Params of `googlemaps.place_posts` (GET /v1/googlemaps/place_posts). */
+export interface GoogleMapsPlacePostsParams {
+  /**
+   * A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…,
+   * g.page/…), or the place's ID: a place ID (ChIJ…), feature ID (0x…:0x…) or CID. At most 2048 characters.
+   * Example: ChIJYaVdffBYwokRnTOoCzCq9mE
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `googlemaps.place_posts`: A business's owner posts, events and offers. */
+export class GoogleMapsPlacePosts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * A business's owner posts, events and offers.
+   *
+   * Returns the updates a business posts on its Google Maps profile, newest first, from its Maps link, share link,
+   * place ID, feature ID or CID. Each has its text, pictures or video, the exact time it was posted, its button
+   * and link, an event's or offer's dates and an offer's coupon code and terms.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 10 items per page (newest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: GoogleMapsPlacePostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: GoogleMapsPlacePostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: GoogleMapsPlacePostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/googlemaps/place_posts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.googlemaps.placePosts.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: GoogleMapsPlacePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: GoogleMapsPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: GoogleMapsPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/googlemaps/place_posts", { ...params }, 1, options);
+  }
+}
+
 /** Params of `googlemaps.place_reviews` (GET /v1/googlemaps/place_reviews). */
 export interface GoogleMapsPlaceReviewsParams {
   /**
@@ -8449,21 +8606,139 @@ export class GoogleMapsPlaceReviews {
   }
 }
 
+/** Params of `googlemaps.search_places` (GET /v1/googlemaps/search_places). */
+export interface GoogleMapsSearchPlacesParams {
+  /**
+   * What to look for, as typed into Google Maps: a kind of place (pizza, dentist), a business's name or an
+   * address. Or a Maps search link (google.com/maps/search/<query>/@<lat>,<lng>,<zoom>z,
+   * /maps/search/?api=1&query=<query>). At most 500 characters. Example: pizza
+   */
+  query: string;
+  /**
+   * Where to search, as you would name it on a map: a city, neighborhood, postcode or address (Austin, TX; Milano,
+   * Italy). Every search needs location, or lat and lng. At most 200 characters. Example: Austin, TX
+   */
+  location?: string;
+  /**
+   * Latitude of the map's center, in degrees, with lng: Google ranks places on that map. Instead of location.
+   * Range: -90 to 90. Example: 40.7222
+   */
+  lat?: number;
+  /** Longitude of the map's center, in degrees, with lat. Range: -180 to 180. Example: -73.9874 */
+  lng?: number;
+  /**
+   * The map's zoom around lat and lng, as in Maps links: 10 a city, 14 a district, 17 a few streets. A smaller map
+   * lists places closer to its center. Range: 3 to 21. Default: 14. Example: 14
+   */
+  zoom?: number;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language of the
+   * places' categories, hours and attributes: a BCP-47 tag such as en, de or ja (Google's hl). Default: en.
+   * Example: en
+   */
+  lang?: string;
+  /**
+   * Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country Google answers for
+   * (its gl): an ISO 3166-1 alpha-2 code such as US or DE. Default: US. Example: US
+   */
+  country?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `googlemaps.search_places`: Businesses by keyword and location, with ratings. */
+export class GoogleMapsSearchPlaces {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Businesses by keyword and location, with ratings.
+   *
+   * Returns the places a Google Maps search lists for your words in a location or around a point, in Google's
+   * order. Each has its place ID, address, coordinates, phone, website, categories, rating and review count,
+   * weekly hours, photos and whether it is claimed or closed. A search for one business's name returns that place
+   * alone.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 20 items per page (Google Maps' ranking for the map: most relevant first); `page.next_cursor`
+   * continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Place>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: GoogleMapsSearchPlacesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Place>>;
+  list(params: GoogleMapsSearchPlacesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Place>>>;
+  list(params: GoogleMapsSearchPlacesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Place>>> {
+    return this.#core._list<Place>("/v1/googlemaps/search_places", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.googlemaps.searchPlaces.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Place>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: GoogleMapsSearchPlacesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Place>;
+  iterate(params: GoogleMapsSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<Place>>;
+  iterate(params: GoogleMapsSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<Place>> {
+    return this.#core._iterate<Place>("/v1/googlemaps/search_places", { ...params }, 1, options);
+  }
+}
+
 /**
  * Google Maps endpoints.
  *
  * Places from Google Maps: a business, landmark or area by its Maps link, place ID or CID, with its address,
  * coordinates, phone, website, categories, rating and star counts, opening hours, photos and whether it is
- * claimed or closed, and its reviews with their exact dates, stars, photos and the owner's replies.
+ * claimed or closed. Its reviews come with their exact dates, stars, photos and the owner's replies, and its
+ * photos and videos as posts, at full size, with the hour each was added.
  */
 export class GoogleMaps {
   /** `googlemaps.place`: Business details, rating, hours and star counts. */
   readonly place: GoogleMapsPlace;
+  /** `googlemaps.place_photos`: Place photos and videos at full size, with dates. */
+  readonly placePhotos: GoogleMapsPlacePhotos;
+  /** `googlemaps.place_posts`: A business's owner posts, events and offers. */
+  readonly placePosts: GoogleMapsPlacePosts;
   /** `googlemaps.place_reviews`: Place reviews with exact dates, photos and replies. */
   readonly placeReviews: GoogleMapsPlaceReviews;
+  /** `googlemaps.search_places`: Businesses by keyword and location, with ratings. */
+  readonly searchPlaces: GoogleMapsSearchPlaces;
   constructor(core: Core) {
     this.place = new GoogleMapsPlace(core);
+    this.placePhotos = new GoogleMapsPlacePhotos(core);
+    this.placePosts = new GoogleMapsPlacePosts(core);
     this.placeReviews = new GoogleMapsPlaceReviews(core);
+    this.searchPlaces = new GoogleMapsSearchPlaces(core);
   }
 }
 
