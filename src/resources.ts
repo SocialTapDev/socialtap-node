@@ -8274,6 +8274,199 @@ export class Google {
   }
 }
 
+/** Params of `googlemaps.place` (GET /v1/googlemaps/place). */
+export interface GoogleMapsPlaceParams {
+  /**
+   * A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…,
+   * g.page/…), or the place's ID: a place ID (ChIJ…), feature ID (0x…:0x…) or CID. At most 2048 characters.
+   * Example: https://maps.google.com/?cid=3545819340560108778
+   */
+  url: string;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language of the
+   * place's categories, hours, description and attributes: a BCP-47 tag such as en, de or pt-BR (Google's hl).
+   * Default: en. Example: en
+   */
+  lang?: string;
+  /**
+   * Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). The country Google answers for
+   * (its gl): an ISO 3166-1 alpha-2 code such as US or DE. Default: US. Example: US
+   */
+  country?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `googlemaps.place`: Business details, rating, hours and star counts. */
+export class GoogleMapsPlace {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Business details, rating, hours and star counts.
+   *
+   * Returns a Google Maps place (a business, landmark or area) from its Maps link, share link, place ID, feature
+   * ID or CID. You get its address, coordinates, phone, website, categories and weekly hours. You also get its
+   * rating with exact counts per star, whether it is claimed or closed, photos, review topics and all three of its
+   * Google IDs.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Place>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: GoogleMapsPlaceParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Place>>;
+  get(params: GoogleMapsPlaceParams, options?: RequestOptions): Promise<Result<PartialModel<Place>>>;
+  get(params: GoogleMapsPlaceParams, options?: RequestOptions): Promise<Result<PartialModel<Place>>> {
+    return this.#core._get<Place>("/v1/googlemaps/place", { ...params }, options);
+  }
+}
+
+/** Params of `googlemaps.place_reviews` (GET /v1/googlemaps/place_reviews). */
+export interface GoogleMapsPlaceReviewsParams {
+  /**
+   * A Google Maps place link (google.com/maps/place/…, maps.app.goo.gl/… share links, maps.google.com/?cid=…,
+   * g.page/…), or the place's ID: a place ID (ChIJ…), feature ID (0x…:0x…) or CID. At most 2048 characters.
+   * Example: https://maps.google.com/?cid=3545819340560108778
+   */
+  url: string;
+  /**
+   * Order of the results. relevance: Google's most relevant first (its default). newest: newest first.
+   * rating_desc: highest rating first. rating_asc: lowest rating first. contains and topic take relevance only.
+   * One of: relevance, newest, rating_desc, rating_asc. Default: relevance.
+   */
+  sort?: "relevance" | "newest" | "rating_desc" | "rating_asc";
+  /**
+   * Only reviews that mention these words, as Maps' Search reviews box finds them; with sort relevance only. At
+   * most 200 characters. Example: pastrami
+   */
+  contains?: string;
+  /**
+   * Only reviews about one of the place's review topics: its name as the Google Maps Place API returns it in
+   * platform_specific.googlemaps.review_topics (same lang), or Google's topic ID. Sort relevance only; not with
+   * contains. At most 100 characters. Example: pastrami
+   */
+  topic?: string;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language Google
+   * translates reviews and replies into (platform_specific.googlemaps.translated_text; text stays as written), a
+   * BCP-47 tag such as en or pt-BR. Relevance also ranks reviews written in it first. Default: en. Example: en
+   */
+  lang?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 5. Default: 5.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `googlemaps.place_reviews`: Place reviews with exact dates, photos and replies. */
+export class GoogleMapsPlaceReviews {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Place reviews with exact dates, photos and replies.
+   *
+   * Returns the reviews of a Google Maps place from its Maps link, share link, place ID, feature ID or CID. Sort
+   * them as Maps does, or keep those with your words or one of its review topics. Each review has its exact time,
+   * stars, text, Google's translation, photos and videos, the owner's reply and the reviewer's Local Guide level.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 5 items per page (Google's most relevant first); `page.next_cursor` continues the list. An empty
+   * page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Review>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: GoogleMapsPlaceReviewsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Review>>;
+  list(params: GoogleMapsPlaceReviewsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Review>>>;
+  list(params: GoogleMapsPlaceReviewsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Review>>> {
+    return this.#core._list<Review>("/v1/googlemaps/place_reviews", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.googlemaps.placeReviews.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Review>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: GoogleMapsPlaceReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
+  iterate(params: GoogleMapsPlaceReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
+  iterate(params: GoogleMapsPlaceReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
+    return this.#core._iterate<Review>("/v1/googlemaps/place_reviews", { ...params }, 1, options);
+  }
+}
+
+/**
+ * Google Maps endpoints.
+ *
+ * Places from Google Maps: a business, landmark or area by its Maps link, place ID or CID, with its address,
+ * coordinates, phone, website, categories, rating and star counts, opening hours, photos and whether it is
+ * claimed or closed, and its reviews with their exact dates, stars, photos and the owner's replies.
+ */
+export class GoogleMaps {
+  /** `googlemaps.place`: Business details, rating, hours and star counts. */
+  readonly place: GoogleMapsPlace;
+  /** `googlemaps.place_reviews`: Place reviews with exact dates, photos and replies. */
+  readonly placeReviews: GoogleMapsPlaceReviews;
+  constructor(core: Core) {
+    this.place = new GoogleMapsPlace(core);
+    this.placeReviews = new GoogleMapsPlaceReviews(core);
+  }
+}
+
 /** Params of `hackernews.comment` (GET /v1/hackernews/comment). */
 export interface HackerNewsCommentParams {
   /**
