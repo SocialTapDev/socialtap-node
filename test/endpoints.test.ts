@@ -929,7 +929,7 @@ test("instagram.comment: fields= returns a PartialModel", async (t) => {
 test("route account.get: GET /v1/account", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"monitor_min_interval_s":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.account.get();
@@ -947,7 +947,7 @@ test("route account.get: GET /v1/account", async (t) => {
 test("route account.update: PATCH /v1/account", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"api_key":{"confirm_above":1,"created_at":"2030-01-01T00:00:00Z","created_by_key":"x","created_by_user":"x","dashboard":true,"expires_at":"2030-01-01T00:00:00Z","id":"x","ip_allowlist":["x"],"last_used_at":"2030-01-01T00:00:00Z","name":"x","object":"api_key","prefix":"x","previous_secret_expires_at":"2030-01-01T00:00:00Z","revoked_at":"2030-01-01T00:00:00Z","scopes":["endpoints"],"spend_limit":{"amount":1,"interval":"day","resets_at":"2030-01-01T00:00:00Z","used":1},"status":"active"},"available":1,"balance":1,"created_at":"2030-01-01T00:00:00Z","email":"x","free_credits_skipped":"disposable_address","id":"x","keep_response_bodies":true,"low_balance_threshold":1,"max_rps":1,"monitor_min_interval_s":1,"object":"account","plan":"x","status":"active"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.account.update({"keep_response_bodies":true,"low_balance_threshold":1});
@@ -1447,10 +1447,229 @@ test("route jobs.cancel: POST /v1/jobs/{id}/cancel", async (t) => {
   assert.equal(req.body, "");
 });
 
+test("route monitors.create: POST /v1/monitors", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"api_key_id":"x","created_at":"2030-01-01T00:00:00Z","created_by_user":"x","email":true,"endpoint":"x","first_run":"baseline","id":"x","interval_s":1,"kind":"list","last_run":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"max_age":1,"metadata":{"k":"x"},"name":"x","next_run_at":"2030-01-01T00:00:00Z","object":"monitor","pages_per_run":1,"params":{"k":{}},"paused_reason":"user","status":"active","totals":{"changes":1,"credits_charged":1,"runs":1},"updated_at":"2030-01-01T00:00:00Z","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_endpoint_id":"x","webhook_secret":"x","webhook_url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 201, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.create({"email":true,"endpoint":"x","first_run":"baseline","interval_s":300,"max_age":1,"metadata":{"k":"x"},"name":"x","pages_per_run":1,"params":{"k":{}},"watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_secret":"x","webhook_url":"x"});
+  assert.deepEqual([res.status, res.replayed], [201, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "POST");
+  assert.equal(req.path, "/v1/monitors");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.match(String(req.headers[HEADERS.idempotencyKey]), /^[0-9a-f-]{36}$/);
+  assert.deepEqual(JSON.parse(req.body), {"email":true,"endpoint":"x","first_run":"baseline","interval_s":300,"max_age":1,"metadata":{"k":"x"},"name":"x","pages_per_run":1,"params":{"k":{}},"watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_secret":"x","webhook_url":"x"});
+});
+
+test("route monitors.list: GET /v1/monitors", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":[{"api_key_id":"x","created_at":"2030-01-01T00:00:00Z","created_by_user":"x","email":true,"endpoint":"x","first_run":"baseline","id":"x","interval_s":1,"kind":"list","last_run":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"max_age":1,"metadata":{"k":"x"},"name":"x","next_run_at":"2030-01-01T00:00:00Z","object":"monitor","pages_per_run":1,"params":{"k":{}},"paused_reason":"user","status":"active","totals":{"changes":1,"credits_charged":1,"runs":1},"updated_at":"2030-01-01T00:00:00Z","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_endpoint_id":"x","webhook_secret":"x","webhook_url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.list({"cursor":"x","endpoint":"x","limit":1,"status":"active"});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  assert.deepEqual(res.page, reply.page);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitors");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.query.get("status"), "active");
+  assert.equal(req.query.get("endpoint"), "x");
+  assert.equal(req.query.get("limit"), "1");
+  assert.equal(req.query.get("cursor"), "x");
+  assert.equal(req.body, "");
+  mock.reply({ body: {"data":[{"api_key_id":"x","created_at":"2030-01-01T00:00:00Z","created_by_user":"x","email":true,"endpoint":"x","first_run":"baseline","id":"x","interval_s":1,"kind":"list","last_run":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"max_age":1,"metadata":{"k":"x"},"name":"x","next_run_at":"2030-01-01T00:00:00Z","object":"monitor","pages_per_run":1,"params":{"k":{}},"paused_reason":"user","status":"active","totals":{"changes":1,"credits_charged":1,"runs":1},"updated_at":"2030-01-01T00:00:00Z","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_endpoint_id":"x","webhook_secret":"x","webhook_url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  const all = client.monitors.iterate({"cursor":"x","endpoint":"x","limit":1,"status":"active"});
+  assert.equal((await all.toArray()).length, 2 * reply.data.length);
+  assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
+  assert.deepEqual([all.pagesFetched, all.stopReason], [2, "end"]);
+});
+
+test("route monitors.get: GET /v1/monitors/{id}", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"api_key_id":"x","created_at":"2030-01-01T00:00:00Z","created_by_user":"x","email":true,"endpoint":"x","first_run":"baseline","id":"x","interval_s":1,"kind":"list","last_run":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"max_age":1,"metadata":{"k":"x"},"name":"x","next_run_at":"2030-01-01T00:00:00Z","object":"monitor","pages_per_run":1,"params":{"k":{}},"paused_reason":"user","status":"active","totals":{"changes":1,"credits_charged":1,"runs":1},"updated_at":"2030-01-01T00:00:00Z","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_endpoint_id":"x","webhook_secret":"x","webhook_url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.get("id 1");
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitors/id%201");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.body, "");
+});
+
+test("route monitors.update: PATCH /v1/monitors/{id}", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"api_key_id":"x","created_at":"2030-01-01T00:00:00Z","created_by_user":"x","email":true,"endpoint":"x","first_run":"baseline","id":"x","interval_s":1,"kind":"list","last_run":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"max_age":1,"metadata":{"k":"x"},"name":"x","next_run_at":"2030-01-01T00:00:00Z","object":"monitor","pages_per_run":1,"params":{"k":{}},"paused_reason":"user","status":"active","totals":{"changes":1,"credits_charged":1,"runs":1},"updated_at":"2030-01-01T00:00:00Z","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_endpoint_id":"x","webhook_secret":"x","webhook_url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.update("id 1", {"email":true,"interval_s":300,"max_age":1,"metadata":{"k":"x"},"name":"x","pages_per_run":1,"status":"active","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_secret":"x","webhook_url":"x"});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "PATCH");
+  assert.equal(req.path, "/v1/monitors/id%201");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.deepEqual(JSON.parse(req.body), {"email":true,"interval_s":300,"max_age":1,"metadata":{"k":"x"},"name":"x","pages_per_run":1,"status":"active","watch":[{"above":1.5,"below":1.5,"field":"x","min_change":1.5,"min_change_percent":1.5}],"webhook_secret":"x","webhook_url":"x"});
+});
+
+test("route monitors.delete: DELETE /v1/monitors/{id}", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"deleted":true,"id":"x","object":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.delete("id 1");
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "DELETE");
+  assert.equal(req.path, "/v1/monitors/id%201");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.body, "");
+});
+
+test("route monitors.run: POST /v1/monitors/{id}/run", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.run("id 1", {"wait":1});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "POST");
+  assert.equal(req.path, "/v1/monitors/id%201/run");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.match(String(req.headers[HEADERS.idempotencyKey]), /^[0-9a-f-]{36}$/);
+  assert.equal(req.query.get("wait"), "1");
+  assert.equal(req.body, "");
+});
+
+test("route monitors.runs.list: GET /v1/monitors/{id}/runs", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":[{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.runs.list("id 1", {"cursor":"x","limit":1,"status":"running"});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  assert.deepEqual(res.page, reply.page);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitors/id%201/runs");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.query.get("status"), "running");
+  assert.equal(req.query.get("limit"), "1");
+  assert.equal(req.query.get("cursor"), "x");
+  assert.equal(req.body, "");
+  mock.reply({ body: {"data":[{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  const all = client.monitors.runs.iterate("id 1", {"cursor":"x","limit":1,"status":"running"});
+  assert.equal((await all.toArray()).length, 2 * reply.data.length);
+  assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
+  assert.deepEqual([all.pagesFetched, all.stopReason], [2, "end"]);
+});
+
+test("route monitors.changes.list: GET /v1/monitors/{id}/changes", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":[{"detected_at":"2030-01-01T00:00:00Z","endpoint":"x","fields":[{"after":{},"before":{},"field":"x"}],"id":"x","item":{},"item_key":"x","kind":"new","monitor_id":"x","object":"monitor_change","run_id":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitors.changes.list("id 1", {"cursor":"x","kind":"new","limit":1,"since":"2030-01-01T00:00:00Z"});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  assert.deepEqual(res.page, reply.page);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitors/id%201/changes");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.query.get("since"), "2030-01-01T00:00:00Z");
+  assert.equal(req.query.get("kind"), "new");
+  assert.equal(req.query.get("limit"), "1");
+  assert.equal(req.query.get("cursor"), "x");
+  assert.equal(req.body, "");
+  mock.reply({ body: {"data":[{"detected_at":"2030-01-01T00:00:00Z","endpoint":"x","fields":[{"after":{},"before":{},"field":"x"}],"id":"x","item":{},"item_key":"x","kind":"new","monitor_id":"x","object":"monitor_change","run_id":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  const all = client.monitors.changes.iterate("id 1", {"cursor":"x","kind":"new","limit":1,"since":"2030-01-01T00:00:00Z"});
+  assert.equal((await all.toArray()).length, 2 * reply.data.length);
+  assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
+  assert.deepEqual([all.pagesFetched, all.stopReason], [2, "end"]);
+});
+
+test("route monitor_runs.get: GET /v1/monitor_runs/{id}", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":{"changes":{"changed":1,"new":1},"credits_charged":1,"error":{"charged":true,"code":"x","details":{"k":{}},"doc_url":"x","message":"x","param":"x","remediation":"x","request_id":"x","retryable":true,"status":1},"finished_at":"2030-01-01T00:00:00Z","id":"x","monitor_id":"x","object":"monitor_run","pages":1,"request_ids":["x"],"started_at":"2030-01-01T00:00:00Z","status":"running","trigger":"schedule"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitorRuns.get("id 1", {"wait":1});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitor_runs/id%201");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.query.get("wait"), "1");
+  assert.equal(req.body, "");
+});
+
+test("route monitor_runs.changes.list: GET /v1/monitor_runs/{id}/changes", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const reply = {"data":[{"detected_at":"2030-01-01T00:00:00Z","endpoint":"x","fields":[{"after":{},"before":{},"field":"x"}],"id":"x","item":{},"item_key":"x","kind":"new","monitor_id":"x","object":"monitor_change","run_id":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
+  mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
+  const res = await client.monitorRuns.changes.list("id 1", {"cursor":"x","limit":1});
+  assert.deepEqual([res.status, res.replayed], [200, true]);
+  assert.deepEqual(res.data, reply.data);
+  assert.deepEqual(res.meta, reply.meta);
+  assert.deepEqual(res.page, reply.page);
+  const req = mock.requests[0]!;
+  assert.equal(req.method, "GET");
+  assert.equal(req.path, "/v1/monitor_runs/id%201/changes");
+  assert.equal(req.headers[HEADERS.apiKey], API_KEY);
+  assert.equal(req.headers[HEADERS.idempotencyKey], undefined);
+  assert.equal(req.query.get("limit"), "1");
+  assert.equal(req.query.get("cursor"), "x");
+  assert.equal(req.body, "");
+  mock.reply({ body: {"data":[{"detected_at":"2030-01-01T00:00:00Z","endpoint":"x","fields":[{"after":{},"before":{},"field":"x"}],"id":"x","item":{},"item_key":"x","kind":"new","monitor_id":"x","object":"monitor_change","run_id":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  const all = client.monitorRuns.changes.iterate("id 1", {"cursor":"x","limit":1});
+  assert.equal((await all.toArray()).length, 2 * reply.data.length);
+  assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
+  assert.deepEqual([all.pagesFetched, all.stopReason], [2, "end"]);
+});
+
 test("route webhook_endpoints.create: POST /v1/webhook_endpoints", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 201, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.webhookEndpoints.create({"description":"x","events":["x"],"url":"x"});
@@ -1468,7 +1687,7 @@ test("route webhook_endpoints.create: POST /v1/webhook_endpoints", async (t) => 
 test("route webhook_endpoints.list: GET /v1/webhook_endpoints", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
+  const reply = {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":"end","has_more":false,"next_cursor":null,"next_cursor_expires_at":null}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.webhookEndpoints.list({"cursor":"x","limit":1});
@@ -1484,7 +1703,7 @@ test("route webhook_endpoints.list: GET /v1/webhook_endpoints", async (t) => {
   assert.equal(req.query.get("limit"), "1");
   assert.equal(req.query.get("cursor"), "x");
   assert.equal(req.body, "");
-  mock.reply({ body: {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
+  mock.reply({ body: {"data":[{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"}],"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]},"page":{"end_reason":null,"has_more":true,"next_cursor":"c1.next","next_cursor_expires_at":"2030-01-01T00:00:00Z"}} }, { body: reply });
   const all = client.webhookEndpoints.iterate({"cursor":"x","limit":1});
   assert.equal((await all.toArray()).length, 2 * reply.data.length);
   assert.equal(mock.requests[2]!.query.get("cursor"), "c1.next");
@@ -1494,7 +1713,7 @@ test("route webhook_endpoints.list: GET /v1/webhook_endpoints", async (t) => {
 test("route webhook_endpoints.get: GET /v1/webhook_endpoints/{id}", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.webhookEndpoints.get("id 1");
@@ -1512,7 +1731,7 @@ test("route webhook_endpoints.get: GET /v1/webhook_endpoints/{id}", async (t) =>
 test("route webhook_endpoints.update: PATCH /v1/webhook_endpoints/{id}", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.webhookEndpoints.update("id 1", {"description":"x","events":["x"],"status":"enabled","url":"x"});
@@ -1548,7 +1767,7 @@ test("route webhook_endpoints.delete: DELETE /v1/webhook_endpoints/{id}", async 
 test("route webhook_endpoints.rotate_secret: POST /v1/webhook_endpoints/{id}/rotate_secret", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"created_at":"2030-01-01T00:00:00Z","created_by_user":"x","description":"x","disabled_reason":"gone","events":["x"],"id":"x","monitor_id":"x","object":"webhook_endpoint","previous_secret_expires_at":"2030-01-01T00:00:00Z","secret":"x","status":"enabled","updated_at":"2030-01-01T00:00:00Z","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
   const res = await client.webhookEndpoints.rotateSecret("id 1", {"previous_secret_expires_in":1});

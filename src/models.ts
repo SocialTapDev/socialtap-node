@@ -10440,6 +10440,11 @@ export interface Account {
    * support raises it. Lower until the account's first payment, then lifted within a minute.
    */
   max_rps: number;
+  /**
+   * The shortest interval_s this account's monitors may have: longer until the account's first payment, then the
+   * paid minimum.
+   */
+  monitor_min_interval_s: number;
   /** Whether each request's answer body is kept, for 7 days (GET /v1/requests/{id}/response); off by default. */
   keep_response_bodies: boolean;
   /** The key that made this request; null for a dashboard session. */
@@ -10900,8 +10905,8 @@ export interface RequestLogEntry {
   /** true when served from the cache. */
   cached: boolean;
   /**
-   * How it reached the API: rest (an HTTP request), mcp (an MCP tool call) or job (a request of a job). New values
-   * may be added.
+   * How it reached the API: rest (an HTTP request), mcp (an MCP tool call), job (a request of a job) or monitor (a
+   * monitor's run). New values may be added.
    */
   surface: string;
   /** The client-request-id header it was sent with; null when none. */
@@ -11190,6 +11195,175 @@ export interface JobWaitResults {
   results_page?: PageInfo | null;
 }
 
+export interface MonitorWatchRule {
+  /**
+   * The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's
+   * reference page lists them.
+   */
+  field: string;
+  /** Numbers only: report it when it moved at least this much since the value last reported. */
+  min_change?: number | null;
+  /** Numbers only: report it when it moved at least this many percent of the value last reported. */
+  min_change_percent?: number | null;
+  /** Numbers only: report it each time it rises above this (from at or below it). */
+  above?: number | null;
+  /** Numbers only: report it each time it falls below this (from at or above it). */
+  below?: number | null;
+}
+
+export interface MonitorChangeCounts {
+  /** Items it hadn't seen. */
+  new: number;
+  /** Items whose watched fields changed. */
+  changed: number;
+}
+
+export interface MonitorRun {
+  /** Always monitor_run. Known values: monitor_run. */
+  object: "monitor_run" | (string & {});
+  /** The run ID (mrun_…). */
+  id: string;
+  monitor_id: string;
+  /** schedule, or manual (POST /v1/monitors/{id}/run). Known values: schedule, manual. */
+  trigger: "schedule" | "manual" | (string & {});
+  /**
+   * running, succeeded (whether or not it found changes) or failed (error says why; a failed run is free). Known
+   * values: running, succeeded, failed.
+   */
+  status: "running" | "succeeded" | "failed" | (string & {});
+  /** Pages it read. */
+  pages: number;
+  credits_charged: number;
+  /** What it found. */
+  changes: MonitorChangeCounts;
+  /** Exactly the endpoint's error object; null unless failed. */
+  error: ErrorDetail | null;
+  /** The requests it made (the request log's IDs), one per page. */
+  request_ids: string[];
+  /** Format: date-time. */
+  started_at: string;
+  /** Null while it runs. Format: date-time. */
+  finished_at: string | null;
+}
+
+export interface MonitorTotals {
+  runs: number;
+  /** Changes it recorded (new items and changed ones). */
+  changes: number;
+  /** Credits its runs were charged. */
+  credits_charged: number;
+}
+
+export interface Monitor {
+  /** Always monitor. Known values: monitor. */
+  object: "monitor" | (string & {});
+  /** The monitor ID (mon_…). */
+  id: string;
+  /** Your label; null when none. */
+  name: string | null;
+  /** The endpoint it runs. */
+  endpoint: string;
+  /**
+   * list: each run finds new items (and changes to watched fields of items it has seen). item: each run checks one
+   * item's watched fields. Known values: list, item.
+   */
+  kind: "list" | "item" | (string & {});
+  /** The endpoint's params it runs with. */
+  params: Record<string, unknown>;
+  /** Seconds between runs. */
+  interval_s: number;
+  /** The watched fields; [] when none. */
+  watch: MonitorWatchRule[];
+  /** Known values: baseline, report. */
+  first_run: "baseline" | "report" | (string & {});
+  /** The most pages a run reads (1 for an item). */
+  pages_per_run: number;
+  /** Seconds a cached answer may be old; null when runs are always fresh. */
+  max_age: number | null;
+  /** active: it runs on schedule. paused: it doesn't (paused_reason says why). Known values: active, paused. */
+  status: "active" | "paused" | (string & {});
+  /**
+   * Why it is paused: user (a person or key paused it), key_revoked, key_expired or key_forbidden (the key it runs
+   * as was revoked, expired or lost the endpoints scope: resume it from another key or the dashboard), failing
+   * (its runs failed for 1 day: last_run.error says why), endpoint_retired. Null while active. Known values: user,
+   * key_revoked, key_expired, key_forbidden, failing, endpoint_retired.
+   */
+  paused_reason: "user" | "key_revoked" | "key_expired" | "key_forbidden" | "failing" | "endpoint_retired" | (string & {}) | null;
+  /** Its own webhook's URL; null when none. */
+  webhook_url: string | null;
+  /**
+   * The webhook endpoint (we_…) that delivers to webhook_url: GET /v1/webhook_endpoints/{id}/deliveries lists its
+   * deliveries. Null when none.
+   */
+  webhook_endpoint_id: string | null;
+  /** The secret SocialTap made to sign its webhook (whsec_…): only in the answer that made it. Store it. */
+  webhook_secret?: string | null;
+  /** Whether the owner is emailed what it finds. */
+  email: boolean;
+  /** Your metadata; {} when none. */
+  metadata: Record<string, string>;
+  /**
+   * The API key (key_…) its runs are charged to and limited by (its spend limit); the dashboard's own key for a
+   * monitor made in the dashboard.
+   */
+  api_key_id: string | null;
+  /**
+   * The person (GET /v1/members user_id) who created it in the dashboard, or whose API key created it. Null when
+   * no person did.
+   */
+  created_by_user: string | null;
+  /** Format: date-time. */
+  created_at: string;
+  /** Format: date-time. */
+  updated_at: string;
+  /** When it runs next; null while paused. Format: date-time. */
+  next_run_at: string | null;
+  /** Its latest run; null before the first. */
+  last_run: MonitorRun | null;
+  /** Its runs, changes and credits since it was created. */
+  totals: MonitorTotals;
+}
+
+export interface Deleted {
+  /** The deleted object's type (webhook_endpoint, monitor). */
+  object: string;
+  id: string;
+  /** Always true. */
+  deleted: boolean;
+}
+
+export interface MonitorFieldChange {
+  field: string;
+  /** The value last reported (for above and below: last seen). */
+  before: unknown;
+  /** The value now. */
+  after: unknown;
+}
+
+export interface MonitorChange {
+  /** Always monitor_change. Known values: monitor_change. */
+  object: "monitor_change" | (string & {});
+  /** The change ID (mchg_…). */
+  id: string;
+  monitor_id: string;
+  run_id: string;
+  /** The monitor's endpoint: what item holds (its resource's schema). */
+  endpoint: string;
+  /**
+   * new: an item the monitor hadn't seen. changed: watched fields changed (fields says which). Known values: new,
+   * changed.
+   */
+  kind: "new" | "changed" | (string & {});
+  /** The item's id (its url when it has none): what the monitor remembers it by. */
+  item_key: string;
+  /** The item as the endpoint returned it in that run (a list's item, or the single item's data). */
+  item: unknown;
+  /** The watched fields that changed; [] for a new item. */
+  fields: MonitorFieldChange[];
+  /** Format: date-time. */
+  detected_at: string;
+}
+
 export interface WebhookEndpoint {
   /** Always webhook_endpoint. Known values: webhook_endpoint. */
   object: "webhook_endpoint" | (string & {});
@@ -11223,14 +11397,11 @@ export interface WebhookEndpoint {
    * They may have left the account since. Null when no person did, or it is from before this was recorded.
    */
   created_by_user: string | null;
-}
-
-export interface Deleted {
-  /** The deleted object's type (webhook_endpoint). */
-  object: string;
-  id: string;
-  /** Always true. */
-  deleted: boolean;
+  /**
+   * The monitor whose own webhook this is (its webhook_url): it receives only that monitor's events, is changed
+   * through PATCH /v1/monitors/{id} and is deleted with it. Null for an endpoint of the account.
+   */
+  monitor_id: string | null;
 }
 
 /** One event of type T with data D (see Event). */
@@ -11251,7 +11422,7 @@ export interface EventOf<T extends string, D> {
  * An event: its type tells its data's model (event types table). New types may be added: an SDK older than a
  * type receives it with its data as sent.
  */
-export type Event = EventOf<"job.completed", JobEventData> | EventOf<"job.canceled", JobEventData> | EventOf<"job.expired", JobEventData> | EventOf<"credits.low", CreditsLowData> | EventOf<"credits.depleted", CreditsDepletedData> | EventOf<"auto_topup.succeeded", AutoTopupCharge> | EventOf<"auto_topup.failed", AutoTopupCharge> | EventOf<"auto_topup.skipped", AutoTopupCharge> | EventOf<"plan.renewed", PlanEventData> | EventOf<"plan.changed", PlanEventData> | EventOf<"plan.payment_failed", PlanEventData> | EventOf<"plan.ended", PlanEventData> | EventOf<"api_key.spend_limit_reached", SpendLimitReachedData> | EventOf<"api_key.created", APIKeyEventData> | EventOf<"api_key.revoked", APIKeyEventData> | EventOf<"api_key.secret_rotated", APIKeyEventData> | EventOf<"webhook.test", WebhookTestData>;
+export type Event = EventOf<"job.completed", JobEventData> | EventOf<"job.canceled", JobEventData> | EventOf<"job.expired", JobEventData> | EventOf<"credits.low", CreditsLowData> | EventOf<"credits.depleted", CreditsDepletedData> | EventOf<"auto_topup.succeeded", AutoTopupCharge> | EventOf<"auto_topup.failed", AutoTopupCharge> | EventOf<"auto_topup.skipped", AutoTopupCharge> | EventOf<"plan.renewed", PlanEventData> | EventOf<"plan.changed", PlanEventData> | EventOf<"plan.payment_failed", PlanEventData> | EventOf<"plan.ended", PlanEventData> | EventOf<"api_key.spend_limit_reached", SpendLimitReachedData> | EventOf<"api_key.created", APIKeyEventData> | EventOf<"api_key.revoked", APIKeyEventData> | EventOf<"api_key.secret_rotated", APIKeyEventData> | EventOf<"monitor.changed", MonitorChangedData> | EventOf<"monitor.paused", MonitorPausedData> | EventOf<"webhook.test", WebhookTestData>;
 
 export interface WebhookDelivery {
   /** Always webhook_delivery. Known values: webhook_delivery. */
@@ -11285,8 +11456,8 @@ export interface WebhookDelivery {
 }
 
 export interface NotificationPreference {
-  /** The notification category. Known values: credits, spend_limits, jobs, api_keys, webhooks. */
-  category: "credits" | "spend_limits" | "jobs" | "api_keys" | "webhooks" | (string & {});
+  /** The notification category. Known values: credits, spend_limits, jobs, api_keys, webhooks, monitors. */
+  category: "credits" | "spend_limits" | "jobs" | "api_keys" | "webhooks" | "monitors" | (string & {});
   /** Whether the owner is emailed (default on); null when the category sends no email. */
   email: boolean | null;
   /** Whether the dashboard shows it (default on). Webhooks always get every event. */
@@ -11371,6 +11542,46 @@ export interface APIKeyEventData {
   name: string;
   /** The secret's first characters, to recognize it. */
   prefix: string;
+}
+
+export interface MonitorRef {
+  /** The monitor (mon_…). */
+  id: string;
+  /** Its label; null when none. */
+  name: string | null;
+  endpoint: string;
+  params: Record<string, unknown>;
+  metadata: Record<string, string>;
+}
+
+export interface MonitorChangedData {
+  monitor: MonitorRef;
+  /** The run (mrun_…) that found them. */
+  run_id: string;
+  changes: MonitorChangeCounts;
+  /** The keys of the items new or changed, up to 100. */
+  item_keys: string[];
+  /** GET this (with your API key) for the run's changes, items included. */
+  url: string;
+  /**
+   * The run's changes as JSON Lines (one monitor_change per line), signed: it works without the API key for 1 day
+   * after the event; url works as long as the changes are kept (30 days). Reading the event with a key without
+   * jobs:read, this is url instead.
+   */
+  changes_url: string;
+}
+
+export interface MonitorPausedData {
+  monitor: MonitorRef;
+  /**
+   * Why SocialTap paused it (the monitor's paused_reason). Known values: key_revoked, key_expired, key_forbidden,
+   * failing, endpoint_retired.
+   */
+  reason: "key_revoked" | "key_expired" | "key_forbidden" | "failing" | "endpoint_retired" | (string & {});
+  /** The last run's error when it failed; null otherwise. */
+  error: ErrorDetail | null;
+  /** GET this (with your API key) for the monitor; PATCH status active resumes it. */
+  url: string;
 }
 
 export interface WebhookTestData {
@@ -11473,10 +11684,10 @@ export interface RequestsQuery {
   /** ok (answered with data), error (any failure), or one error code (not_found). */
   outcome?: string;
   /**
-   * Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call) or job (a request
-   * of a job). Known values: rest, mcp, job.
+   * Only requests that reached the API this way: rest (an HTTP request), mcp (an MCP tool call), job (a request of
+   * a job) or monitor (a monitor's run). Known values: rest, mcp, job, monitor.
    */
-  surface?: "rest" | "mcp" | "job";
+  surface?: "rest" | "mcp" | "job" | "monitor";
   /** Made at or after: RFC 3339 or a date (UTC). */
   since?: string;
   /** Made before: RFC 3339 or a date (UTC). */
@@ -11653,6 +11864,133 @@ export interface JobResultsQuery {
 }
 
 /** A request's params or body (gateway routes). */
+export interface CreateMonitorRequest {
+  /**
+   * The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a single item (each
+   * run checks its watched fields). Its reference page says whether it can be monitored.
+   */
+  endpoint: string;
+  /**
+   * The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave out cursor and
+   * fields.
+   */
+  params: Record<string, unknown>;
+  /**
+   * Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30 days. Each run
+   * is charged as one request of the endpoint per page it reads.
+   */
+  interval_s: number;
+  /** Your label for it. */
+  name?: string | null;
+  /**
+   * Fields to watch: on a list, changes to items already seen are reported too; a single item needs at least one.
+   * Up to 16.
+   */
+  watch?: MonitorWatchRule[];
+  /**
+   * baseline (default): the first run only remembers what is there. report: it reports every item it finds as new.
+   * Known values: baseline, report.
+   */
+  first_run?: "baseline" | "report" | null;
+  /**
+   * Lists only: the most pages a run reads, walking on only while every item of a page is new (default 1). Each
+   * page is charged.
+   */
+  pages_per_run?: number | null;
+  /** Accept a cached answer up to this many seconds old (free), like the endpoints' max_age. Default: always fresh. */
+  max_age?: number | null;
+  /**
+   * An https URL that receives this monitor's events (monitor.changed, monitor.paused), signed per Standard
+   * Webhooks: the monitor's own webhook, deleted with it.
+   */
+  webhook_url?: string | null;
+  /**
+   * The secret that signs its webhook (whsec_ and 24 to 64 random bytes, base64). Default: one SocialTap makes,
+   * shown only in this answer.
+   */
+  webhook_secret?: string | null;
+  /** Email the account's owner what it finds, at most once per 1 hour (default false). */
+  email?: boolean | null;
+  /** Up to 16 string pairs of your own, returned with the monitor and in its events. */
+  metadata?: Record<string, string>;
+}
+
+/** A request's params or body (gateway routes). */
+export interface MonitorsQuery {
+  /** Only monitors in this status. Known values: active, paused. */
+  status?: "active" | "paused";
+  /** Only monitors of this endpoint ID. */
+  endpoint?: string;
+  /** Monitors per page. Default: the maximum. */
+  limit?: number;
+  /** page.next_cursor of the previous page; omit to start from the newest. */
+  cursor?: string;
+}
+
+/** A request's params or body (gateway routes). */
+export interface UpdateMonitorRequest {
+  /** Your label; an empty string removes it. */
+  name?: string | null;
+  /** Seconds between runs (as on create). */
+  interval_s?: number | null;
+  /** Replaces the watched fields. A newly watched field is compared from its first value. */
+  watch?: MonitorWatchRule[] | null;
+  /** Lists only: the most pages a run reads. */
+  pages_per_run?: number | null;
+  /** Seconds a cached answer may be old; 0 for always fresh. */
+  max_age?: number | null;
+  /**
+   * paused stops its runs; active resumes it, from the key (or the dashboard) that resumes it. Known values:
+   * active, paused.
+   */
+  status?: "active" | "paused" | null;
+  /** Its own webhook's URL; an empty string removes the webhook. */
+  webhook_url?: string | null;
+  /** A new signing secret of yours (whsec_…); the previous one keeps signing for an hour. */
+  webhook_secret?: string | null;
+  /** Email the owner what it finds. */
+  email?: boolean | null;
+  /** Replaces your metadata; left out, it stays. */
+  metadata?: Record<string, string> | null;
+}
+
+/** A request's params or body (gateway routes). */
+export interface MonitorRunQuery {
+  /** Seconds to wait for the run to end before answering: the run as it is then. */
+  wait?: number;
+}
+
+/** A request's params or body (gateway routes). */
+export interface MonitorRunsQuery {
+  /** Only runs in this status. Known values: running, succeeded, failed. */
+  status?: "running" | "succeeded" | "failed";
+  /** Runs per page. Default: the maximum. */
+  limit?: number;
+  /** page.next_cursor of the previous page; omit to start from the newest. */
+  cursor?: string;
+}
+
+/** A request's params or body (gateway routes). */
+export interface MonitorChangesQuery {
+  /** Only changes detected after this time (RFC 3339): what happened since you last looked. Format: date-time. */
+  since?: string;
+  /** Only changes of this kind. Known values: new, changed. */
+  kind?: "new" | "changed";
+  /** Changes per page. Default: the maximum. */
+  limit?: number;
+  /** page.next_cursor of the previous page; omit to start from the newest. */
+  cursor?: string;
+}
+
+/** A request's params or body (gateway routes). */
+export interface MonitorRunChangesQuery {
+  /** Changes per page. Default: the maximum. */
+  limit?: number;
+  /** page.next_cursor of the previous page; omit to start from the first. */
+  cursor?: string;
+}
+
+/** A request's params or body (gateway routes). */
 export interface CreateWebhookEndpointRequest {
   /**
    * An https URL on a public host (no IP addresses of private, loopback or link-local networks; redirects are not
@@ -11715,8 +12053,8 @@ export interface RedeliverRequest {
 
 /** A request's params or body (gateway routes). */
 export interface NotificationPreferenceUpdate {
-  /** The notification category. Known values: credits, spend_limits, jobs, api_keys, webhooks. */
-  category: "credits" | "spend_limits" | "jobs" | "api_keys" | "webhooks";
+  /** The notification category. Known values: credits, spend_limits, jobs, api_keys, webhooks, monitors. */
+  category: "credits" | "spend_limits" | "jobs" | "api_keys" | "webhooks" | "monitors";
   /** Email on or off; only for a category that sends email (its email is not null). */
   email?: boolean | null;
   /** Shown in the dashboard's notifications, or not. */

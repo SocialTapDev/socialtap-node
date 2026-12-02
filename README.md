@@ -5,7 +5,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.665.57). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.666.59). Docs: https://socialtap.dev/docs/. Source: https://github.com/SocialTapDev/socialtap-node.
 
 ## Install
 
@@ -461,6 +461,7 @@ try {
 | `idempotency_key_reused` | `IdempotencyKeyReusedError` | 422 | no |
 | `idempotency_key_in_progress` | `IdempotencyKeyInProgressError` | 409 | yes |
 | `job_not_found` | `JobNotFoundError` | 404 | no |
+| `monitor_not_found` | `MonitorNotFoundError` | 404 | no |
 | `unknown_endpoint` | `UnknownEndpointError` | 404 | no |
 | `not_cached` | `NotCachedError` | 504 | no |
 | `not_found` | `NotFoundError` | 404 | no |
@@ -540,6 +541,16 @@ console.log(res.data, res.meta.request_id);
 | `jobs.get` | `client.jobs.get(id, params)` | `jobs:read` |
 | `jobs.results.list` | `client.jobs.results.list(id, params)` | `jobs:read` |
 | `jobs.cancel` | `client.jobs.cancel(id)` | `jobs` |
+| `monitors.create` | `client.monitors.create(body)` | `jobs` |
+| `monitors.list` | `client.monitors.list(params)` | `jobs:read` |
+| `monitors.get` | `client.monitors.get(id)` | `jobs:read` |
+| `monitors.update` | `client.monitors.update(id, body)` | `jobs` |
+| `monitors.delete` | `client.monitors.delete(id)` | `jobs` |
+| `monitors.run` | `client.monitors.run(id, params)` | `jobs` |
+| `monitors.runs.list` | `client.monitors.runs.list(id, params)` | `jobs:read` |
+| `monitors.changes.list` | `client.monitors.changes.list(id, params)` | `jobs:read` |
+| `monitor_runs.get` | `client.monitorRuns.get(id, params)` | `jobs:read` |
+| `monitor_runs.changes.list` | `client.monitorRuns.changes.list(id, params)` | `jobs:read` |
 | `webhook_endpoints.create` | `client.webhookEndpoints.create(body)` | `admin` |
 | `webhook_endpoints.list` | `client.webhookEndpoints.list(params)` | `account:read` |
 | `webhook_endpoints.get` | `client.webhookEndpoints.get(id)` | `account:read` |
@@ -608,6 +619,11 @@ console.log(r.isError, r.output);
 | `batch` | Several inputs in one call |
 | `search_docs` | Search the docs |
 | `read_doc` | Read a docs page |
+| `create_monitor` | Monitor an endpoint for changes |
+| `list_monitors` | List monitors |
+| `list_monitor_changes` | List what a monitor found |
+| `update_monitor` | Update, pause or resume a monitor |
+| `delete_monitor` | Delete a monitor |
 | `get_account` | Get account balance |
 | `buy_credits` | Buy credits (checkout link) |
 | `send_feedback` | Report a problem to SocialTap |

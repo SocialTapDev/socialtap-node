@@ -141,6 +141,16 @@ export class JobNotFoundError extends APIError {
 }
 
 /**
+ * `monitor_not_found` (HTTP 404): The account has no monitor (or monitor run) with this ID: the ID is wrong, the
+ * monitor was deleted, or the run is past its retention.
+ *
+ * Remediation: Check the ID: GET /v1/monitors lists the account's monitors.
+ */
+export class MonitorNotFoundError extends APIError {
+  override name = "MonitorNotFoundError";
+}
+
+/**
  * `unknown_endpoint` (HTTP 404): No endpoint or route has this path: a typo, an endpoint this platform does not
  * have yet, or a path outside the API. Nothing was fetched or charged.
  *
@@ -283,6 +293,7 @@ export const ERROR_CLASSES = {
   idempotency_key_reused: IdempotencyKeyReusedError,
   idempotency_key_in_progress: IdempotencyKeyInProgressError,
   job_not_found: JobNotFoundError,
+  monitor_not_found: MonitorNotFoundError,
   unknown_endpoint: UnknownEndpointError,
   not_cached: NotCachedError,
   not_found: NotFoundError,

@@ -26,6 +26,7 @@ import { paint, wrapText } from "./cli/output.ts";
 import { SETUP_COMMANDS } from "./cli/setup.ts";
 import { TOOL_COMMAND } from "./cli/tool.ts";
 import { JOBS_COMMAND } from "./cli/jobs.ts";
+import { MONITORS_COMMAND } from "./cli/monitors.ts";
 import { MCP_COMMAND } from "./cli/mcp.ts";
 import { WEBHOOK_COMMANDS } from "./cli/webhooks.ts";
 import { COMMANDS } from "./commands.ts";
@@ -60,6 +61,7 @@ export interface IO extends SetupEnv {
 export const COMMAND_TABLE: readonly CliCommand[] = [
   ...discoverCommands(() => COMMAND_TABLE),
   JOBS_COMMAND,
+  MONITORS_COMMAND,
   ...ACCOUNT_COMMANDS,
   ...WEBHOOK_COMMANDS,
   TOOL_COMMAND,

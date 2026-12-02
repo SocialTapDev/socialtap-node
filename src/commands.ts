@@ -117,6 +117,7 @@ export const ERROR_EXIT: Readonly<Record<string, number>> = {
   idempotency_key_reused: 1,
   idempotency_key_in_progress: 5,
   job_not_found: 4,
+  monitor_not_found: 4,
   unknown_endpoint: 4,
   not_cached: 1,
   not_found: 4,
@@ -144,8 +145,8 @@ export interface CliRoute {
   iterate?(c: SocialTap, a: RouteArgs, options?: IterateOptions): Paginator<any, unknown>;
 }
 /** The route keys the CLI calls (catalog gateway_routes). */
-export type CliRouteKey = "jobs_create" | "jobs_get" | "jobs_list" | "jobs_cancel" | "jobs_results" | "webhook_endpoints_list" | "webhook_endpoints_create" | "webhook_endpoints_delete" | "webhook_endpoints_test" | "events_list";
-/** The gateway routes the CLI's jobs, webhooks and listen commands call, by key; one the API lacks is absent. */
+export type CliRouteKey = "jobs_create" | "jobs_get" | "jobs_list" | "jobs_cancel" | "jobs_results" | "monitors_create" | "monitors_list" | "monitors_get" | "monitors_update" | "monitors_delete" | "monitors_run" | "monitors_changes" | "webhook_endpoints_list" | "webhook_endpoints_create" | "webhook_endpoints_delete" | "webhook_endpoints_test" | "events_list";
+/** The gateway routes the CLI's jobs, monitors, webhooks and listen commands call, by key; one the API lacks is absent. */
 export const ROUTES: Partial<Record<CliRouteKey, CliRoute>> = {
   jobs_create: {
     method: "POST",
@@ -178,6 +179,50 @@ export const ROUTES: Partial<Record<CliRouteKey, CliRoute>> = {
     idempotent: false,
     call: (c, a, o) => c.jobs.results.list(a.id!, (a.query ?? {}) as never, o),
     iterate: (c, a, o) => c.jobs.results.iterate(a.id!, (a.query ?? {}) as never, o),
+  },
+  monitors_create: {
+    method: "POST",
+    path: "/v1/monitors",
+    idempotent: true,
+    call: (c, a, o) => c.monitors.create(a.body as never, o),
+  },
+  monitors_list: {
+    method: "GET",
+    path: "/v1/monitors",
+    idempotent: false,
+    call: (c, a, o) => c.monitors.list((a.query ?? {}) as never, o),
+    iterate: (c, a, o) => c.monitors.iterate((a.query ?? {}) as never, o),
+  },
+  monitors_get: {
+    method: "GET",
+    path: "/v1/monitors/{id}",
+    idempotent: false,
+    call: (c, a, o) => c.monitors.get(a.id!, o),
+  },
+  monitors_update: {
+    method: "PATCH",
+    path: "/v1/monitors/{id}",
+    idempotent: false,
+    call: (c, a, o) => c.monitors.update(a.id!, a.body as never, o),
+  },
+  monitors_delete: {
+    method: "DELETE",
+    path: "/v1/monitors/{id}",
+    idempotent: false,
+    call: (c, a, o) => c.monitors.delete(a.id!, o),
+  },
+  monitors_run: {
+    method: "POST",
+    path: "/v1/monitors/{id}/run",
+    idempotent: true,
+    call: (c, a, o) => c.monitors.run(a.id!, (a.query ?? {}) as never, o),
+  },
+  monitors_changes: {
+    method: "GET",
+    path: "/v1/monitors/{id}/changes",
+    idempotent: false,
+    call: (c, a, o) => c.monitors.changes.list(a.id!, (a.query ?? {}) as never, o),
+    iterate: (c, a, o) => c.monitors.changes.iterate(a.id!, (a.query ?? {}) as never, o),
   },
   webhook_endpoints_list: {
     method: "GET",
@@ -429,14 +474,15 @@ export const PLATFORMS: readonly { id: string; name: string; aliases: readonly s
 
 /** The MCP server's toolsets (catalog mcp.toolsets): `socialtap tool` lists the tools by them. */
 export const TOOLSETS: readonly { name: string; description: string; tools: readonly string[] }[] = [
-  { name: "default", description: "What a client lists without tools=: finding an endpoint, the kinds of data most platforms have, any other endpoint through call_endpoint, many calls at once with batch, the docs and the account.", tools: ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback"] },
+  { name: "default", description: "What a client lists without tools=: finding an endpoint, the kinds of data most platforms have, any other endpoint through call_endpoint, many calls at once with batch, the docs, monitors and the account.", tools: ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"] },
   { name: "minimal", description: "The fewest tools that reach every endpoint: find_endpoint, call_endpoint and batch, the docs, the account's balance and reporting a problem.", tools: ["find_endpoint", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "send_feedback"] },
   { name: "data", description: "Every data tool, one per kind of data, call_endpoint and batch.", tools: ["get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "get_story", "list_community_posts", "list_playlist_posts", "list_hashtag_posts", "list_sound_posts", "list_top_posts", "list_trending_posts", "list_channel_posts", "list_liked_posts", "list_place_posts", "list_reels", "list_community_recent_posts", "list_effect_posts", "list_feed_posts", "list_photos", "list_pins", "list_playlist_stories", "list_playlist_tracks", "list_podcast_episodes", "list_post_related_posts", "list_post_reposts", "list_profile_mentions", "list_shop_posts", "list_tracks", "list_user_favorites", "list_user_stories", "list_videos", "get_advertiser", "get_seller", "get_shop", "list_following", "list_followers", "list_employees", "list_playlist_followers", "list_post_reactions", "list_repository_contributors", "list_similar_profiles", "list_trending_profiles", "get_comment", "list_profile_comments", "list_replies", "list_issue_comments", "list_wiki_page_comments", "get_ad_transcript", "get_ad", "list_ads", "list_top_ads", "get_hashtag", "list_trending_hashtags", "get_community", "get_product", "get_album", "get_download", "get_place", "get_sound", "get_topic", "get_audience", "get_contributions", "get_effect", "get_embed", "get_event", "get_issue", "get_job_posting", "get_live", "get_podcast", "get_readme", "get_relationship", "get_repository", "get_space", "get_username", "get_web_page", "get_wiki_page", "list_playlists", "list_reviews", "list_activity", "list_boards", "list_collections", "list_community_activity", "list_deal_products", "list_events", "list_highlights", "list_issues", "list_job_related_jobs", "list_jobs", "list_offers", "list_pinned_repositories", "list_place_events", "list_place_reviews", "list_popular_trends", "list_products", "list_profile_groups", "list_profile_pull_requests", "list_releases", "list_repositories", "list_schedule", "list_shop_lists", "list_top_albums", "list_top_playlists", "list_top_products", "list_top_trends", "list_trending_repositories", "list_whoishiring_jobs", "list_wiki_pages", "call_endpoint", "batch"] },
   { name: "docs", description: "Search and read the docs.", tools: ["search_docs", "read_doc"] },
   { name: "jobs", description: "Run many requests in the background and read their results.", tools: ["create_background_job", "get_background_job", "list_background_job_results"] },
+  { name: "monitors", description: "Check an endpoint on a schedule and read what changed.", tools: ["create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor"] },
   { name: "account", description: "The account's balance and plan, and a link to buy credits.", tools: ["get_account", "buy_credits"] },
   { name: "feedback", description: "Report a problem to us: wrong or missing data, a missing endpoint, an unhelpful error or docs page.", tools: ["send_feedback"] },
-  { name: "all", description: "Every tool.", tools: ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback", "get_story", "list_community_posts", "list_playlist_posts", "list_hashtag_posts", "list_sound_posts", "list_top_posts", "list_trending_posts", "list_channel_posts", "list_liked_posts", "list_place_posts", "list_reels", "list_community_recent_posts", "list_effect_posts", "list_feed_posts", "list_photos", "list_pins", "list_playlist_stories", "list_playlist_tracks", "list_podcast_episodes", "list_post_related_posts", "list_post_reposts", "list_profile_mentions", "list_shop_posts", "list_tracks", "list_user_favorites", "list_user_stories", "list_videos", "get_advertiser", "get_seller", "get_shop", "list_following", "list_followers", "list_employees", "list_playlist_followers", "list_post_reactions", "list_repository_contributors", "list_similar_profiles", "list_trending_profiles", "get_comment", "list_profile_comments", "list_replies", "list_issue_comments", "list_wiki_page_comments", "get_ad_transcript", "get_ad", "list_ads", "list_top_ads", "get_hashtag", "list_trending_hashtags", "get_community", "get_product", "get_album", "get_download", "get_place", "get_sound", "get_topic", "get_audience", "get_contributions", "get_effect", "get_embed", "get_event", "get_issue", "get_job_posting", "get_live", "get_podcast", "get_readme", "get_relationship", "get_repository", "get_space", "get_username", "get_web_page", "get_wiki_page", "list_playlists", "list_reviews", "list_activity", "list_boards", "list_collections", "list_community_activity", "list_deal_products", "list_events", "list_highlights", "list_issues", "list_job_related_jobs", "list_jobs", "list_offers", "list_pinned_repositories", "list_place_events", "list_place_reviews", "list_popular_trends", "list_products", "list_profile_groups", "list_profile_pull_requests", "list_releases", "list_repositories", "list_schedule", "list_shop_lists", "list_top_albums", "list_top_playlists", "list_top_products", "list_top_trends", "list_trending_repositories", "list_whoishiring_jobs", "list_wiki_pages", "create_background_job", "get_background_job", "list_background_job_results"] },
+  { name: "all", description: "Every tool.", tools: ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback", "get_story", "list_community_posts", "list_playlist_posts", "list_hashtag_posts", "list_sound_posts", "list_top_posts", "list_trending_posts", "list_channel_posts", "list_liked_posts", "list_place_posts", "list_reels", "list_community_recent_posts", "list_effect_posts", "list_feed_posts", "list_photos", "list_pins", "list_playlist_stories", "list_playlist_tracks", "list_podcast_episodes", "list_post_related_posts", "list_post_reposts", "list_profile_mentions", "list_shop_posts", "list_tracks", "list_user_favorites", "list_user_stories", "list_videos", "get_advertiser", "get_seller", "get_shop", "list_following", "list_followers", "list_employees", "list_playlist_followers", "list_post_reactions", "list_repository_contributors", "list_similar_profiles", "list_trending_profiles", "get_comment", "list_profile_comments", "list_replies", "list_issue_comments", "list_wiki_page_comments", "get_ad_transcript", "get_ad", "list_ads", "list_top_ads", "get_hashtag", "list_trending_hashtags", "get_community", "get_product", "get_album", "get_download", "get_place", "get_sound", "get_topic", "get_audience", "get_contributions", "get_effect", "get_embed", "get_event", "get_issue", "get_job_posting", "get_live", "get_podcast", "get_readme", "get_relationship", "get_repository", "get_space", "get_username", "get_web_page", "get_wiki_page", "list_playlists", "list_reviews", "list_activity", "list_boards", "list_collections", "list_community_activity", "list_deal_products", "list_events", "list_highlights", "list_issues", "list_job_related_jobs", "list_jobs", "list_offers", "list_pinned_repositories", "list_place_events", "list_place_reviews", "list_popular_trends", "list_products", "list_profile_groups", "list_profile_pull_requests", "list_releases", "list_repositories", "list_schedule", "list_shop_lists", "list_top_albums", "list_top_playlists", "list_top_products", "list_top_trends", "list_trending_repositories", "list_whoishiring_jobs", "list_wiki_pages", "create_background_job", "get_background_job", "list_background_job_results"] },
 ];
 
 export type ParamType = "string" | "integer" | "number" | "boolean";

@@ -954,6 +954,370 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "create_monitor",
+    title: "Monitor an endpoint for changes",
+    description: "Create a monitor. Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request of the endpoint, per page it reads; failed runs are free. An account has at most 1000 monitors (10 until it has paid). Use it when your user wants to know when something appears or changes: a profile's new posts, new results for a search, new comments, a follower count passing a number. Get the endpoint and params from find_endpoint (a match it can watch has monitor). Each run costs the endpoint's price; failed runs are free. Read what it finds with list_monitor_changes.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "email": {
+          "description": "Email the account's owner what it finds, at most once per 1 hour (default false).",
+          "type": "boolean"
+        },
+        "endpoint": {
+          "description": "The endpoint ID (youtube.posts, instagram.profile): a list (each run finds new items) or a single item (each run checks its watched fields). Its reference page says whether it can be monitored. Any endpoint ID find_endpoint gives.",
+          "pattern": "^[a-z0-9_]+\\.[a-z0-9_]+$",
+          "type": "string"
+        },
+        "first_run": {
+          "description": "baseline (default): the first run only remembers what is there. report: it reports every item it finds as new.",
+          "enum": [
+            "baseline",
+            "report"
+          ],
+          "type": "string"
+        },
+        "interval_s": {
+          "description": "Seconds between runs: whole minutes, from 5 minutes (1 hour until the account has paid) to 30 days. Each run is charged as one request of the endpoint per page it reads.",
+          "maximum": 2592000,
+          "minimum": 300,
+          "type": "integer"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old (free), like the endpoints' max_age. Default: always fresh.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "description": "Up to 16 string pairs of your own, returned with the monitor and in its events.",
+          "type": "object"
+        },
+        "name": {
+          "description": "Your label for it.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "pages_per_run": {
+          "description": "Lists only: the most pages a run reads, walking on only while every item of a page is new (default 1). Each page is charged.",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "params": {
+          "additionalProperties": {},
+          "description": "The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave out cursor and fields.",
+          "type": "object"
+        },
+        "watch": {
+          "description": "Fields to watch: on a list, changes to items already seen are reported too; a single item needs at least one. Up to 16.",
+          "items": {
+            "properties": {
+              "above": {
+                "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                "type": "number"
+              },
+              "below": {
+                "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                "type": "number"
+              },
+              "field": {
+                "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "min_change": {
+                "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "min_change_percent": {
+                "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "type": "object"
+          },
+          "maxItems": 16,
+          "type": "array"
+        },
+        "webhook_secret": {
+          "description": "The secret that signs its webhook (whsec_ and 24 to 64 random bytes, base64). Default: one SocialTap makes, shown only in this answer.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "webhook_url": {
+          "description": "An https URL that receives this monitor's events (monitor.changed, monitor.paused), signed per Standard Webhooks: the monitor's own webhook, deleted with it.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "idempotency_key": {
+          "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+          "maxLength": 255,
+          "minLength": 1,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "endpoint",
+        "interval_s",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: "list_monitors",
+    title: "List monitors",
+    description: "List monitors, newest first. Returns the account's monitors, newest first, each with its latest run. Use it to find a monitor's id, or to see which monitors run, are paused and why.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "Only monitors in this status.",
+          "enum": [
+            "active",
+            "paused"
+          ],
+          "type": "string"
+        },
+        "endpoint": {
+          "description": "Only monitors of this endpoint ID.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "limit": {
+          "description": "Monitors per page. Default: the maximum.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "page.next_cursor of the previous page; omit to start from the newest.",
+          "maxLength": 200,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "list_monitor_changes",
+    title: "List what a monitor found",
+    description: "List what a monitor found, newest first. Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the item as that run read it. since returns what was found after a time (what happened since you last looked). Kept 30 days. Newest first. Pass since (the newest detected_at you already have) to get only what is new to you. Reading changes is free.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Monitor ID (mon_…).",
+          "type": "string"
+        },
+        "since": {
+          "description": "Only changes detected after this time (RFC 3339): what happened since you last looked.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Only changes of this kind.",
+          "enum": [
+            "new",
+            "changed"
+          ],
+          "type": "string"
+        },
+        "limit": {
+          "description": "Changes per page. Default: the maximum.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "page.next_cursor of the previous page; omit to start from the newest.",
+          "maxLength": 200,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns each change's item with its endpoint's concise fields (as the endpoint tools do); full returns every field.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "update_monitor",
+    title: "Update, pause or resume a monitor",
+    description: "Update, pause or resume a monitor. Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status); fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it binds it to the key (or dashboard) that resumed it. status paused stops its runs, active resumes them; it can also change the interval, the watched fields and the name.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Monitor ID (mon_…).",
+          "type": "string"
+        },
+        "email": {
+          "description": "Email the owner what it finds.",
+          "type": "boolean"
+        },
+        "interval_s": {
+          "description": "Seconds between runs (as on create).",
+          "maximum": 2592000,
+          "minimum": 300,
+          "type": "integer"
+        },
+        "max_age": {
+          "description": "Seconds a cached answer may be old; 0 for always fresh.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "description": "Replaces your metadata; left out, it stays.",
+          "type": "object"
+        },
+        "name": {
+          "description": "Your label; an empty string removes it.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "pages_per_run": {
+          "description": "Lists only: the most pages a run reads.",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "description": "paused stops its runs; active resumes it, from the key (or the dashboard) that resumes it.",
+          "enum": [
+            "active",
+            "paused"
+          ],
+          "type": "string"
+        },
+        "watch": {
+          "description": "Replaces the watched fields. A newly watched field is compared from its first value.",
+          "items": {
+            "properties": {
+              "above": {
+                "description": "Numbers only: report it each time it rises above this (from at or below it).",
+                "type": "number"
+              },
+              "below": {
+                "description": "Numbers only: report it each time it falls below this (from at or above it).",
+                "type": "number"
+              },
+              "field": {
+                "description": "The field's path in the item, as fields= names it (metrics.follower_count, author.username); its endpoint's reference page lists them.",
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "min_change": {
+                "description": "Numbers only: report it when it moved at least this much since the value last reported.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "min_change_percent": {
+                "description": "Numbers only: report it when it moved at least this many percent of the value last reported.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "field"
+            ],
+            "type": "object"
+          },
+          "maxItems": 16,
+          "type": "array"
+        },
+        "webhook_secret": {
+          "description": "A new signing secret of yours (whsec_…); the previous one keeps signing for an hour.",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "webhook_url": {
+          "description": "Its own webhook's URL; an empty string removes the webhook.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
+    name: "delete_monitor",
+    title: "Delete a monitor",
+    description: "Delete a monitor. Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged. Use it when your user no longer needs it: its runs stop and its changes are deleted.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Monitor ID (mon_…).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
     name: "get_account",
     title: "Get account balance",
     description: "Get the account, balance and calling key. Returns the account: its balance, plan and settings, and the key that made the call, with its scopes, spend limit and expiry. Never cached. Use it to check the credit balance before a large task; every other result already states credits_remaining. It also says how your user buys credits.",
@@ -8151,13 +8515,13 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "create_monitor" | "list_monitors" | "list_monitor_changes" | "update_monitor" | "delete_monitor" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_place_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
  * kinds of data most platforms have, call_endpoint for every other endpoint, the docs and the account.
  */
-export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "get_account", "buy_credits", "send_feedback"];
+export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"];
 
 /** The tools the server answers without an API key, free (catalog mcp.tools keyless): finding an endpoint and the docs. */
 export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc", "send_feedback"];

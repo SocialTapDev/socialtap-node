@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -26239,6 +26239,227 @@ export class JobsResource {
       if (e instanceof JobWaitError) throw e;
       throw new JobWaitError(`waiting for job ${job.id}: ${e instanceof Error ? e.message : String(e)}`, job, { cause: e });
     }
+  }
+}
+
+/** The monitors.runs routes (monitors.runs.list): free. */
+export class MonitorsRunsResource {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * `monitors.runs.list`: List a monitor's runs, newest first.
+   *
+   * Returns a monitor's runs, newest first, each with what it found, its credits and its error. Kept
+   * {runs_retention_s}.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/runs).
+   *
+   * One page; `page.next_cursor` continues the list (or use iterate).
+   */
+  list(id: string, params: MonitorRunsQuery = {}, options?: RequestOptions): Promise<ListResult<MonitorRun, EnvelopeRouteMeta>> {
+    return this.#core._callList<MonitorRun, EnvelopeRouteMeta>("GET", `/v1/monitors/${encodeURIComponent(id)}/runs`, { ...params }, undefined, options, false);
+  }
+
+  /**
+   * Every item of `monitors.runs.list`, page by page: `for await (const item of
+   * client.monitors.runs.iterate(...))`. Guard: maxPages.
+   */
+  iterate(id: string, params: MonitorRunsQuery = {}, options?: IterateOptions): Paginator<MonitorRun, EnvelopeRouteMeta> {
+    return this.#core._iterateRoute<MonitorRun, EnvelopeRouteMeta>(`/v1/monitors/${encodeURIComponent(id)}/runs`, { ...params }, options);
+  }
+}
+
+/** The monitors.changes routes (monitors.changes.list): free. */
+export class MonitorsChangesResource {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * `monitors.changes.list`: List what a monitor found, newest first.
+   *
+   * Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the
+   * item as that run read it. since returns what was found after a time (what happened since you last looked).
+   * Kept {changes_retention_s}.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/changes).
+   *
+   * One page; `page.next_cursor` continues the list (or use iterate).
+   */
+  list(id: string, params: MonitorChangesQuery = {}, options?: RequestOptions): Promise<ListResult<MonitorChange, EnvelopeRouteMeta>> {
+    return this.#core._callList<MonitorChange, EnvelopeRouteMeta>("GET", `/v1/monitors/${encodeURIComponent(id)}/changes`, { ...params }, undefined, options, false);
+  }
+
+  /**
+   * Every item of `monitors.changes.list`, page by page: `for await (const item of
+   * client.monitors.changes.iterate(...))`. Guard: maxPages.
+   */
+  iterate(id: string, params: MonitorChangesQuery = {}, options?: IterateOptions): Paginator<MonitorChange, EnvelopeRouteMeta> {
+    return this.#core._iterateRoute<MonitorChange, EnvelopeRouteMeta>(`/v1/monitors/${encodeURIComponent(id)}/changes`, { ...params }, options);
+  }
+}
+
+/**
+ * The monitors routes (monitors.create, monitors.list, monitors.get, monitors.update, monitors.delete,
+ * monitors.run): free.
+ */
+export class MonitorsResource {
+  readonly #core: Core;
+  /** The monitors.runs routes (monitors.runs.list). */
+  readonly runs: MonitorsRunsResource;
+  /** The monitors.changes routes (monitors.changes.list). */
+  readonly changes: MonitorsChangesResource;
+  constructor(core: Core) {
+    this.#core = core;
+    this.runs = new MonitorsRunsResource(core);
+    this.changes = new MonitorsChangesResource(core);
+  }
+
+  /**
+   * `monitors.create`: Create a monitor.
+   *
+   * Runs an endpoint on a schedule and records what changed: on a list, the items it hadn't seen (and changes to
+   * watched fields of those it had); on a single item, its watched fields. Each run is charged as a direct request
+   * of the endpoint, per page it reads; failed runs are free. Read what it finds with GET
+   * /v1/monitors/{id}/changes, the monitor.changed event, its own webhook_url or email. Its first run starts at
+   * once; later runs keep to its interval, aligned to the clock (POST /v1/monitors/{id}/run runs it now). An
+   * account has at most {max_monitors} monitors ({unpaid_max_monitors} until it has paid).
+   *
+   * Free; needs an API key with the `jobs` scope (POST /v1/monitors).
+   *
+   * Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+   * a retry never repeats the work.
+   */
+  create(body: CreateMonitorRequest, options?: RouteOptions): Promise<Result<Monitor, EnvelopeRouteMeta>> {
+    return this.#core._call<Monitor, EnvelopeRouteMeta>("POST", "/v1/monitors", {}, body, options, true);
+  }
+
+  /**
+   * `monitors.list`: List monitors, newest first.
+   *
+   * Returns the account's monitors, newest first, each with its latest run.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors).
+   *
+   * One page; `page.next_cursor` continues the list (or use iterate).
+   */
+  list(params: MonitorsQuery = {}, options?: RequestOptions): Promise<ListResult<Monitor, EnvelopeRouteMeta>> {
+    return this.#core._callList<Monitor, EnvelopeRouteMeta>("GET", "/v1/monitors", { ...params }, undefined, options, false);
+  }
+
+  /**
+   * Every item of `monitors.list`, page by page: `for await (const item of client.monitors.iterate(...))`. Guard:
+   * maxPages.
+   */
+  iterate(params: MonitorsQuery = {}, options?: IterateOptions): Paginator<Monitor, EnvelopeRouteMeta> {
+    return this.#core._iterateRoute<Monitor, EnvelopeRouteMeta>("/v1/monitors", { ...params }, options);
+  }
+
+  /**
+   * `monitors.get`: Get a monitor.
+   *
+   * Returns a monitor with its latest run and totals.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}).
+   */
+  get(id: string, options?: RequestOptions): Promise<Result<Monitor, EnvelopeRouteMeta>> {
+    return this.#core._call<Monitor, EnvelopeRouteMeta>("GET", `/v1/monitors/${encodeURIComponent(id)}`, {}, undefined, options, false);
+  }
+
+  /**
+   * `monitors.update`: Update, pause or resume a monitor.
+   *
+   * Changes a monitor's interval, watched fields, webhook, email or metadata, or pauses and resumes it (status);
+   * fields left out keep their value. Its endpoint and params never change: create another monitor. Resuming it
+   * binds it to the key (or dashboard) that resumed it.
+   *
+   * Free; needs an API key with the `jobs` scope (PATCH /v1/monitors/{id}).
+   */
+  update(id: string, body: UpdateMonitorRequest = {}, options?: RequestOptions): Promise<Result<Monitor, EnvelopeRouteMeta>> {
+    return this.#core._call<Monitor, EnvelopeRouteMeta>("PATCH", `/v1/monitors/${encodeURIComponent(id)}`, {}, body, options, false);
+  }
+
+  /**
+   * `monitors.delete`: Delete a monitor.
+   *
+   * Deletes a monitor, its runs, its changes and its own webhook. A run in progress finishes and is charged.
+   *
+   * Free; needs an API key with the `jobs` scope (DELETE /v1/monitors/{id}).
+   */
+  delete(id: string, options?: RequestOptions): Promise<Result<Deleted, EnvelopeRouteMeta>> {
+    return this.#core._call<Deleted, EnvelopeRouteMeta>("DELETE", `/v1/monitors/${encodeURIComponent(id)}`, {}, undefined, options, false);
+  }
+
+  /**
+   * `monitors.run`: Run a monitor now.
+   *
+   * Starts a run now, charged like a scheduled one; the schedule doesn't move. A monitor runs one run at a time:
+   * while one is running, the answer is that run. wait waits for it to end.
+   *
+   * Free; needs an API key with the `jobs` scope (POST /v1/monitors/{id}/run).
+   *
+   * It may answer 202 (accepted: the work continues) with the same body; the result's status tells.
+   *
+   * Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+   * a retry never repeats the work.
+   */
+  run(id: string, params: MonitorRunQuery = {}, options?: RouteOptions): Promise<Result<MonitorRun, EnvelopeRouteMeta>> {
+    return this.#core._call<MonitorRun, EnvelopeRouteMeta>("POST", `/v1/monitors/${encodeURIComponent(id)}/run`, { ...params }, undefined, options, true);
+  }
+}
+
+/** The monitor_runs.changes routes (monitor_runs.changes.list): free. */
+export class MonitorRunsChangesResource {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * `monitor_runs.changes.list`: List a run's changes.
+   *
+   * Returns the changes one run found, in the order it found them.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}/changes).
+   *
+   * One page; `page.next_cursor` continues the list (or use iterate).
+   */
+  list(id: string, params: MonitorRunChangesQuery = {}, options?: RequestOptions): Promise<ListResult<MonitorChange, EnvelopeRouteMeta>> {
+    return this.#core._callList<MonitorChange, EnvelopeRouteMeta>("GET", `/v1/monitor_runs/${encodeURIComponent(id)}/changes`, { ...params }, undefined, options, false);
+  }
+
+  /**
+   * Every item of `monitor_runs.changes.list`, page by page: `for await (const item of
+   * client.monitorRuns.changes.iterate(...))`. Guard: maxPages.
+   */
+  iterate(id: string, params: MonitorRunChangesQuery = {}, options?: IterateOptions): Paginator<MonitorChange, EnvelopeRouteMeta> {
+    return this.#core._iterateRoute<MonitorChange, EnvelopeRouteMeta>(`/v1/monitor_runs/${encodeURIComponent(id)}/changes`, { ...params }, options);
+  }
+}
+
+/** The monitor_runs routes (monitor_runs.get): free. */
+export class MonitorRunsResource {
+  readonly #core: Core;
+  /** The monitor_runs.changes routes (monitor_runs.changes.list). */
+  readonly changes: MonitorRunsChangesResource;
+  constructor(core: Core) {
+    this.#core = core;
+    this.changes = new MonitorRunsChangesResource(core);
+  }
+
+  /**
+   * `monitor_runs.get`: Get a monitor run (free to poll).
+   *
+   * Returns one run of a monitor. Polling is free, and wait long-polls until it ends.
+   *
+   * Free; needs an API key with the `jobs:read` scope (GET /v1/monitor_runs/{id}).
+   */
+  get(id: string, params: MonitorRunQuery = {}, options?: RequestOptions): Promise<Result<MonitorRun, EnvelopeRouteMeta>> {
+    return this.#core._call<MonitorRun, EnvelopeRouteMeta>("GET", `/v1/monitor_runs/${encodeURIComponent(id)}`, { ...params }, undefined, options, false);
   }
 }
 
