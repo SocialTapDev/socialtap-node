@@ -7135,7 +7135,10 @@ export interface InstagramHashtagSpecific {
   is_restricted: boolean | null;
   /** Instagram marks the tag trending; null where it does not say (search results). */
   is_trending: boolean | null;
-  /** Instagram's own numeric ID of the hashtag; null where the source does not show it (a tag Instagram withholds). */
+  /**
+   * Instagram's own numeric ID of the hashtag; null when not shown (Instagram shows it only to signed-in
+   * visitors).
+   */
   tag_id: string | null;
 }
 
@@ -9762,7 +9765,10 @@ export interface TikTokSuggestionSpecific {
 }
 
 export interface InstagramSuggestionSpecific {
-  /** Instagram's own numeric ID of a hashtag suggestion's tag; null for every other type. */
+  /**
+   * Instagram's own numeric ID of a hashtag suggestion's tag; null for every other type, and when not shown
+   * (Instagram shows it only to signed-in visitors).
+   */
   tag_id: string | null;
 }
 
@@ -9859,8 +9865,8 @@ export interface Suggestion {
   /** Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown. */
   platform_specific: SuggestionPlatformSpecific;
   /**
-   * JSON paths of values rounded or capped by the platform (hashtag.metrics.post_count at Instagram's ceiling). []
-   * when all exact.
+   * JSON paths of values that are rounded (hashtag.metrics.post_count read from a search result). [] when all
+   * exact.
    */
   approximate_fields: string[];
   /** JSON paths of lists whose [] means unknown, not none; [] when every list is known (a suggestion has none yet). */

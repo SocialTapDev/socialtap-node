@@ -5353,7 +5353,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "get_hashtag",
     title: "Hashtag by link",
-    description: "Public hashtags with their description, image and how many posts carry them (and, where shown, their views). Pass url: its link or ID. Price per successful call: 1 credit.",
+    description: "Public hashtags with their description, image and how many posts carry them (and, where shown, their views). Pass url: its link or ID. Price per successful call: 1 credit. Deprecated on Instagram: /v1/instagram/hashtag is deprecated and stops answering on 2026-12-03 (UTC); use /v1/instagram/search_hashtags instead.",
     inputSchema: {
       "type": "object",
       "properties": {
