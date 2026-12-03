@@ -423,7 +423,7 @@ test("init --default writes its block into the person's own instructions files o
   assert.equal((await init("--default")).code, 0);
   const claude = await readFile(join(project, "CLAUDE.md"), "utf8");
   assert.ok(claude.startsWith(`${mine}\n\n${MCP_ROUTING.start}\n${MCP_ROUTING.text}\n${MCP_ROUTING.end}`), "appended after a blank line, the person's text as it was");
-  assert.match(await readFile(rule, "utf8"), /^---\ndescription: ".*"\nalwaysApply: true\n---\n<!-- /, "a Cursor rule applied always");
+  assert.match(await readFile(rule, "utf8"), /^---\ndescription: ".*"\nalwaysApply: true\n---\n<!-- /, "a Grok Build rule applied always");
   assert.equal((await init("--default")).code, 0);
   assert.equal(await readFile(join(project, "CLAUDE.md"), "utf8"), claude, "running it again changes nothing");
 

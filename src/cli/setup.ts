@@ -517,7 +517,7 @@ const INIT_FLAGS = {
   yes: { type: "switch", short: "y", doc: "Don't ask: apply the plan." },
   status: { type: "switch", doc: "What is set up where: each client's configs and skill." },
   uninstall: { type: "switch", doc: "Remove what init added (only the entries that are this server's, unchanged skill files, and the block --default wrote)." },
-  default: { type: "switch", doc: "Also write a short marked block into each agent's instructions file (CLAUDE.md, AGENTS.md, GEMINI.md, a Cursor rule) telling it to read social media links with the MCP tools instead of its web fetch. Running it again updates the block; --default=off removes only the block." },
+  default: { type: "switch", doc: "Also write a short marked block into each agent's instructions file (CLAUDE.md, AGENTS.md, GEMINI.md, a Grok Build rule) telling it to read social media links with the MCP tools instead of its web fetch. Running it again updates the block; --default=off removes only the block." },
 } as const;
 
 export const SETUP_COMMANDS: readonly CliCommand[] = [

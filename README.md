@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.682.63). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.682.64). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-node).
 
@@ -811,8 +811,9 @@ events to a local receiver, signed as webhooks are (`--print-secret` gives the s
 
 `init` registers the MCP server in each MCP client's own config and installs the Agent Skill the site publishes
 (digest checked) where the client reads skills: Claude Code through `claude mcp add-json`, the `config.toml` of Codex
-and Grok Build, the `mcp.json` of Cursor, VS Code, Windsurf, Devin and Cline, Gemini CLI's `settings.json`, and Claude
-Desktop's config, which runs `npx socialtap mcp`: a local MCP server that bridges to the remote one with the CLI's key.
+and the Grok Build TUI, the `mcp.json` of Grok Build (formerly Cursor), VS Code, Windsurf, Devin and Cline, Gemini
+CLI's `settings.json`, and Claude Desktop's config, which runs `npx socialtap mcp`: a local MCP server that bridges to the
+remote one with the CLI's key.
 For ChatGPT and claude.ai it prints the steps. JSON configs are edited in place, comments kept. Each client signs you in
 with your browser the first time a tool needs a key; `--api-key` stores your key in the user configs instead (plain
 text, readable only by you), never in a config a client's own CLI writes (on its command line, other users could

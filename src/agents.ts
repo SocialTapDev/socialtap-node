@@ -63,7 +63,7 @@ export interface McpClientFacts {
   instructions?: { scope: Scope; path: McpPathFacts; format: InstructionsFormat }[];
 }
 
-/** markdown: a file of the person's, where init owns only its block; cursor_rule: a Cursor rule of init's own. */
+/** markdown: a file of the person's, where init owns only its block; cursor_rule: a Grok Build rule of init's own (.cursor/rules/*.mdc: the app was Cursor). */
 export type InstructionsFormat = "markdown" | "cursor_rule";
 
 /** A file a client loads as standing instructions, on this machine. */
@@ -423,14 +423,14 @@ function findBlock(lines: readonly string[]): { from: number; to: number } | nul
   return { from, to };
 }
 
-/** A Cursor rule's front matter: always applied, described by the block's title. */
+/** A Grok Build rule's front matter: always applied, described by the block's title. */
 function cursorFrontMatter(): string[] {
   return ["---", `description: ${JSON.stringify(MCP_ROUTING?.title ?? "")}`, "alwaysApply: true", "---"];
 }
 
 /**
  * A text with the block written in (replacing the one it has, else at its end after a blank line), or taken out (with
- * the blank line before it). Nothing outside the block changes. A Cursor rule init creates gets its front matter.
+ * the blank line before it). Nothing outside the block changes. A Grok Build rule init creates gets its front matter.
  */
 export function withBlock(text: string, format: InstructionsFormat, mode: "add" | "remove"): string {
   const lines = text === "" ? [] : text.replace(/\n$/, "").split("\n");
@@ -447,7 +447,7 @@ export function withBlock(text: string, format: InstructionsFormat, mode: "add" 
   return `${[...head, ...blockLines()].join("\n")}\n`;
 }
 
-/** Whether a text is only what init writes: nothing but the block (and a Cursor rule's front matter it wrote). */
+/** Whether a text is only what init writes: nothing but the block (and a Grok Build rule's front matter it wrote). */
 function onlyOurs(text: string, format: InstructionsFormat): boolean {
   const rest = withBlock(text, format, "remove").trim();
   return rest === "" || (format === "cursor_rule" && rest === cursorFrontMatter().join("\n"));
