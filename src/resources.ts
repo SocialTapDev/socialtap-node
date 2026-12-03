@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, BrandInput, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -43,6 +43,12 @@ export interface AmazonDealProductsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `amazon.deal_products`: Today's Deals with deal price, badge and end time. */
@@ -130,6 +136,12 @@ export interface AmazonOffersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `amazon.offers`: Every seller's price, condition and delivery for an ASIN. */
@@ -288,6 +300,35 @@ export interface AmazonReviewsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+   * near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `amazon.reviews`: Top customer reviews of a product, by marketplace. */
@@ -321,7 +362,8 @@ export class AmazonReviews {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.amazon.reviews.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 32 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -331,7 +373,7 @@ export class AmazonReviews {
   iterate(params: AmazonReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
   iterate(params: AmazonReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
   iterate(params: AmazonReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
-    return this.#core._iterate<Review>("/v1/amazon/reviews", { ...params }, 1, options);
+    return this.#core._iterate<Review>("/v1/amazon/reviews", { ...params }, { base: 1, optIn: { analysis: 32 } }, options);
   }
 }
 
@@ -380,6 +422,12 @@ export interface AmazonSearchProductsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `amazon.search_products`: Products by keyword with price, rating and sales. */
@@ -459,6 +507,23 @@ export interface AmazonSellerParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `amazon.seller`: Seller ratings, feedback counts and business details. */
@@ -519,6 +584,23 @@ export interface AmazonShopParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `amazon.shop`: Influencer storefront profiles, curations and picks. */
@@ -586,6 +668,12 @@ export interface AmazonShopListsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `amazon.shop_lists`: Influencer idea lists with product counts and products. */
@@ -676,6 +764,38 @@ export interface AmazonShopPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `amazon.shop_posts`: Storefront videos and photos with tagged products. */
@@ -709,7 +829,8 @@ export class AmazonShopPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.amazon.shopPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -719,7 +840,7 @@ export class AmazonShopPosts {
   iterate(params: AmazonShopPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: AmazonShopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: AmazonShopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/amazon/shop_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/amazon/shop_posts", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -770,6 +891,12 @@ export interface AmazonTopProductsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `amazon.top_products`: Top 100 products of any category, ranked. */
@@ -965,6 +1092,23 @@ export interface AppleMusicArtistParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `applemusic.artist`: Bio, origin, genres, top songs and albums. */
@@ -1037,6 +1181,12 @@ export interface AppleMusicSearchAlbumsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `applemusic.search_albums`: Albums, singles and EPs by keyword. */
@@ -1128,6 +1278,29 @@ export interface AppleMusicSearchArtistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `applemusic.search_artists`: Artists by name, with bio and origin. */
@@ -1161,7 +1334,8 @@ export class AppleMusicSearchArtists {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.applemusic.searchArtists.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 56 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -1171,7 +1345,7 @@ export class AppleMusicSearchArtists {
   iterate(params: AppleMusicSearchArtistsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: AppleMusicSearchArtistsParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: AppleMusicSearchArtistsParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/applemusic/search_artists", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/applemusic/search_artists", { ...params }, { base: 1, optIn: { analysis: 56 } }, options);
   }
 }
 
@@ -1224,6 +1398,12 @@ export interface AppleMusicSearchPlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `applemusic.search_playlists`: Playlists and radio stations by keyword. */
@@ -1322,6 +1502,38 @@ export interface AppleMusicSearchTracksParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `applemusic.search_tracks`: Songs, music videos and radio episodes by keyword. */
@@ -1356,7 +1568,8 @@ export class AppleMusicSearchTracks {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.applemusic.searchTracks.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 88 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -1366,7 +1579,7 @@ export class AppleMusicSearchTracks {
   iterate(params: AppleMusicSearchTracksParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: AppleMusicSearchTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: AppleMusicSearchTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/applemusic/search_tracks", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/applemusic/search_tracks", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -1416,6 +1629,12 @@ export interface AppleMusicTopAlbumsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `applemusic.top_albums`: Most played albums chart by country. */
@@ -1500,6 +1719,12 @@ export interface AppleMusicTopPlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `applemusic.top_playlists`: Most played playlists chart by country. */
@@ -1598,6 +1823,38 @@ export interface AppleMusicTopTracksParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `applemusic.top_tracks`: Most played songs and music videos by country. */
@@ -1630,7 +1887,8 @@ export class AppleMusicTopTracks {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.applemusic.topTracks.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -1640,7 +1898,7 @@ export class AppleMusicTopTracks {
   iterate(params: AppleMusicTopTracksParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: AppleMusicTopTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: AppleMusicTopTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/applemusic/top_tracks", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/applemusic/top_tracks", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -1683,6 +1941,32 @@ export interface AppleMusicTrackParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `applemusic.track`: Song with ISRC, composer and audio formats. */
@@ -1800,6 +2084,37 @@ export interface BlueskyCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `bluesky.comments`: Replies to a post, nested ones included. */
@@ -1833,7 +2148,8 @@ export class BlueskyComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.bluesky.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 1601 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -1843,7 +2159,7 @@ export class BlueskyComments {
   iterate(params: BlueskyCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: BlueskyCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: BlueskyCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/bluesky/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/bluesky/comments", { ...params }, { base: 1, optIn: { analysis: 1601 } }, options);
   }
 }
 
@@ -1872,6 +2188,32 @@ export interface BlueskyPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `bluesky.post`: Exact likes, replies, reposts and quotes. */
@@ -1950,6 +2292,38 @@ export interface BlueskyPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `bluesky.posts`: Posts and reposts with exact counts. */
@@ -1983,7 +2357,8 @@ export class BlueskyPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.bluesky.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -1993,7 +2368,7 @@ export class BlueskyPosts {
   iterate(params: BlueskyPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: BlueskyPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: BlueskyPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/bluesky/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/bluesky/posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -2022,6 +2397,23 @@ export interface BlueskyProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `bluesky.profile`: Exact follower counts, bio, links and DID. */
@@ -2122,6 +2514,38 @@ export interface BlueskySearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `bluesky.search_posts`: Posts by keyword, hashtag, author or link. */
@@ -2154,7 +2578,8 @@ export class BlueskySearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.bluesky.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -2164,7 +2589,7 @@ export class BlueskySearchPosts {
   iterate(params: BlueskySearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: BlueskySearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: BlueskySearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/bluesky/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/bluesky/search_posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -2281,6 +2706,38 @@ export interface CosmosCollectionPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `cosmos.collection_posts`: Elements in a collection with files and sources. */
@@ -2315,7 +2772,8 @@ export class CosmosCollectionPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.cosmos.collectionPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 175 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -2325,7 +2783,7 @@ export class CosmosCollectionPosts {
   iterate(params: CosmosCollectionPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: CosmosCollectionPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: CosmosCollectionPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/cosmos/collection_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/cosmos/collection_posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -2361,6 +2819,12 @@ export interface CosmosCollectionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `cosmos.collections`: Every public collection of an account. */
@@ -2434,6 +2898,32 @@ export interface CosmosPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `cosmos.post`: Saved element with every file, source and saves. */
@@ -2503,6 +2993,38 @@ export interface CosmosPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `cosmos.posts`: Every saved image, video and link of an account. */
@@ -2535,7 +3057,8 @@ export class CosmosPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.cosmos.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -2545,7 +3068,7 @@ export class CosmosPosts {
   iterate(params: CosmosPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: CosmosPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: CosmosPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/cosmos/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/cosmos/posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -2574,6 +3097,23 @@ export interface CosmosProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `cosmos.profile`: Exact followers, elements and collections. */
@@ -2634,6 +3174,12 @@ export interface CosmosSearchCollectionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `cosmos.search_collections`: Collections by keyword with exact counts. */
@@ -2738,6 +3284,38 @@ export interface CosmosSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `cosmos.search_posts`: Saved pictures, videos and products by keyword. */
@@ -2770,7 +3348,8 @@ export class CosmosSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.cosmos.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 88 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -2780,7 +3359,7 @@ export class CosmosSearchPosts {
   iterate(params: CosmosSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: CosmosSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: CosmosSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/cosmos/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/cosmos/search_posts", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -2847,6 +3426,24 @@ export interface FacebookAdParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.ad`: Creatives, run dates, placements and EU reach. */
@@ -2914,6 +3511,29 @@ export interface FacebookAdTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.ad_transcript`: Timed transcript of what a video ad says. */
@@ -3009,6 +3629,30 @@ export interface FacebookAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.ads`: Active and past ads of one Page. */
@@ -3042,7 +3686,8 @@ export class FacebookAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.ads.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 11 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -3052,7 +3697,7 @@ export class FacebookAds {
   iterate(params: FacebookAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: FacebookAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: FacebookAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/facebook/ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/facebook/ads", { ...params }, { base: 1, optIn: { analysis: 11 } }, options);
   }
 }
 
@@ -3081,6 +3726,23 @@ export interface FacebookAdvertiserParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.advertiser`: Advertiser profile and linked Instagram. */
@@ -3159,6 +3821,37 @@ export interface FacebookCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.comments`: Top-level, with exact reactions and reply counts. */
@@ -3192,7 +3885,8 @@ export class FacebookComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 17 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -3202,7 +3896,7 @@ export class FacebookComments {
   iterate(params: FacebookCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: FacebookCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: FacebookCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/facebook/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/facebook/comments", { ...params }, { base: 1, optIn: { analysis: 17 } }, options);
   }
 }
 
@@ -3361,6 +4055,12 @@ export interface FacebookEventsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `facebook.events`: Upcoming and past events a Page or person hosts. */
@@ -3499,6 +4199,38 @@ export interface FacebookGroupPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.group_posts`: Public group posts with exact counts. */
@@ -3532,7 +4264,8 @@ export class FacebookGroupPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.groupPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 7 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -3542,7 +4275,7 @@ export class FacebookGroupPosts {
   iterate(params: FacebookGroupPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FacebookGroupPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FacebookGroupPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/facebook/group_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/facebook/group_posts", { ...params }, { base: 1, optIn: { analysis: 7 } }, options);
   }
 }
 
@@ -3648,6 +4381,38 @@ export interface FacebookPhotosParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.photos`: Full-size photos, uploaded or tagged. */
@@ -3680,7 +4445,8 @@ export class FacebookPhotos {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.photos.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 15 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -3690,7 +4456,7 @@ export class FacebookPhotos {
   iterate(params: FacebookPhotosParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FacebookPhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FacebookPhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/facebook/photos", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/facebook/photos", { ...params }, { base: 1, optIn: { analysis: 15 } }, options);
   }
 }
 
@@ -3741,6 +4507,12 @@ export interface FacebookPlaceEventsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `facebook.place_events`: By date window, with going and interested counts. */
@@ -3814,6 +4586,32 @@ export interface FacebookPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.post`: Post, photo, video or reel with exact counts. */
@@ -3884,6 +4682,38 @@ export interface FacebookPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.posts`: Newest first, with exact reactions and shares. */
@@ -3917,7 +4747,8 @@ export class FacebookPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 7 with analysis=
+   * (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -3927,7 +4758,7 @@ export class FacebookPosts {
   iterate(params: FacebookPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FacebookPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FacebookPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/facebook/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/facebook/posts", { ...params }, { base: 1, optIn: { analysis: 7 } }, options);
   }
 }
 
@@ -3956,6 +4787,23 @@ export interface FacebookProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.profile`: Exact follower count, contact info and hours. */
@@ -4027,6 +4875,38 @@ export interface FacebookReelsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.reels`: Newest first, with views and video files. */
@@ -4060,7 +4940,8 @@ export class FacebookReels {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.reels.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 19 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -4070,7 +4951,7 @@ export class FacebookReels {
   iterate(params: FacebookReelsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FacebookReelsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FacebookReelsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/facebook/reels", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/facebook/reels", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
   }
 }
 
@@ -4123,6 +5004,37 @@ export interface FacebookRepliesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.replies`: Thread under a comment, both levels. */
@@ -4155,7 +5067,8 @@ export class FacebookReplies {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.replies.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 17 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -4165,7 +5078,7 @@ export class FacebookReplies {
   iterate(params: FacebookRepliesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: FacebookRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: FacebookRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/facebook/replies", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/facebook/replies", { ...params }, { base: 1, optIn: { analysis: 17 } }, options);
   }
 }
 
@@ -4224,6 +5137,30 @@ export interface FacebookSearchAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.search_ads`: Ads by keyword, with creatives and run dates. */
@@ -4257,7 +5194,8 @@ export class FacebookSearchAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.searchAds.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 11 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -4267,7 +5205,7 @@ export class FacebookSearchAds {
   iterate(params: FacebookSearchAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: FacebookSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: FacebookSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/facebook/search_ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/facebook/search_ads", { ...params }, { base: 1, optIn: { analysis: 11 } }, options);
   }
 }
 
@@ -4308,6 +5246,29 @@ export interface FacebookSearchAdvertisersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.search_advertisers`: Advertisers by name, with Page IDs. */
@@ -4342,7 +5303,8 @@ export class FacebookSearchAdvertisers {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.facebook.searchAdvertisers.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 18 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -4352,7 +5314,7 @@ export class FacebookSearchAdvertisers {
   iterate(params: FacebookSearchAdvertisersParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: FacebookSearchAdvertisersParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: FacebookSearchAdvertisersParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/facebook/search_advertisers", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/facebook/search_advertisers", { ...params }, { base: 1, optIn: { analysis: 18 } }, options);
   }
 }
 
@@ -4403,6 +5365,12 @@ export interface FacebookSearchEventsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `facebook.search_events`: Events by keyword, anywhere or in one city. */
@@ -4493,6 +5461,36 @@ export interface FacebookSearchGroupsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.search_groups`: Groups by topic, place or name. */
@@ -4526,7 +5524,7 @@ export class FacebookSearchGroups {
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.searchGroups.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -4536,7 +5534,7 @@ export class FacebookSearchGroups {
   iterate(params: FacebookSearchGroupsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchGroupsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchGroupsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_groups", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_groups", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -4628,6 +5626,12 @@ export interface FacebookSearchListingsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `facebook.search_listings`: Listings by keyword and location, with prices. */
@@ -4719,6 +5723,12 @@ export interface FacebookSearchPlacesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `facebook.search_places`: Location IDs for a city or postal code. */
@@ -4823,6 +5833,36 @@ export interface FacebookSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.search_posts`: Public posts and videos by keyword. */
@@ -4856,7 +5896,7 @@ export class FacebookSearchPosts {
   /**
    * Every item of the list, page by page: `for await (const item of client.facebook.searchPosts.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -4866,7 +5906,7 @@ export class FacebookSearchPosts {
   iterate(params: FacebookSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_posts", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -4920,6 +5960,36 @@ export interface FacebookSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.search_profiles`: Pages and people by name, niche or place. */
@@ -4954,7 +6024,8 @@ export class FacebookSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.facebook.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -4964,7 +6035,7 @@ export class FacebookSearchProfiles {
   iterate(params: FacebookSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: FacebookSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: FacebookSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/facebook/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/facebook/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -5001,6 +6072,29 @@ export interface FacebookTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `facebook.transcript`: Timed transcript of a video or reel. */
@@ -5179,6 +6273,37 @@ export interface FandomCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `fandom.comments`: Thread replies with text, author and upvotes. */
@@ -5211,7 +6336,8 @@ export class FandomComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.fandom.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 161 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -5221,7 +6347,7 @@ export class FandomComments {
   iterate(params: FandomCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: FandomCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: FandomCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/fandom/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/fandom/comments", { ...params }, { base: 1, optIn: { analysis: 161 } }, options);
   }
 }
 
@@ -5252,6 +6378,32 @@ export interface FandomPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `fandom.post`: Discussions thread with text, images, poll and upvotes. */
@@ -5325,6 +6477,12 @@ export interface FandomSearchWikiPagesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `fandom.search_wiki_pages`: Search one wiki's pages by keyword. */
@@ -5487,6 +6645,12 @@ export interface FandomWikiActivityParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `fandom.wiki_activity`: A wiki's edits, new pages, uploads and log entries. */
@@ -5633,6 +6797,37 @@ export interface FandomWikiPageCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `fandom.wiki_page_comments`: Comments on a wiki page with replies and upvotes. */
@@ -5666,7 +6861,8 @@ export class FandomWikiPageComments {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.fandom.wikiPageComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 321 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -5676,7 +6872,7 @@ export class FandomWikiPageComments {
   iterate(params: FandomWikiPageCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: FandomWikiPageCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: FandomWikiPageCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/fandom/wiki_page_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/fandom/wiki_page_comments", { ...params }, { base: 1, optIn: { analysis: 321 } }, options);
   }
 }
 
@@ -5734,6 +6930,12 @@ export interface FandomWikiPagesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `fandom.wiki_pages`: Every page of a wiki, or a category's members. */
@@ -5834,6 +7036,38 @@ export interface FandomWikiPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `fandom.wiki_posts`: Discussions threads with text, images, polls and replies. */
@@ -5866,7 +7100,8 @@ export class FandomWikiPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.fandom.wikiPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 71 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -5876,7 +7111,7 @@ export class FandomWikiPosts {
   iterate(params: FandomWikiPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FandomWikiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FandomWikiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/fandom/wiki_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/fandom/wiki_posts", { ...params }, { base: 1, optIn: { analysis: 71 } }, options);
   }
 }
 
@@ -5926,6 +7161,38 @@ export interface FandomWikiRecentPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `fandom.wiki_recent_posts`: New posts, replies, article comments, wall posts. */
@@ -5959,7 +7226,8 @@ export class FandomWikiRecentPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.fandom.wikiRecentPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 71 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -5969,7 +7237,7 @@ export class FandomWikiRecentPosts {
   iterate(params: FandomWikiRecentPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: FandomWikiRecentPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: FandomWikiRecentPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/fandom/wiki_recent_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/fandom/wiki_recent_posts", { ...params }, { base: 1, optIn: { analysis: 71 } }, options);
   }
 }
 
@@ -6064,6 +7332,12 @@ export interface GitHubActivityParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `github.activity`: Pushes, pull requests, issues, reviews, releases and stars. */
@@ -6201,6 +7475,29 @@ export interface GitHubFollowersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.followers`: Followers of any user or organization, with IDs. */
@@ -6234,7 +7531,8 @@ export class GitHubFollowers {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.followers.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 111 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6244,7 +7542,7 @@ export class GitHubFollowers {
   iterate(params: GitHubFollowersParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GitHubFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GitHubFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/github/followers", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/github/followers", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -6281,6 +7579,29 @@ export interface GitHubFollowingParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.following`: Accounts a user follows, with permanent IDs. */
@@ -6314,7 +7635,8 @@ export class GitHubFollowing {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.following.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 111 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6324,7 +7646,7 @@ export class GitHubFollowing {
   iterate(params: GitHubFollowingParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GitHubFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GitHubFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/github/following", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/github/following", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -6354,6 +7676,23 @@ export interface GitHubIssueParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.issue`: Issue or pull request with state, branches and changes. */
@@ -6424,6 +7763,37 @@ export interface GitHubIssueCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.issue_comments`: Issue and PR comments with reactions and roles. */
@@ -6456,7 +7826,8 @@ export class GitHubIssueComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.issueComments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 161 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6466,7 +7837,7 @@ export class GitHubIssueComments {
   iterate(params: GitHubIssueCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: GitHubIssueCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: GitHubIssueCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/github/issue_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/github/issue_comments", { ...params }, { base: 1, optIn: { analysis: 161 } }, options);
   }
 }
 
@@ -6529,6 +7900,24 @@ export interface GitHubIssuesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.issues`: A repository's issues and pull requests. */
@@ -6562,7 +7951,8 @@ export class GitHubIssues {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.issues.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 121 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6572,7 +7962,7 @@ export class GitHubIssues {
   iterate(params: GitHubIssuesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Issue>;
   iterate(params: GitHubIssuesParams, options?: IterateOptions): Paginator<PartialModel<Issue>>;
   iterate(params: GitHubIssuesParams, options?: IterateOptions): Paginator<PartialModel<Issue>> {
-    return this.#core._iterate<Issue>("/v1/github/issues", { ...params }, 1, options);
+    return this.#core._iterate<Issue>("/v1/github/issues", { ...params }, { base: 1, optIn: { analysis: 121 } }, options);
   }
 }
 
@@ -6608,6 +7998,19 @@ export interface GitHubPinnedRepositoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers maintenance_status.
+   */
+  analysis?: string | readonly ("maintenance_status")[];
 }
 
 /** `github.pinned_repositories`: Repos a user or organization pinned, in order. */
@@ -6641,7 +8044,8 @@ export class GitHubPinnedRepositories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.pinnedRepositories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 12 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6651,7 +8055,7 @@ export class GitHubPinnedRepositories {
   iterate(params: GitHubPinnedRepositoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Repository>;
   iterate(params: GitHubPinnedRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>>;
   iterate(params: GitHubPinnedRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>> {
-    return this.#core._iterate<Repository>("/v1/github/pinned_repositories", { ...params }, 1, options);
+    return this.#core._iterate<Repository>("/v1/github/pinned_repositories", { ...params }, { base: 1, optIn: { analysis: 12 } }, options);
   }
 }
 
@@ -6681,6 +8085,23 @@ export interface GitHubProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.profile`: Bio, company, links and exact follower counts. */
@@ -6763,6 +8184,29 @@ export interface GitHubProfilePullRequestsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.profile_pull_requests`: Pull requests a user opened, with merge state. */
@@ -6797,7 +8241,8 @@ export class GitHubProfilePullRequests {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.profilePullRequests.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 61 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -6807,7 +8252,7 @@ export class GitHubProfilePullRequests {
   iterate(params: GitHubProfilePullRequestsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Issue>;
   iterate(params: GitHubProfilePullRequestsParams, options?: IterateOptions): Paginator<PartialModel<Issue>>;
   iterate(params: GitHubProfilePullRequestsParams, options?: IterateOptions): Paginator<PartialModel<Issue>> {
-    return this.#core._iterate<Issue>("/v1/github/profile_pull_requests", { ...params }, 1, options);
+    return this.#core._iterate<Issue>("/v1/github/profile_pull_requests", { ...params }, { base: 1, optIn: { analysis: 61 } }, options);
   }
 }
 
@@ -6907,6 +8352,12 @@ export interface GitHubReleasesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `github.releases`: Release notes, files and exact download counts. */
@@ -7005,6 +8456,19 @@ export interface GitHubRepositoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers maintenance_status.
+   */
+  analysis?: string | readonly ("maintenance_status")[];
 }
 
 /** `github.repositories`: Every public repo of a user or org, with stars. */
@@ -7038,7 +8502,8 @@ export class GitHubRepositories {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.repositories.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7048,7 +8513,7 @@ export class GitHubRepositories {
   iterate(params: GitHubRepositoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Repository>;
   iterate(params: GitHubRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>>;
   iterate(params: GitHubRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>> {
-    return this.#core._iterate<Repository>("/v1/github/repositories", { ...params }, 1, options);
+    return this.#core._iterate<Repository>("/v1/github/repositories", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -7078,6 +8543,13 @@ export interface GitHubRepositoryParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers maintenance_status.
+   */
+  analysis?: string | readonly ("maintenance_status")[];
 }
 
 /** `github.repository`: Stars, forks, watchers, open issues and license. */
@@ -7139,6 +8611,29 @@ export interface GitHubRepositoryContributorsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.repository_contributors`: Repository contributors with commit counts. */
@@ -7172,7 +8667,8 @@ export class GitHubRepositoryContributors {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.repositoryContributors.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 111 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7182,7 +8678,7 @@ export class GitHubRepositoryContributors {
   iterate(params: GitHubRepositoryContributorsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GitHubRepositoryContributorsParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GitHubRepositoryContributorsParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/github/repository_contributors", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/github/repository_contributors", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -7247,6 +8743,29 @@ export interface GitHubSearchIssuesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.search_issues`: Issues and pull requests across GitHub by keyword. */
@@ -7280,7 +8799,8 @@ export class GitHubSearchIssues {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.searchIssues.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 61 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7290,7 +8810,7 @@ export class GitHubSearchIssues {
   iterate(params: GitHubSearchIssuesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Issue>;
   iterate(params: GitHubSearchIssuesParams, options?: IterateOptions): Paginator<PartialModel<Issue>>;
   iterate(params: GitHubSearchIssuesParams, options?: IterateOptions): Paginator<PartialModel<Issue>> {
-    return this.#core._iterate<Issue>("/v1/github/search_issues", { ...params }, 1, options);
+    return this.#core._iterate<Issue>("/v1/github/search_issues", { ...params }, { base: 1, optIn: { analysis: 61 } }, options);
   }
 }
 
@@ -7332,6 +8852,29 @@ export interface GitHubSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.search_profiles`: Developers and organizations by keyword or location. */
@@ -7364,7 +8907,8 @@ export class GitHubSearchProfiles {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.github.searchProfiles.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 111 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7374,7 +8918,7 @@ export class GitHubSearchProfiles {
   iterate(params: GitHubSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GitHubSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GitHubSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/github/search_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/github/search_profiles", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -7425,6 +8969,19 @@ export interface GitHubSearchRepositoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers maintenance_status.
+   */
+  analysis?: string | readonly ("maintenance_status")[];
 }
 
 /** `github.search_repositories`: Repos by keyword, with exact star and fork counts. */
@@ -7458,7 +9015,8 @@ export class GitHubSearchRepositories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.searchRepositories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 88 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7468,7 +9026,7 @@ export class GitHubSearchRepositories {
   iterate(params: GitHubSearchRepositoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Repository>;
   iterate(params: GitHubSearchRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>>;
   iterate(params: GitHubSearchRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>> {
-    return this.#core._iterate<Repository>("/v1/github/search_repositories", { ...params }, 1, options);
+    return this.#core._iterate<Repository>("/v1/github/search_repositories", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -7508,6 +9066,29 @@ export interface GitHubTrendingProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `github.trending_profiles`: Top developers by language, day, week or month. */
@@ -7541,7 +9122,8 @@ export class GitHubTrendingProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.trendingProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 29 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7551,7 +9133,7 @@ export class GitHubTrendingProfiles {
   iterate(params: GitHubTrendingProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GitHubTrendingProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GitHubTrendingProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/github/trending_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/github/trending_profiles", { ...params }, { base: 1, optIn: { analysis: 29 } }, options);
   }
 }
 
@@ -7598,6 +9180,19 @@ export interface GitHubTrendingRepositoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers maintenance_status.
+   */
+  analysis?: string | readonly ("maintenance_status")[];
 }
 
 /** `github.trending_repositories`: Repos ranked by stars gained, by language. */
@@ -7632,7 +9227,8 @@ export class GitHubTrendingRepositories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.github.trendingRepositories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 45 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7642,7 +9238,7 @@ export class GitHubTrendingRepositories {
   iterate(params: GitHubTrendingRepositoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Repository>;
   iterate(params: GitHubTrendingRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>>;
   iterate(params: GitHubTrendingRepositoriesParams, options?: IterateOptions): Paginator<PartialModel<Repository>> {
-    return this.#core._iterate<Repository>("/v1/github/trending_repositories", { ...params }, 1, options);
+    return this.#core._iterate<Repository>("/v1/github/trending_repositories", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -7746,6 +9342,24 @@ export interface GoogleAdParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `google.ad`: Creative, advertiser, regions and dates. */
@@ -7843,6 +9457,30 @@ export interface GoogleAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `google.ads`: Ads by format and date range. */
@@ -7876,7 +9514,8 @@ export class GoogleAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.google.ads.iterate({...}))`. Starts at
-   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 40 with analysis=
+   * (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -7886,7 +9525,7 @@ export class GoogleAds {
   iterate(params: GoogleAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: GoogleAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: GoogleAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/google/ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/google/ads", { ...params }, { base: 1, optIn: { analysis: 40 } }, options);
   }
 }
 
@@ -7920,6 +9559,23 @@ export interface GoogleAdvertiserParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `google.advertiser`: Name, verification and ad count. */
@@ -8018,6 +9674,30 @@ export interface GoogleSearchAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `google.search_ads`: Ads that link to a website. */
@@ -8050,7 +9730,8 @@ export class GoogleSearchAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.google.searchAds.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 40 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8060,7 +9741,7 @@ export class GoogleSearchAds {
   iterate(params: GoogleSearchAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: GoogleSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: GoogleSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/google/search_ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/google/search_ads", { ...params }, { base: 1, optIn: { analysis: 40 } }, options);
   }
 }
 
@@ -8107,6 +9788,29 @@ export interface GoogleSearchAdvertisersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `google.search_advertisers`: Advertisers by name. */
@@ -8140,7 +9844,8 @@ export class GoogleSearchAdvertisers {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.google.searchAdvertisers.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 111 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8150,7 +9855,7 @@ export class GoogleSearchAdvertisers {
   iterate(params: GoogleSearchAdvertisersParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: GoogleSearchAdvertisersParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: GoogleSearchAdvertisersParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/google/search_advertisers", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/google/search_advertisers", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -8191,6 +9896,12 @@ export interface GoogleSearchSuggestionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `google.search_suggestions`: Advertiser autocomplete. */
@@ -8299,6 +10010,23 @@ export interface GoogleMapsContributorParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.contributor`: Reviewer profile with Local Guide level and points. */
@@ -8373,6 +10101,35 @@ export interface GoogleMapsContributorReviewsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+   * near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.contributor_reviews`: A reviewer's latest reviews with each place. */
@@ -8407,7 +10164,8 @@ export class GoogleMapsContributorReviews {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.googlemaps.contributorReviews.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 17 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8417,7 +10175,7 @@ export class GoogleMapsContributorReviews {
   iterate(params: GoogleMapsContributorReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
   iterate(params: GoogleMapsContributorReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
   iterate(params: GoogleMapsContributorReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
-    return this.#core._iterate<Review>("/v1/googlemaps/contributor_reviews", { ...params }, 1, options);
+    return this.#core._iterate<Review>("/v1/googlemaps/contributor_reviews", { ...params }, { base: 1, optIn: { analysis: 17 } }, options);
   }
 }
 
@@ -8457,6 +10215,13 @@ export interface GoogleMapsPlaceParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers owner_response_rate, rating_trend.
+   */
+  analysis?: string | readonly ("owner_response_rate" | "rating_trend")[];
 }
 
 /** `googlemaps.place`: Business details, rating, hours and star counts. */
@@ -8518,6 +10283,38 @@ export interface GoogleMapsPlacePhotosParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.place_photos`: Place photos and videos at full size, with dates. */
@@ -8551,7 +10348,8 @@ export class GoogleMapsPlacePhotos {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.googlemaps.placePhotos.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 19 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8561,7 +10359,7 @@ export class GoogleMapsPlacePhotos {
   iterate(params: GoogleMapsPlacePhotosParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: GoogleMapsPlacePhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: GoogleMapsPlacePhotosParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/googlemaps/place_photos", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/googlemaps/place_photos", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
   }
 }
 
@@ -8597,6 +10395,38 @@ export interface GoogleMapsPlacePostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.place_posts`: A business's owner posts, events and offers. */
@@ -8629,7 +10459,8 @@ export class GoogleMapsPlacePosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.googlemaps.placePosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 19 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8639,7 +10470,7 @@ export class GoogleMapsPlacePosts {
   iterate(params: GoogleMapsPlacePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: GoogleMapsPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: GoogleMapsPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/googlemaps/place_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/googlemaps/place_posts", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
   }
 }
 
@@ -8706,6 +10537,35 @@ export interface GoogleMapsPlaceReviewsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+   * near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.place_reviews`: Place reviews with exact dates, photos and replies. */
@@ -8739,7 +10599,8 @@ export class GoogleMapsPlaceReviews {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.googlemaps.placeReviews.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 9 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8749,7 +10610,7 @@ export class GoogleMapsPlaceReviews {
   iterate(params: GoogleMapsPlaceReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
   iterate(params: GoogleMapsPlaceReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
   iterate(params: GoogleMapsPlaceReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
-    return this.#core._iterate<Review>("/v1/googlemaps/place_reviews", { ...params }, 1, options);
+    return this.#core._iterate<Review>("/v1/googlemaps/place_reviews", { ...params }, { base: 1, optIn: { analysis: 9 } }, options);
   }
 }
 
@@ -8779,6 +10640,32 @@ export interface GoogleMapsPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `googlemaps.post`: A place photo or video with its uploader. */
@@ -8867,6 +10754,19 @@ export interface GoogleMapsSearchPlacesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers owner_response_rate, rating_trend.
+   */
+  analysis?: string | readonly ("owner_response_rate" | "rating_trend")[];
 }
 
 /** `googlemaps.search_places`: Businesses by keyword and location, with ratings. */
@@ -8901,7 +10801,8 @@ export class GoogleMapsSearchPlaces {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.googlemaps.searchPlaces.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 36 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -8911,7 +10812,7 @@ export class GoogleMapsSearchPlaces {
   iterate(params: GoogleMapsSearchPlacesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Place>;
   iterate(params: GoogleMapsSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<Place>>;
   iterate(params: GoogleMapsSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<Place>> {
-    return this.#core._iterate<Place>("/v1/googlemaps/search_places", { ...params }, 1, options);
+    return this.#core._iterate<Place>("/v1/googlemaps/search_places", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -8978,6 +10879,31 @@ export interface HackerNewsCommentParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.comment`: One comment with its story, parent and thread depth. */
@@ -9052,6 +10978,37 @@ export interface HackerNewsCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.comments`: Comments and replies on a story, in thread order. */
@@ -9085,7 +11042,8 @@ export class HackerNewsComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.hackernews.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 1601 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9095,7 +11053,7 @@ export class HackerNewsComments {
   iterate(params: HackerNewsCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: HackerNewsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: HackerNewsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/hackernews/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/hackernews/comments", { ...params }, { base: 1, optIn: { analysis: 1601 } }, options);
   }
 }
 
@@ -9138,6 +11096,38 @@ export interface HackerNewsFeedStoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.feed_stories`: Front page, new, best, Ask HN, Show HN and jobs. */
@@ -9171,7 +11161,8 @@ export class HackerNewsFeedStories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.feedStories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 54 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9181,7 +11172,7 @@ export class HackerNewsFeedStories {
   iterate(params: HackerNewsFeedStoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: HackerNewsFeedStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: HackerNewsFeedStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/hackernews/feed_stories", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/hackernews/feed_stories", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -9243,6 +11234,37 @@ export interface HackerNewsSearchCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.search_comments`: Comments by keyword, ranked or newest first. */
@@ -9276,7 +11298,8 @@ export class HackerNewsSearchComments {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.searchComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 161 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9286,7 +11309,7 @@ export class HackerNewsSearchComments {
   iterate(params: HackerNewsSearchCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: HackerNewsSearchCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: HackerNewsSearchCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/hackernews/search_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/hackernews/search_comments", { ...params }, { base: 1, optIn: { analysis: 161 } }, options);
   }
 }
 
@@ -9359,6 +11382,38 @@ export interface HackerNewsSearchStoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.search_stories`: Stories by keyword, ranked or newest first. */
@@ -9393,7 +11448,8 @@ export class HackerNewsSearchStories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.searchStories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 175 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9403,7 +11459,7 @@ export class HackerNewsSearchStories {
   iterate(params: HackerNewsSearchStoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: HackerNewsSearchStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: HackerNewsSearchStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/hackernews/search_stories", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/hackernews/search_stories", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -9432,6 +11488,32 @@ export interface HackerNewsStoryParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.story`: Story, job or poll with exact points and comment count. */
@@ -9485,6 +11567,23 @@ export interface HackerNewsUserParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.user`: Exact karma, about text and submission count. */
@@ -9553,6 +11652,37 @@ export interface HackerNewsUserCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.user_comments`: Every comment a user wrote, newest first. */
@@ -9586,7 +11716,8 @@ export class HackerNewsUserComments {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.userComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 161 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9596,7 +11727,7 @@ export class HackerNewsUserComments {
   iterate(params: HackerNewsUserCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: HackerNewsUserCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: HackerNewsUserCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/hackernews/user_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/hackernews/user_comments", { ...params }, { base: 1, optIn: { analysis: 161 } }, options);
   }
 }
 
@@ -9632,6 +11763,38 @@ export interface HackerNewsUserFavoritesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.user_favorites`: Stories a user saved, with points and comments. */
@@ -9665,7 +11828,8 @@ export class HackerNewsUserFavorites {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.userFavorites.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 54 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9675,7 +11839,7 @@ export class HackerNewsUserFavorites {
   iterate(params: HackerNewsUserFavoritesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: HackerNewsUserFavoritesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: HackerNewsUserFavoritesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/hackernews/user_favorites", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/hackernews/user_favorites", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -9725,6 +11889,38 @@ export interface HackerNewsUserStoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `hackernews.user_stories`: Every story a user posted, newest first. */
@@ -9758,7 +11954,8 @@ export class HackerNewsUserStories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.hackernews.userStories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 175 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -9768,7 +11965,7 @@ export class HackerNewsUserStories {
   iterate(params: HackerNewsUserStoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: HackerNewsUserStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: HackerNewsUserStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/hackernews/user_stories", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/hackernews/user_stories", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -9811,6 +12008,12 @@ export interface HackerNewsWhoishiringJobsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `hackernews.whoishiring_jobs`: Jobs from a month's Who is hiring thread. */
@@ -9936,6 +12139,31 @@ export interface InstagramCommentParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.comment`: Text, exact likes and author, from its link. */
@@ -10005,6 +12233,37 @@ export interface InstagramCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.comments`: On a post or reel, newest first, with likes. */
@@ -10037,7 +12296,8 @@ export class InstagramComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 40 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10047,7 +12307,7 @@ export class InstagramComments {
   iterate(params: InstagramCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: InstagramCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: InstagramCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/instagram/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/instagram/comments", { ...params }, { base: 1, optIn: { analysis: 40 } }, options);
   }
 }
 
@@ -10263,6 +12523,38 @@ export interface InstagramHashtagPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.hashtag_posts`: Top reels that carry a hashtag. */
@@ -10296,7 +12588,8 @@ export class InstagramHashtagPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.hashtagPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 43 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10306,7 +12599,7 @@ export class InstagramHashtagPosts {
   iterate(params: InstagramHashtagPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/hashtag_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/hashtag_posts", { ...params }, { base: 1, optIn: { analysis: 43 } }, options);
   }
 }
 
@@ -10342,6 +12635,12 @@ export interface InstagramHighlightsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `instagram.highlights`: Story highlights on a profile, with covers. */
@@ -10486,6 +12785,38 @@ export interface InstagramPlacePostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.place_posts`: Recent or top posts tagged at a location. */
@@ -10518,7 +12849,8 @@ export class InstagramPlacePosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.placePosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 33 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10528,7 +12860,7 @@ export class InstagramPlacePosts {
   iterate(params: InstagramPlacePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/place_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/place_posts", { ...params }, { base: 1, optIn: { analysis: 33 } }, options);
   }
 }
 
@@ -10575,6 +12907,38 @@ export interface InstagramPlaylistStoriesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.playlist_stories`: Stories saved to a highlight, with media links. */
@@ -10608,7 +12972,8 @@ export class InstagramPlaylistStories {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.playlistStories.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 88 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10618,7 +12983,7 @@ export class InstagramPlaylistStories {
   iterate(params: InstagramPlaylistStoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramPlaylistStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramPlaylistStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/playlist_stories", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/playlist_stories", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -10656,6 +13021,12 @@ export interface InstagramPopularTrendsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `instagram.popular_trends`: Promoted searches with exact post counts. */
@@ -10728,6 +13099,32 @@ export interface InstagramPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.post`: Post, reel or carousel with media, likes and views. */
@@ -10796,6 +13193,38 @@ export interface InstagramPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.posts`: Posts, reels and carousels from a profile. */
@@ -10828,7 +13257,8 @@ export class InstagramPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.posts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 22 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10838,7 +13268,7 @@ export class InstagramPosts {
   iterate(params: InstagramPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/posts", { ...params }, { base: 1, optIn: { analysis: 22 } }, options);
   }
 }
 
@@ -10868,6 +13298,23 @@ export interface InstagramProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.profile`: Exact follower counts, bio and bio links. */
@@ -10936,6 +13383,38 @@ export interface InstagramReelsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.reels`: Pinned then newest, with play counts. */
@@ -10969,7 +13448,8 @@ export class InstagramReels {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.reels.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 22 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -10979,7 +13459,7 @@ export class InstagramReels {
   iterate(params: InstagramReelsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramReelsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramReelsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/reels", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/reels", { ...params }, { base: 1, optIn: { analysis: 22 } }, options);
   }
 }
 
@@ -11014,6 +13494,12 @@ export interface InstagramSearchHashtagsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `instagram.search_hashtags`: Hashtags matching a word, with exact post counts. */
@@ -11105,6 +13591,36 @@ export interface InstagramSearchPlacesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.search_places`: Locations by name, kind of place or city. */
@@ -11139,7 +13655,8 @@ export class InstagramSearchPlaces {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchPlaces.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -11149,7 +13666,7 @@ export class InstagramSearchPlaces {
   iterate(params: InstagramSearchPlacesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchPlacesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_places", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_places", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -11192,6 +13709,38 @@ export interface InstagramSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.search_posts`: Reels matching a keyword, with plays and likes. */
@@ -11224,7 +13773,8 @@ export class InstagramSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 43 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -11234,7 +13784,7 @@ export class InstagramSearchPosts {
   iterate(params: InstagramSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/search_posts", { ...params }, { base: 1, optIn: { analysis: 43 } }, options);
   }
 }
 
@@ -11282,6 +13832,36 @@ export interface InstagramSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.search_profiles`: Accounts by keyword, niche or place. */
@@ -11316,7 +13896,8 @@ export class InstagramSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -11326,7 +13907,7 @@ export class InstagramSearchProfiles {
   iterate(params: InstagramSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -11374,6 +13955,36 @@ export interface InstagramSearchSoundsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.search_sounds`: Songs and original audio by name or artist. */
@@ -11408,7 +14019,8 @@ export class InstagramSearchSounds {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.searchSounds.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -11418,7 +14030,7 @@ export class InstagramSearchSounds {
   iterate(params: InstagramSearchSoundsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: InstagramSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: InstagramSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/instagram/search_sounds", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/instagram/search_sounds", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -11454,6 +14066,12 @@ export interface InstagramSearchSuggestionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `instagram.search_suggestions`: Accounts and hashtags matching a query. */
@@ -11533,6 +14151,29 @@ export interface InstagramSimilarProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.similar_profiles`: Lookalike accounts suggested for a profile. */
@@ -11566,7 +14207,8 @@ export class InstagramSimilarProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.similarProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 56 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -11576,7 +14218,7 @@ export class InstagramSimilarProfiles {
   iterate(params: InstagramSimilarProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: InstagramSimilarProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: InstagramSimilarProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/instagram/similar_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/instagram/similar_profiles", { ...params }, { base: 1, optIn: { analysis: 56 } }, options);
   }
 }
 
@@ -11674,6 +14316,38 @@ export interface InstagramSoundPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.sound_posts`: Reels that use a song or original audio. */
@@ -11706,7 +14380,8 @@ export class InstagramSoundPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.instagram.soundPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 22 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -11716,7 +14391,7 @@ export class InstagramSoundPosts {
   iterate(params: InstagramSoundPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/sound_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/sound_posts", { ...params }, { base: 1, optIn: { analysis: 22 } }, options);
   }
 }
 
@@ -11746,6 +14421,32 @@ export interface InstagramStoryParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.story`: Image or video file, from the story's link. */
@@ -11861,6 +14562,29 @@ export interface InstagramTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.transcript`: Timed transcript of a public reel or video. */
@@ -11924,6 +14648,38 @@ export interface InstagramTrendingPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `instagram.trending_posts`: Recommended reels, a fresh batch each time. */
@@ -11957,7 +14713,8 @@ export class InstagramTrendingPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.instagram.trendingPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 71 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -11967,7 +14724,7 @@ export class InstagramTrendingPosts {
   iterate(params: InstagramTrendingPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: InstagramTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: InstagramTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/instagram/trending_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/instagram/trending_posts", { ...params }, { base: 1, optIn: { analysis: 71 } }, options);
   }
 }
 
@@ -12151,6 +14908,32 @@ export interface KickPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `kick.post`: Exact views, channel and playback link. */
@@ -12217,6 +15000,29 @@ export interface KickTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `kick.transcript`: Timed transcript of a clip, from its audio. */
@@ -12287,6 +15093,23 @@ export interface KomiPageParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `komi.page`: Products, discount codes, music, events and links. */
@@ -12356,6 +15179,32 @@ export interface KwaiPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `kwai.post`: Short video file with exact views and likes. */
@@ -12426,6 +15275,38 @@ export interface KwaiPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `kwai.posts`: User videos with exact views, likes and shares. */
@@ -12458,7 +15339,8 @@ export class KwaiPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.kwai.posts.iterate({...}))`. Starts at
-   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 88 with analysis=
+   * (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -12468,7 +15350,7 @@ export class KwaiPosts {
   iterate(params: KwaiPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: KwaiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: KwaiPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/kwai/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/kwai/posts", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -12498,6 +15380,23 @@ export interface KwaiProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `kwai.profile`: Exact follower, like and post counts, and bio. */
@@ -12571,6 +15470,23 @@ export interface LnkBioProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkbio.profile`: Link list, social icons, emails and phone numbers. */
@@ -12640,6 +15556,24 @@ export interface LinkedInAdParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.ad`: Creative, payer and EU targeting, in any format. */
@@ -12703,6 +15637,37 @@ export interface LinkedInCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.comments`: Comments and replies on a post or article. */
@@ -12737,7 +15702,8 @@ export class LinkedInComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits, 325 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit (public page) or 5 credits (data partner). Failed requests and cache hits are free.
    *
@@ -12747,7 +15713,7 @@ export class LinkedInComments {
   iterate(params: LinkedInCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: LinkedInCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: LinkedInCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/linkedin/comments", { ...params }, 5, options);
+    return this.#core._iterate<Comment>("/v1/linkedin/comments", { ...params }, { base: 5, optIn: { analysis: 325 } }, options);
   }
 }
 
@@ -12788,6 +15754,29 @@ export interface LinkedInEmployeesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.employees`: People who work at a company, with their headlines. */
@@ -12820,7 +15809,8 @@ export class LinkedInEmployees {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.employees.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits, 33 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 5 credits. Failed requests and cache hits are free.
    *
@@ -12830,7 +15820,7 @@ export class LinkedInEmployees {
   iterate(params: LinkedInEmployeesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: LinkedInEmployeesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: LinkedInEmployeesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/linkedin/employees", { ...params }, 5, options);
+    return this.#core._iterate<Profile>("/v1/linkedin/employees", { ...params }, { base: 5, optIn: { analysis: 33 } }, options);
   }
 }
 
@@ -12926,6 +15916,29 @@ export interface LinkedInFollowingParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.following`: Companies, schools, Top Voices a member follows. */
@@ -12958,7 +15971,8 @@ export class LinkedInFollowing {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.following.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits, 33 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 5 credits. Failed requests and cache hits are free.
    *
@@ -12968,7 +15982,7 @@ export class LinkedInFollowing {
   iterate(params: LinkedInFollowingParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: LinkedInFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: LinkedInFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/linkedin/following", { ...params }, 5, options);
+    return this.#core._iterate<Profile>("/v1/linkedin/following", { ...params }, { base: 5, optIn: { analysis: 33 } }, options);
   }
 }
 
@@ -13062,6 +16076,12 @@ export interface LinkedInJobRelatedJobsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `linkedin.job_related_jobs`: Similar and also-viewed jobs for any job posting. */
@@ -13158,6 +16178,12 @@ export interface LinkedInJobsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `linkedin.jobs`: A company's open jobs on LinkedIn. */
@@ -13245,6 +16271,38 @@ export interface LinkedInLikedPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.liked_posts`: Posts a member liked or reacted to, latest first. */
@@ -13277,7 +16335,8 @@ export class LinkedInLikedPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.likedPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 10 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 10 credits, 184 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit (public page) or 10 credits (data partner). Failed requests and cache hits are free.
    *
@@ -13287,7 +16346,7 @@ export class LinkedInLikedPosts {
   iterate(params: LinkedInLikedPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: LinkedInLikedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: LinkedInLikedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/linkedin/liked_posts", { ...params }, 10, options);
+    return this.#core._iterate<Post>("/v1/linkedin/liked_posts", { ...params }, { base: 10, optIn: { analysis: 184 } }, options);
   }
 }
 
@@ -13317,6 +16376,32 @@ export interface LinkedInPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.post`: Post or article with exact reactions and comments. */
@@ -13386,6 +16471,29 @@ export interface LinkedInPostReactionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.post_reactions`: Who reacted to a post, and how. */
@@ -13419,7 +16527,8 @@ export class LinkedInPostReactions {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.linkedin.postReactions.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 5 credits).
+   * maxCredits (each page costs at most 5 credits, 115 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit (public page) or 5 credits (data partner). Failed requests and cache hits are free.
    *
@@ -13429,7 +16538,7 @@ export class LinkedInPostReactions {
   iterate(params: LinkedInPostReactionsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: LinkedInPostReactionsParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: LinkedInPostReactionsParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/linkedin/post_reactions", { ...params }, 5, options);
+    return this.#core._iterate<Profile>("/v1/linkedin/post_reactions", { ...params }, { base: 5, optIn: { analysis: 115 } }, options);
   }
 }
 
@@ -13475,6 +16584,38 @@ export interface LinkedInPostRepostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.post_reposts`: Who reposted a post, with their commentary. */
@@ -13507,7 +16648,8 @@ export class LinkedInPostReposts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.postReposts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 5 credits, 179 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit (public page) or 5 credits (data partner). Failed requests and cache hits are free.
    *
@@ -13517,7 +16659,7 @@ export class LinkedInPostReposts {
   iterate(params: LinkedInPostRepostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: LinkedInPostRepostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: LinkedInPostRepostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/linkedin/post_reposts", { ...params }, 5, options);
+    return this.#core._iterate<Post>("/v1/linkedin/post_reposts", { ...params }, { base: 5, optIn: { analysis: 179 } }, options);
   }
 }
 
@@ -13569,6 +16711,38 @@ export interface LinkedInPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.posts`: A company's or a person's posts, newest first. */
@@ -13601,7 +16775,8 @@ export class LinkedInPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 10 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 10 credits, 184 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit (public page) or 10 credits (data partner). Failed requests and cache hits are free.
    *
@@ -13611,7 +16786,7 @@ export class LinkedInPosts {
   iterate(params: LinkedInPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: LinkedInPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: LinkedInPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/linkedin/posts", { ...params }, 10, options);
+    return this.#core._iterate<Post>("/v1/linkedin/posts", { ...params }, { base: 10, optIn: { analysis: 184 } }, options);
   }
 }
 
@@ -13641,6 +16816,23 @@ export interface LinkedInProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.profile`: Company size and industry, or a member's career. */
@@ -13712,6 +16904,37 @@ export interface LinkedInProfileCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.profile_comments`: Comments a member wrote, with the post each is on. */
@@ -13745,7 +16968,8 @@ export class LinkedInProfileComments {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.linkedin.profileComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 10 credits).
+   * maxCredits (each page costs at most 10 credits, 170 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 10 credits. Failed requests and cache hits are free.
    *
@@ -13755,7 +16979,7 @@ export class LinkedInProfileComments {
   iterate(params: LinkedInProfileCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: LinkedInProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: LinkedInProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/linkedin/profile_comments", { ...params }, 10, options);
+    return this.#core._iterate<Comment>("/v1/linkedin/profile_comments", { ...params }, { base: 10, optIn: { analysis: 170 } }, options);
   }
 }
 
@@ -13791,6 +17015,12 @@ export interface LinkedInProfileGroupsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `linkedin.profile_groups`: Groups a member joined, with exact member counts. */
@@ -13910,6 +17140,30 @@ export interface LinkedInSearchAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.search_ads`: Ads by keyword, advertiser or payer. */
@@ -13942,7 +17196,8 @@ export class LinkedInSearchAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.searchAds.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 25 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -13952,7 +17207,7 @@ export class LinkedInSearchAds {
   iterate(params: LinkedInSearchAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: LinkedInSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: LinkedInSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/linkedin/search_ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/linkedin/search_ads", { ...params }, { base: 1, optIn: { analysis: 25 } }, options);
   }
 }
 
@@ -14008,6 +17263,12 @@ export interface LinkedInSearchJobsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `linkedin.search_jobs`: Job listings by keyword, place, company and date. */
@@ -14098,6 +17359,36 @@ export interface LinkedInSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.search_posts`: Public posts by keyword or hashtag. */
@@ -14132,7 +17423,7 @@ export class LinkedInSearchPosts {
   /**
    * Every item of the list, page by page: `for await (const item of client.linkedin.searchPosts.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -14142,7 +17433,7 @@ export class LinkedInSearchPosts {
   iterate(params: LinkedInSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: LinkedInSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: LinkedInSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/linkedin/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/linkedin/search_posts", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -14196,6 +17487,36 @@ export interface LinkedInSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.search_profiles`: Companies, schools and people by keyword. */
@@ -14230,7 +17551,8 @@ export class LinkedInSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.linkedin.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -14240,7 +17562,7 @@ export class LinkedInSearchProfiles {
   iterate(params: LinkedInSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: LinkedInSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: LinkedInSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/linkedin/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/linkedin/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -14277,6 +17599,29 @@ export interface LinkedInTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkedin.transcript`: Timed transcript of any public video post. */
@@ -14412,6 +17757,23 @@ export interface LinkmeProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linkme.profile`: Total followers, social handles and every link. */
@@ -14481,6 +17843,23 @@ export interface LinktreeProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `linktree.profile`: Every link on a page, with social icons and email. */
@@ -14548,6 +17927,23 @@ export interface PillarPageParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pillar.page`: Links with click counts, products and audience. */
@@ -14679,6 +18075,38 @@ export interface PinterestBoardPinsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pinterest.board_pins`: Pins saved to a board, page by page. */
@@ -14712,7 +18140,8 @@ export class PinterestBoardPins {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.pinterest.boardPins.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 88 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -14722,7 +18151,7 @@ export class PinterestBoardPins {
   iterate(params: PinterestBoardPinsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: PinterestBoardPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: PinterestBoardPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/pinterest/board_pins", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/pinterest/board_pins", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -14759,6 +18188,12 @@ export interface PinterestBoardsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `pinterest.boards`: Account's boards with pin counts, covers and links. */
@@ -14832,6 +18267,32 @@ export interface PinterestPinParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pinterest.pin`: Pin with saves, reactions, media and its link. */
@@ -14908,6 +18369,38 @@ export interface PinterestPinsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pinterest.pins`: Every pin an account saved or created, page by page. */
@@ -14940,7 +18433,8 @@ export class PinterestPins {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.pinterest.pins.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -14950,7 +18444,7 @@ export class PinterestPins {
   iterate(params: PinterestPinsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: PinterestPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: PinterestPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/pinterest/pins", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/pinterest/pins", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -14979,6 +18473,23 @@ export interface PinterestProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pinterest.profile`: Exact followers, pins, boards and monthly views. */
@@ -15038,6 +18549,38 @@ export interface PinterestSearchPinsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `pinterest.search_pins`: Pins matching a keyword, with pictures and pinners. */
@@ -15070,7 +18613,8 @@ export class PinterestSearchPins {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.pinterest.searchPins.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15080,7 +18624,7 @@ export class PinterestSearchPins {
   iterate(params: PinterestSearchPinsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: PinterestSearchPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: PinterestSearchPinsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/pinterest/search_pins", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/pinterest/search_pins", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -15144,6 +18688,12 @@ export interface PinterestTopTrendsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `pinterest.top_trends`: Top, rising and seasonal searches by country. */
@@ -15395,6 +18945,37 @@ export interface RedditCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.comments`: Post comments and replies, in thread order. */
@@ -15428,7 +19009,8 @@ export class RedditComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 321 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15438,7 +19020,7 @@ export class RedditComments {
   iterate(params: RedditCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: RedditCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RedditCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/reddit/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/reddit/comments", { ...params }, { base: 1, optIn: { analysis: 321 } }, options);
   }
 }
 
@@ -15521,6 +19103,32 @@ export interface RedditPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.post`: Upvotes, comment count, media and flair. */
@@ -15597,6 +19205,38 @@ export interface RedditPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.posts`: Submissions sorted New, Top or Hot, with scores. */
@@ -15629,7 +19269,8 @@ export class RedditPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15639,7 +19280,7 @@ export class RedditPosts {
   iterate(params: RedditPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: RedditPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: RedditPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/reddit/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/reddit/posts", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -15668,6 +19309,23 @@ export interface RedditProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.profile`: Karma, cake day, trophies and moderated subreddits. */
@@ -15743,6 +19401,37 @@ export interface RedditProfileCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.profile_comments`: Comment history of a user, sorted New or Top. */
@@ -15776,7 +19465,8 @@ export class RedditProfileComments {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.reddit.profileComments.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 41 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15786,7 +19476,7 @@ export class RedditProfileComments {
   iterate(params: RedditProfileCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: RedditProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RedditProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/reddit/profile_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/reddit/profile_comments", { ...params }, { base: 1, optIn: { analysis: 41 } }, options);
   }
 }
 
@@ -15840,6 +19530,37 @@ export interface RedditSearchCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.search_comments`: Comments by keyword, sitewide or in a subreddit. */
@@ -15872,7 +19593,8 @@ export class RedditSearchComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.searchComments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 17 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15882,7 +19604,7 @@ export class RedditSearchComments {
   iterate(params: RedditSearchCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: RedditSearchCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RedditSearchCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/reddit/search_comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/reddit/search_comments", { ...params }, { base: 1, optIn: { analysis: 17 } }, options);
   }
 }
 
@@ -15948,6 +19670,38 @@ export interface RedditSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.search_posts`: Posts by keyword, with Reddit's search operators. */
@@ -15980,7 +19734,8 @@ export class RedditSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 14 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -15990,7 +19745,7 @@ export class RedditSearchPosts {
   iterate(params: RedditSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: RedditSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: RedditSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/reddit/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/reddit/search_posts", { ...params }, { base: 1, optIn: { analysis: 14 } }, options);
   }
 }
 
@@ -16026,6 +19781,29 @@ export interface RedditSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.search_profiles`: Users by name, with karma and avatar. */
@@ -16058,7 +19836,8 @@ export class RedditSearchProfiles {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.searchProfiles.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 9 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -16068,7 +19847,7 @@ export class RedditSearchProfiles {
   iterate(params: RedditSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: RedditSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: RedditSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/reddit/search_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/reddit/search_profiles", { ...params }, { base: 1, optIn: { analysis: 9 } }, options);
   }
 }
 
@@ -16104,6 +19883,12 @@ export interface RedditSearchSubredditsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `reddit.search_subreddits`: Subreddits by keyword, with weekly visitors. */
@@ -16251,6 +20036,38 @@ export interface RedditSubredditPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.subreddit_posts`: Hot, New, Top or Rising, with exact scores. */
@@ -16284,7 +20101,8 @@ export class RedditSubredditPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.reddit.subredditPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -16294,7 +20112,7 @@ export class RedditSubredditPosts {
   iterate(params: RedditSubredditPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: RedditSubredditPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: RedditSubredditPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/reddit/subreddit_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/reddit/subreddit_posts", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -16337,6 +20155,29 @@ export interface RedditTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `reddit.transcript`: Video post transcript, from captions or audio. */
@@ -16464,6 +20305,37 @@ export interface RumbleCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.comments`: Comments and replies on a video or live stream. */
@@ -16497,7 +20369,8 @@ export class RumbleComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.rumble.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 801 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -16507,7 +20380,7 @@ export class RumbleComments {
   iterate(params: RumbleCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: RumbleCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RumbleCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/rumble/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/rumble/comments", { ...params }, { base: 1, optIn: { analysis: 801 } }, options);
   }
 }
 
@@ -16596,6 +20469,32 @@ export interface RumblePostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.post`: Video, short or stream with views, likes and dislikes. */
@@ -16684,6 +20583,38 @@ export interface RumblePostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.posts`: Videos, shorts and live streams of any channel. */
@@ -16717,7 +20648,8 @@ export class RumblePosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.rumble.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -16727,7 +20659,7 @@ export class RumblePosts {
   iterate(params: RumblePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: RumblePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: RumblePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/rumble/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/rumble/posts", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -16757,6 +20689,23 @@ export interface RumbleProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.profile`: Follower, video and view counts of channels and users. */
@@ -16837,6 +20786,38 @@ export interface RumbleSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.search_posts`: Videos, shorts and live streams for any keyword. */
@@ -16870,7 +20851,8 @@ export class RumbleSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.rumble.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 64 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -16880,7 +20862,7 @@ export class RumbleSearchPosts {
   iterate(params: RumbleSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: RumbleSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: RumbleSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/rumble/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/rumble/search_posts", { ...params }, { base: 1, optIn: { analysis: 64 } }, options);
   }
 }
 
@@ -16922,6 +20904,29 @@ export interface RumbleTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `rumble.transcript`: Timed transcript of any video or past stream. */
@@ -17031,6 +21036,37 @@ export interface SnapchatCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `snapchat.comments`: Spotlight comments and replies with like counts. */
@@ -17064,7 +21100,8 @@ export class SnapchatComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.snapchat.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 43 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -17074,7 +21111,7 @@ export class SnapchatComments {
   iterate(params: SnapchatCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: SnapchatCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: SnapchatCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/snapchat/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/snapchat/comments", { ...params }, { base: 1, optIn: { analysis: 43 } }, options);
   }
 }
 
@@ -17103,6 +21140,23 @@ export interface SnapchatProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `snapchat.profile`: Subscribers, bio, Story and Spotlights. */
@@ -17157,6 +21211,32 @@ export interface SnapchatSpotlightParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `snapchat.spotlight`: Video or image with exact views and likes. */
@@ -17232,6 +21312,23 @@ export interface SoundCloudArtistParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `soundcloud.artist`: Exact followers, bio and social links. */
@@ -17287,6 +21384,32 @@ export interface SoundCloudTrackParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `soundcloud.track`: Exact plays, likes, reposts and ISRC. */
@@ -17360,6 +21483,38 @@ export interface SoundCloudTracksParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `soundcloud.tracks`: Newest first, with exact plays and ISRC. */
@@ -17392,7 +21547,8 @@ export class SoundCloudTracks {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.soundcloud.tracks.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 88 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -17402,7 +21558,7 @@ export class SoundCloudTracks {
   iterate(params: SoundCloudTracksParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: SoundCloudTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: SoundCloudTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/soundcloud/tracks", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/soundcloud/tracks", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -17509,6 +21665,23 @@ export interface SpotifyArtistParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.artist`: Monthly listeners, top cities and releases. */
@@ -17628,6 +21801,38 @@ export interface SpotifyPlaylistTracksParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.playlist_tracks`: Plays, BPM, Camelot key and date added. */
@@ -17661,7 +21866,8 @@ export class SpotifyPlaylistTracks {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.spotify.playlistTracks.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 175 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -17671,7 +21877,7 @@ export class SpotifyPlaylistTracks {
   iterate(params: SpotifyPlaylistTracksParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: SpotifyPlaylistTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: SpotifyPlaylistTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/spotify/playlist_tracks", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/spotify/playlist_tracks", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -17772,6 +21978,38 @@ export interface SpotifyPodcastEpisodesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.podcast_episodes`: Full descriptions and exact release times. */
@@ -17805,7 +22043,8 @@ export class SpotifyPodcastEpisodes {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.spotify.podcastEpisodes.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 88 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -17815,7 +22054,7 @@ export class SpotifyPodcastEpisodes {
   iterate(params: SpotifyPodcastEpisodesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: SpotifyPodcastEpisodesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: SpotifyPodcastEpisodesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/spotify/podcast_episodes", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/spotify/podcast_episodes", { ...params }, { base: 1, optIn: { analysis: 88 } }, options);
   }
 }
 
@@ -17857,6 +22096,12 @@ export interface SpotifySearchAlbumsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `spotify.search_albums`: Albums by keyword, artist or UPC. */
@@ -17946,6 +22191,29 @@ export interface SpotifySearchArtistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.search_artists`: Artists and listener accounts by name. */
@@ -17979,7 +22247,8 @@ export class SpotifySearchArtists {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.spotify.searchArtists.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 111 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -17989,7 +22258,7 @@ export class SpotifySearchArtists {
   iterate(params: SpotifySearchArtistsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: SpotifySearchArtistsParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: SpotifySearchArtistsParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/spotify/search_artists", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/spotify/search_artists", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -18031,6 +22300,12 @@ export interface SpotifySearchPlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `spotify.search_playlists`: Playlists and their curators by keyword. */
@@ -18115,6 +22390,12 @@ export interface SpotifySearchPodcastsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `spotify.search_podcasts`: Podcasts by keyword, publisher or topic. */
@@ -18206,6 +22487,38 @@ export interface SpotifySearchTracksParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.search_tracks`: Tracks by keyword, artist or ISRC. */
@@ -18239,7 +22552,8 @@ export class SpotifySearchTracks {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.spotify.searchTracks.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -18249,7 +22563,7 @@ export class SpotifySearchTracks {
   iterate(params: SpotifySearchTracksParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: SpotifySearchTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: SpotifySearchTracksParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/spotify/search_tracks", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/spotify/search_tracks", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -18281,6 +22595,32 @@ export interface SpotifyTrackParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `spotify.track`: Song with exact plays, ISRC and songwriter credits. */
@@ -18383,6 +22723,23 @@ export interface TelegramChannelParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `telegram.channel`: Subscribers, bio and links of channels and groups. */
@@ -18460,6 +22817,38 @@ export interface TelegramChannelPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `telegram.channel_posts`: Full history with views and reactions. */
@@ -18493,7 +22882,8 @@ export class TelegramChannelPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.telegram.channelPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -18503,7 +22893,7 @@ export class TelegramChannelPosts {
   iterate(params: TelegramChannelPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TelegramChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TelegramChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/telegram/channel_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/telegram/channel_posts", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -18533,6 +22923,32 @@ export interface TelegramPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `telegram.post`: Views, reactions, media and forwards. */
@@ -18614,6 +23030,36 @@ export interface TelegramSearchChannelsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `telegram.search_channels`: Channels for any topic, niche or name. */
@@ -18648,7 +23094,8 @@ export class TelegramSearchChannels {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.telegram.searchChannels.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 51 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -18658,7 +23105,7 @@ export class TelegramSearchChannels {
   iterate(params: TelegramSearchChannelsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TelegramSearchChannelsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TelegramSearchChannelsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/telegram/search_channels", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/telegram/search_channels", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -18726,6 +23173,37 @@ export interface ThreadsCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.comments`: Replies to a public post, newest first. */
@@ -18759,7 +23237,8 @@ export class ThreadsComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.threads.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 81 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -18769,7 +23248,7 @@ export class ThreadsComments {
   iterate(params: ThreadsCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: ThreadsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: ThreadsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/threads/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/threads/comments", { ...params }, { base: 1, optIn: { analysis: 81 } }, options);
   }
 }
 
@@ -18798,6 +23277,32 @@ export interface ThreadsPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.post`: Post or reply with exact likes and reposts. */
@@ -18866,6 +23371,38 @@ export interface ThreadsPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.posts`: Pinned first, with exact likes, replies and reposts. */
@@ -18899,7 +23436,8 @@ export class ThreadsPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.threads.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 45 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -18909,7 +23447,7 @@ export class ThreadsPosts {
   iterate(params: ThreadsPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: ThreadsPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: ThreadsPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/threads/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/threads/posts", { ...params }, { base: 1, optIn: { analysis: 45 } }, options);
   }
 }
 
@@ -18938,6 +23476,23 @@ export interface ThreadsProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.profile`: Exact follower count, bio and bio links. */
@@ -19012,6 +23567,38 @@ export interface ThreadsSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.search_posts`: Public posts by keyword, best match or newest. */
@@ -19044,7 +23631,8 @@ export class ThreadsSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.threads.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19054,7 +23642,7 @@ export class ThreadsSearchPosts {
   iterate(params: ThreadsSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: ThreadsSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: ThreadsSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/threads/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/threads/search_posts", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -19089,6 +23677,29 @@ export interface ThreadsSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `threads.search_profiles`: Accounts by name or username, with bios. */
@@ -19122,7 +23733,8 @@ export class ThreadsSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.threads.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 111 with analysis= (text; image and video analyses add per
+   * image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19132,7 +23744,7 @@ export class ThreadsSearchProfiles {
   iterate(params: ThreadsSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: ThreadsSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: ThreadsSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/threads/search_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/threads/search_profiles", { ...params }, { base: 1, optIn: { analysis: 111 } }, options);
   }
 }
 
@@ -19190,6 +23802,24 @@ export interface TikTokAdParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.ad`: Targeting, reach by country and takedowns. */
@@ -19304,6 +23934,31 @@ export interface TikTokCommentParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.comment`: Comment or reply with its likes and author. */
@@ -19373,6 +24028,37 @@ export interface TikTokCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.comments`: Top-level comments with exact like and reply counts. */
@@ -19405,7 +24091,8 @@ export class TikTokComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 81 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19415,7 +24102,7 @@ export class TikTokComments {
   iterate(params: TikTokCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: TikTokCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: TikTokCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/tiktok/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/tiktok/comments", { ...params }, { base: 1, optIn: { analysis: 81 } }, options);
   }
 }
 
@@ -19566,6 +24253,38 @@ export interface TikTokEffectPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.effect_posts`: Videos and photo posts made with an effect. */
@@ -19598,7 +24317,8 @@ export class TikTokEffectPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.effectPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19608,7 +24328,7 @@ export class TikTokEffectPosts {
   iterate(params: TikTokEffectPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokEffectPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokEffectPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/effect_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/effect_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -19698,6 +24418,29 @@ export interface TikTokFollowersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.followers`: Followers of an account with exact counts, newest first. */
@@ -19730,7 +24473,8 @@ export class TikTokFollowers {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.followers.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 34 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19740,7 +24484,7 @@ export class TikTokFollowers {
   iterate(params: TikTokFollowersParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: TikTokFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: TikTokFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/tiktok/followers", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/tiktok/followers", { ...params }, { base: 1, optIn: { analysis: 34 } }, options);
   }
 }
 
@@ -19776,6 +24520,29 @@ export interface TikTokFollowingParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.following`: Accounts an account follows, with exact counts. */
@@ -19808,7 +24575,8 @@ export class TikTokFollowing {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.following.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 34 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19818,7 +24586,7 @@ export class TikTokFollowing {
   iterate(params: TikTokFollowingParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: TikTokFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: TikTokFollowingParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/tiktok/following", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/tiktok/following", { ...params }, { base: 1, optIn: { analysis: 34 } }, options);
   }
 }
 
@@ -19915,6 +24683,38 @@ export interface TikTokHashtagPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.hashtag_posts`: Top videos and photo posts under a hashtag. */
@@ -19947,7 +24747,8 @@ export class TikTokHashtagPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.hashtagPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 19 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -19957,7 +24758,7 @@ export class TikTokHashtagPosts {
   iterate(params: TikTokHashtagPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/hashtag_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/hashtag_posts", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
   }
 }
 
@@ -20002,6 +24803,38 @@ export interface TikTokLikedPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.liked_posts`: What an account liked, most recent like first. */
@@ -20034,7 +24867,8 @@ export class TikTokLikedPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.likedPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20044,7 +24878,7 @@ export class TikTokLikedPosts {
   iterate(params: TikTokLikedPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokLikedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokLikedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/liked_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/liked_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -20141,6 +24975,38 @@ export interface TikTokPlacePostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.place_posts`: Videos and photo posts tagged at a place. */
@@ -20173,7 +25039,8 @@ export class TikTokPlacePosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.placePosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20183,7 +25050,7 @@ export class TikTokPlacePosts {
   iterate(params: TikTokPlacePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokPlacePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/place_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/place_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -20227,6 +25094,38 @@ export interface TikTokPlaylistPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.playlist_posts`: Videos in a playlist or collection, in its order. */
@@ -20259,7 +25158,8 @@ export class TikTokPlaylistPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.playlistPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20269,7 +25169,7 @@ export class TikTokPlaylistPosts {
   iterate(params: TikTokPlaylistPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokPlaylistPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokPlaylistPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/playlist_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/playlist_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -20305,6 +25205,12 @@ export interface TikTokPlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `tiktok.playlists`: Account playlists and public collections. */
@@ -20375,6 +25281,32 @@ export interface TikTokPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.post`: Video or photo post with views, likes and media. */
@@ -20443,6 +25375,38 @@ export interface TikTokPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.posts`: Account videos and photo posts, newest first. */
@@ -20475,7 +25439,8 @@ export class TikTokPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.posts.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 28 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20485,7 +25450,7 @@ export class TikTokPosts {
   iterate(params: TikTokPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/posts", { ...params }, { base: 1, optIn: { analysis: 28 } }, options);
   }
 }
 
@@ -20514,6 +25479,23 @@ export interface TikTokProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.profile`: Exact follower and like counts, bio and country. */
@@ -20580,6 +25562,37 @@ export interface TikTokRepliesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.replies`: Thread under a comment, with likes and authors. */
@@ -20612,7 +25625,8 @@ export class TikTokReplies {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.replies.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 81 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20622,7 +25636,7 @@ export class TikTokReplies {
   iterate(params: TikTokRepliesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: TikTokRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: TikTokRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/tiktok/replies", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/tiktok/replies", { ...params }, { base: 1, optIn: { analysis: 81 } }, options);
   }
 }
 
@@ -20694,6 +25708,30 @@ export interface TikTokSearchAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_ads`: Ads by keyword or advertiser, with reach. */
@@ -20725,7 +25763,8 @@ export class TikTokSearchAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchAds.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 13 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20735,7 +25774,7 @@ export class TikTokSearchAds {
   iterate(params: TikTokSearchAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: TikTokSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: TikTokSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/tiktok/search_ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/tiktok/search_ads", { ...params }, { base: 1, optIn: { analysis: 13 } }, options);
   }
 }
 
@@ -20782,6 +25821,36 @@ export interface TikTokSearchHashtagsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_hashtags`: Hashtags for a keyword, topic or niche. */
@@ -20815,7 +25884,7 @@ export class TikTokSearchHashtags {
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchHashtags.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -20825,7 +25894,7 @@ export class TikTokSearchHashtags {
   iterate(params: TikTokSearchHashtagsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_hashtags", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_hashtags", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -20873,6 +25942,38 @@ export interface TikTokSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_posts`: Videos for a keyword, by country. */
@@ -20905,7 +26006,8 @@ export class TikTokSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -20915,7 +26017,7 @@ export class TikTokSearchPosts {
   iterate(params: TikTokSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/search_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -20963,6 +26065,36 @@ export interface TikTokSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_profiles`: Accounts by keyword, niche or place. */
@@ -20996,7 +26128,7 @@ export class TikTokSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchProfiles.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21006,7 +26138,7 @@ export class TikTokSearchProfiles {
   iterate(params: TikTokSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -21054,6 +26186,36 @@ export interface TikTokSearchSoundsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_sounds`: Sounds and songs by title, artist or keyword. */
@@ -21087,7 +26249,7 @@ export class TikTokSearchSounds {
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchSounds.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21097,7 +26259,7 @@ export class TikTokSearchSounds {
   iterate(params: TikTokSearchSoundsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchSoundsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_sounds", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_sounds", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -21138,6 +26300,12 @@ export interface TikTokSearchSuggestionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `tiktok.search_suggestions`: Search box autocomplete for a partial query. */
@@ -21228,6 +26396,36 @@ export interface TikTokSearchTopParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.search_top`: Accounts, videos, hashtags and sounds in one search. */
@@ -21262,7 +26460,7 @@ export class TikTokSearchTop {
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.searchTop.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -21272,7 +26470,7 @@ export class TikTokSearchTop {
   iterate(params: TikTokSearchTopParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: TikTokSearchTopParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: TikTokSearchTopParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/tiktok/search_top", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/tiktok/search_top", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -21371,6 +26569,38 @@ export interface TikTokSoundPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.sound_posts`: Videos and photo posts that use a sound. */
@@ -21403,7 +26633,8 @@ export class TikTokSoundPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.soundPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -21413,7 +26644,7 @@ export class TikTokSoundPosts {
   iterate(params: TikTokSoundPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/sound_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/sound_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -21478,6 +26709,30 @@ export interface TikTokTopAdsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.top_ads`: Best-performing ads by country, period and industry. */
@@ -21510,7 +26765,8 @@ export class TikTokTopAds {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.topAds.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 21 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -21520,7 +26776,7 @@ export class TikTokTopAds {
   iterate(params: TikTokTopAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
   iterate(params: TikTokTopAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
   iterate(params: TikTokTopAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
-    return this.#core._iterate<Ad>("/v1/tiktok/top_ads", { ...params }, 1, options);
+    return this.#core._iterate<Ad>("/v1/tiktok/top_ads", { ...params }, { base: 1, optIn: { analysis: 21 } }, options);
   }
 }
 
@@ -21580,6 +26836,38 @@ export interface TikTokTopPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.top_posts`: Ranked by country, period and metric. */
@@ -21613,7 +26901,8 @@ export class TikTokTopPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.topPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -21623,7 +26912,7 @@ export class TikTokTopPosts {
   iterate(params: TikTokTopPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokTopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokTopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/top_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/top_posts", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -21665,6 +26954,29 @@ export interface TikTokTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.transcript`: Timed transcript from captions or the audio. */
@@ -21739,6 +27051,12 @@ export interface TikTokTrendingHashtagsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `tiktok.trending_hashtags`: Ranked by country, period and industry. */
@@ -21826,6 +27144,38 @@ export interface TikTokTrendingPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktok.trending_posts`: What the explore page shows now, by topic. */
@@ -21857,7 +27207,8 @@ export class TikTokTrendingPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktok.trendingPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -21867,7 +27218,7 @@ export class TikTokTrendingPosts {
   iterate(params: TikTokTrendingPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TikTokTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TikTokTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/tiktok/trending_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/tiktok/trending_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -22081,6 +27432,12 @@ export interface TikTokShopProductsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `tiktokshop.products`: Products a store sells, best sellers first. */
@@ -22160,6 +27517,35 @@ export interface TikTokShopReviewsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
+   * near_duplicate_of, sentiment, topics.
+   */
+  analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `tiktokshop.reviews`: Star ratings, text and photos for a product. */
@@ -22192,7 +27578,8 @@ export class TikTokShopReviews {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.tiktokshop.reviews.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 9 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -22202,7 +27589,7 @@ export class TikTokShopReviews {
   iterate(params: TikTokShopReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
   iterate(params: TikTokShopReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
   iterate(params: TikTokShopReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
-    return this.#core._iterate<Review>("/v1/tiktokshop/reviews", { ...params }, 1, options);
+    return this.#core._iterate<Review>("/v1/tiktokshop/reviews", { ...params }, { base: 1, optIn: { analysis: 9 } }, options);
   }
 }
 
@@ -22237,6 +27624,12 @@ export interface TikTokShopSearchProductsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `tiktokshop.search_products`: Products by keyword, with price and units sold. */
@@ -22335,6 +27728,32 @@ export interface TruthSocialPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `truthsocial.post`: Truth or ReTruth with exact reply and like counts. */
@@ -22403,6 +27822,38 @@ export interface TruthSocialPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `truthsocial.posts`: Truths and ReTruths of any account, newest first. */
@@ -22436,7 +27887,8 @@ export class TruthSocialPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.truthsocial.posts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -22446,7 +27898,7 @@ export class TruthSocialPosts {
   iterate(params: TruthSocialPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TruthSocialPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TruthSocialPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/truthsocial/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/truthsocial/posts", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -22475,6 +27927,23 @@ export interface TruthSocialProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `truthsocial.profile`: Exact follower counts, bio, links and join date. */
@@ -22550,6 +28019,23 @@ export interface TwitchProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `twitch.profile`: Channel with exact followers and live status. */
@@ -22611,6 +28097,12 @@ export interface TwitchScheduleParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `twitch.schedule`: Upcoming streams a channel has announced. */
@@ -22697,6 +28189,29 @@ export interface TwitchTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `twitch.transcript`: Clip transcript with timestamps, from its audio. */
@@ -22751,6 +28266,32 @@ export interface TwitchVideoParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `twitch.video`: Video or clip with exact views and its video files. */
@@ -22830,6 +28371,38 @@ export interface TwitchVideosParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `twitch.videos`: Past broadcasts, highlights and uploads of a channel. */
@@ -22862,7 +28435,8 @@ export class TwitchVideos {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.twitch.videos.iterate({...}))`. Starts
-   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -22872,7 +28446,7 @@ export class TwitchVideos {
   iterate(params: TwitchVideosParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: TwitchVideosParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: TwitchVideosParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/twitch/videos", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/twitch/videos", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -22944,6 +28518,37 @@ export interface XCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.comments`: Top replies to a post, with exact counts. */
@@ -22976,7 +28581,8 @@ export class XComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.comments.iterate({...}))`. Starts at
-   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 33 with analysis=
+   * (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -22986,7 +28592,7 @@ export class XComments {
   iterate(params: XCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: XCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: XCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/x/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/x/comments", { ...params }, { base: 1, optIn: { analysis: 33 } }, options);
   }
 }
 
@@ -23088,6 +28694,38 @@ export interface XCommunityPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.community_posts`: Top posts and media with exact counts. */
@@ -23121,7 +28759,8 @@ export class XCommunityPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.communityPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23131,7 +28770,7 @@ export class XCommunityPosts {
   iterate(params: XCommunityPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: XCommunityPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: XCommunityPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/x/community_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/x/community_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -23334,6 +28973,29 @@ export interface XListFollowersParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.list_followers`: Accounts that follow an X List, as full profiles. */
@@ -23366,7 +29028,8 @@ export class XListFollowers {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.listFollowers.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 220 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23376,7 +29039,7 @@ export class XListFollowers {
   iterate(params: XListFollowersParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: XListFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: XListFollowersParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/x/list_followers", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/x/list_followers", { ...params }, { base: 1, optIn: { analysis: 220 } }, options);
   }
 }
 
@@ -23406,6 +29069,32 @@ export interface XPostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.post`: Full text, media and exact view counts. */
@@ -23486,6 +29175,38 @@ export interface XPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.posts`: Latest or most liked posts with exact counts. */
@@ -23519,7 +29240,8 @@ export class XPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.posts.iterate({...}))`. Starts at
-   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with analysis=
+   * (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23529,7 +29251,7 @@ export class XPosts {
   iterate(params: XPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: XPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: XPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/x/posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/x/posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -23559,6 +29281,23 @@ export interface XProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.profile`: Exact follower counts, bio and verification. */
@@ -23630,6 +29369,38 @@ export interface XProfileMentionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.profile_mentions`: Posts by others that @mention an account. */
@@ -23662,7 +29433,8 @@ export class XProfileMentions {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.profileMentions.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 36 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23672,7 +29444,7 @@ export class XProfileMentions {
   iterate(params: XProfileMentionsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: XProfileMentionsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: XProfileMentionsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/x/profile_mentions", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/x/profile_mentions", { ...params }, { base: 1, optIn: { analysis: 36 } }, options);
   }
 }
 
@@ -23720,6 +29492,36 @@ export interface XSearchCommunitiesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.search_communities`: Communities by topic, niche or name. */
@@ -23753,7 +29555,7 @@ export class XSearchCommunities {
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchCommunities.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -23763,7 +29565,7 @@ export class XSearchCommunities {
   iterate(params: XSearchCommunitiesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchCommunitiesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchCommunitiesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_communities", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_communities", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -23804,6 +29606,36 @@ export interface XSearchHashtagsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.search_hashtags`: Hashtags related to a keyword or topic. */
@@ -23836,7 +29668,8 @@ export class XSearchHashtags {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchHashtags.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 53 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -23846,7 +29679,7 @@ export class XSearchHashtags {
   iterate(params: XSearchHashtagsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchHashtagsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_hashtags", { ...params }, 1, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_hashtags", { ...params }, { base: 1, optIn: { analysis: 53 } }, options);
   }
 }
 
@@ -23903,6 +29736,36 @@ export interface XSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.search_posts`: Posts by keyword, hashtag or @mention. */
@@ -23937,7 +29800,7 @@ export class XSearchPosts {
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchPosts.iterate({...}))`. Starts
    * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -23947,7 +29810,7 @@ export class XSearchPosts {
   iterate(params: XSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_posts", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_posts", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -23995,6 +29858,36 @@ export interface XSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.search_profiles`: Accounts by name, keyword, niche or place. */
@@ -24028,7 +29921,7 @@ export class XSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of client.x.searchProfiles.iterate({...}))`.
    * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 51 with
-   * fill=true).
+   * fill=true, 103 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
    *
@@ -24038,7 +29931,7 @@ export class XSearchProfiles {
   iterate(params: XSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: XSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: XSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/x/search_profiles", { ...params }, { base: 1, optIn: { fill: 51 } }, options);
+    return this.#core._iterate<WebResult>("/v1/x/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
   }
 }
 
@@ -24139,6 +30032,29 @@ export interface XTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `x.transcript`: Video post transcript, from captions or audio. */
@@ -24277,6 +30193,36 @@ export interface YelpSearchBusinessesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `yelp.search_businesses`: Businesses by kind or name, in any city. */
@@ -24309,7 +30255,8 @@ export class YelpSearchBusinesses {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.yelp.searchBusinesses.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 53 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -24319,7 +30266,7 @@ export class YelpSearchBusinesses {
   iterate(params: YelpSearchBusinessesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
   iterate(params: YelpSearchBusinessesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
   iterate(params: YelpSearchBusinessesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
-    return this.#core._iterate<WebResult>("/v1/yelp/search_businesses", { ...params }, 1, options);
+    return this.#core._iterate<WebResult>("/v1/yelp/search_businesses", { ...params }, { base: 1, optIn: { analysis: 53 } }, options);
   }
 }
 
@@ -24380,6 +30327,38 @@ export interface YouTubeChannelPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.channel_posts`: Community posts of a channel: text, images, polls. */
@@ -24412,7 +30391,8 @@ export class YouTubeChannelPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.channelPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 19 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -24422,7 +30402,7 @@ export class YouTubeChannelPosts {
   iterate(params: YouTubeChannelPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeChannelPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/channel_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/channel_posts", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
   }
 }
 
@@ -24473,6 +30453,37 @@ export interface YouTubeCommentsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.comments`: Newest or top first, with likes and reply counts. */
@@ -24505,7 +30516,8 @@ export class YouTubeComments {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.comments.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 33 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -24515,7 +30527,7 @@ export class YouTubeComments {
   iterate(params: YouTubeCommentsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: YouTubeCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: YouTubeCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/youtube/comments", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/youtube/comments", { ...params }, { base: 1, optIn: { analysis: 33 } }, options);
   }
 }
 
@@ -24676,6 +30688,38 @@ export interface YouTubeHashtagPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.hashtag_posts`: Videos and shorts under a hashtag with exact views. */
@@ -24708,7 +30752,8 @@ export class YouTubeHashtagPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.hashtagPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 64 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -24718,7 +30763,7 @@ export class YouTubeHashtagPosts {
   iterate(params: YouTubeHashtagPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeHashtagPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/hashtag_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/hashtag_posts", { ...params }, { base: 1, optIn: { analysis: 64 } }, options);
   }
 }
 
@@ -24809,6 +30854,38 @@ export interface YouTubePlaylistPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.playlist_posts`: Videos of any playlist with channel and views. */
@@ -24842,7 +30919,8 @@ export class YouTubePlaylistPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.playlistPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -24852,7 +30930,7 @@ export class YouTubePlaylistPosts {
   iterate(params: YouTubePlaylistPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubePlaylistPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubePlaylistPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/playlist_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/playlist_posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -24894,6 +30972,12 @@ export interface YouTubePlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `youtube.playlists`: Playlists, podcasts and shows of a channel. */
@@ -24973,6 +31057,32 @@ export interface YouTubePostParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.post`: Video, short or community post with exact counts. */
@@ -25051,6 +31161,38 @@ export interface YouTubePostRelatedPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.post_related_posts`: Videos YouTube recommends next, with views. */
@@ -25086,7 +31228,8 @@ export class YouTubePostRelatedPosts {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.youtube.postRelatedPosts.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits, 5 with fill=true).
+   * maxCredits (each page costs at most 1 credits, 5 with fill=true, 92 with analysis= (text; image and video
+   * analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
    * cache hits are free.
@@ -25097,7 +31240,7 @@ export class YouTubePostRelatedPosts {
   iterate(params: YouTubePostRelatedPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubePostRelatedPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/post_related_posts", { ...params }, { base: 1, optIn: { fill: 5 } }, options);
+    return this.#core._iterate<Post>("/v1/youtube/post_related_posts", { ...params }, { base: 1, optIn: { fill: 5, analysis: 92 } }, options);
   }
 }
 
@@ -25161,6 +31304,38 @@ export interface YouTubePostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
+   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.posts`: Videos, shorts and live streams of a channel. */
@@ -25196,7 +31371,7 @@ export class YouTubePosts {
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.posts.iterate({...}))`. Starts
    * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 5 with
-   * fill=true).
+   * fill=true, 89 with analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Failed requests and
    * cache hits are free.
@@ -25207,7 +31382,7 @@ export class YouTubePosts {
   iterate(params: YouTubePostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubePostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/posts", { ...params }, { base: 1, optIn: { fill: 5 } }, options);
+    return this.#core._iterate<Post>("/v1/youtube/posts", { ...params }, { base: 1, optIn: { fill: 5, analysis: 89 } }, options);
   }
 }
 
@@ -25237,6 +31412,23 @@ export interface YouTubeProfileParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.profile`: Subscribers, exact view counts and social links. */
@@ -25315,6 +31507,37 @@ export interface YouTubeRepliesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
+   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.replies`: Replies under a comment, with likes and authors. */
@@ -25347,7 +31570,8 @@ export class YouTubeReplies {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.replies.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 161 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -25357,7 +31581,7 @@ export class YouTubeReplies {
   iterate(params: YouTubeRepliesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Comment>;
   iterate(params: YouTubeRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: YouTubeRepliesParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
-    return this.#core._iterate<Comment>("/v1/youtube/replies", { ...params }, 1, options);
+    return this.#core._iterate<Comment>("/v1/youtube/replies", { ...params }, { base: 1, optIn: { analysis: 161 } }, options);
   }
 }
 
@@ -25404,6 +31628,12 @@ export interface YouTubeSearchPlaylistsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `youtube.search_playlists`: Playlists, podcasts and courses by keyword. */
@@ -25513,6 +31743,38 @@ export interface YouTubeSearchPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.search_posts`: Videos, shorts and live streams by keyword. */
@@ -25545,7 +31807,8 @@ export class YouTubeSearchPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.searchPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -25555,7 +31818,7 @@ export class YouTubeSearchPosts {
   iterate(params: YouTubeSearchPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeSearchPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/search_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/search_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
   }
 }
 
@@ -25590,6 +31853,29 @@ export interface YouTubeSearchProfilesParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   */
+  analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.search_profiles`: Channels by keyword, with subscribers and handles. */
@@ -25623,7 +31909,8 @@ export class YouTubeSearchProfiles {
   /**
    * Every item of the list, page by page: `for await (const item of
    * client.youtube.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
-   * maxCredits (each page costs at most 1 credits).
+   * maxCredits (each page costs at most 1 credits, 23 with analysis= (text; image and video analyses add per image
+   * or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -25633,7 +31920,7 @@ export class YouTubeSearchProfiles {
   iterate(params: YouTubeSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Profile>;
   iterate(params: YouTubeSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>>;
   iterate(params: YouTubeSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<Profile>> {
-    return this.#core._iterate<Profile>("/v1/youtube/search_profiles", { ...params }, 1, options);
+    return this.#core._iterate<Profile>("/v1/youtube/search_profiles", { ...params }, { base: 1, optIn: { analysis: 23 } }, options);
   }
 }
 
@@ -25681,6 +31968,12 @@ export interface YouTubeSearchSuggestionsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
 }
 
 /** `youtube.search_suggestions`: Search box autocomplete for a partial query. */
@@ -25760,6 +32053,38 @@ export interface YouTubeSoundPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.sound_posts`: Shorts that use a sound, with views and channels. */
@@ -25792,7 +32117,8 @@ export class YouTubeSoundPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.soundPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 43 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -25802,7 +32128,7 @@ export class YouTubeSoundPosts {
   iterate(params: YouTubeSoundPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeSoundPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/sound_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/sound_posts", { ...params }, { base: 1, optIn: { analysis: 43 } }, options);
   }
 }
 
@@ -25855,6 +32181,38 @@ export interface YouTubeTopPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.top_posts`: Trending and top music videos by country. */
@@ -25887,7 +32245,8 @@ export class YouTubeTopPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.topPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 175 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -25897,7 +32256,7 @@ export class YouTubeTopPosts {
   iterate(params: YouTubeTopPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeTopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeTopPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/top_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/top_posts", { ...params }, { base: 1, optIn: { analysis: 175 } }, options);
   }
 }
 
@@ -25940,6 +32299,29 @@ export interface YouTubeTranscriptParams {
    * meta are always whole.
    */
   fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.transcript`: Timed transcript from captions or audio. */
@@ -26014,6 +32396,38 @@ export interface YouTubeTrendingPostsParams {
   limit?: number;
   /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
   cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
 }
 
 /** `youtube.trending_posts`: The Shorts feed a new visitor sees, by country. */
@@ -26046,7 +32460,8 @@ export class YouTubeTrendingPosts {
 
   /**
    * Every item of the list, page by page: `for await (const item of client.youtube.trendingPosts.iterate({...}))`.
-   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits).
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 22 with
+   * analysis= (text; image and video analyses add per image or video)).
    *
    * Cost per page: 1 credit. Failed requests and cache hits are free.
    *
@@ -26056,7 +32471,7 @@ export class YouTubeTrendingPosts {
   iterate(params: YouTubeTrendingPostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
   iterate(params: YouTubeTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: YouTubeTrendingPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
-    return this.#core._iterate<Post>("/v1/youtube/trending_posts", { ...params }, 1, options);
+    return this.#core._iterate<Post>("/v1/youtube/trending_posts", { ...params }, { base: 1, optIn: { analysis: 22 } }, options);
   }
 }
 

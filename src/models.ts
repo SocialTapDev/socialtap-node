@@ -3,6 +3,85 @@
 
 import type { AmazonDealProductsParams, AmazonOffersParams, AmazonProductParams, AmazonReviewsParams, AmazonSearchProductsParams, AmazonSellerParams, AmazonShopParams, AmazonShopListsParams, AmazonShopPostsParams, AmazonTopProductsParams, AppleMusicAlbumParams, AppleMusicArtistParams, AppleMusicSearchAlbumsParams, AppleMusicSearchArtistsParams, AppleMusicSearchPlaylistsParams, AppleMusicSearchTracksParams, AppleMusicTopAlbumsParams, AppleMusicTopPlaylistsParams, AppleMusicTopTracksParams, AppleMusicTrackParams, BlueskyCommentsParams, BlueskyPostParams, BlueskyPostsParams, BlueskyProfileParams, BlueskySearchPostsParams, CosmosCollectionParams, CosmosCollectionPostsParams, CosmosCollectionsParams, CosmosPostParams, CosmosPostsParams, CosmosProfileParams, CosmosSearchCollectionsParams, CosmosSearchPostsParams, FacebookAdParams, FacebookAdTranscriptParams, FacebookAdsParams, FacebookAdvertiserParams, FacebookCommentsParams, FacebookEngagementParams, FacebookEventParams, FacebookEventsParams, FacebookGroupParams, FacebookGroupPostsParams, FacebookListingParams, FacebookPhotosParams, FacebookPlaceEventsParams, FacebookPostParams, FacebookPostsParams, FacebookProfileParams, FacebookReelsParams, FacebookRepliesParams, FacebookSearchAdsParams, FacebookSearchAdvertisersParams, FacebookSearchEventsParams, FacebookSearchGroupsParams, FacebookSearchListingsParams, FacebookSearchPlacesParams, FacebookSearchPostsParams, FacebookSearchProfilesParams, FacebookTranscriptParams, FandomCommentsParams, FandomPostParams, FandomSearchWikiPagesParams, FandomWikiParams, FandomWikiActivityParams, FandomWikiPageParams, FandomWikiPageCommentsParams, FandomWikiPagesParams, FandomWikiPostsParams, FandomWikiRecentPostsParams, GitHubActivityParams, GitHubContributionsParams, GitHubFollowersParams, GitHubFollowingParams, GitHubIssueParams, GitHubIssueCommentsParams, GitHubIssuesParams, GitHubPinnedRepositoriesParams, GitHubProfileParams, GitHubProfilePullRequestsParams, GitHubReadmeParams, GitHubReleasesParams, GitHubRepositoriesParams, GitHubRepositoryParams, GitHubRepositoryContributorsParams, GitHubSearchIssuesParams, GitHubSearchProfilesParams, GitHubSearchRepositoriesParams, GitHubTrendingProfilesParams, GitHubTrendingRepositoriesParams, GoogleAdParams, GoogleAdsParams, GoogleAdvertiserParams, GoogleSearchAdsParams, GoogleSearchAdvertisersParams, GoogleSearchSuggestionsParams, GoogleMapsContributorParams, GoogleMapsContributorReviewsParams, GoogleMapsPlaceParams, GoogleMapsPlacePhotosParams, GoogleMapsPlacePostsParams, GoogleMapsPlaceReviewsParams, GoogleMapsPostParams, GoogleMapsSearchPlacesParams, HackerNewsCommentParams, HackerNewsCommentsParams, HackerNewsFeedStoriesParams, HackerNewsSearchCommentsParams, HackerNewsSearchStoriesParams, HackerNewsStoryParams, HackerNewsUserParams, HackerNewsUserCommentsParams, HackerNewsUserFavoritesParams, HackerNewsUserStoriesParams, HackerNewsWhoishiringJobsParams, InstagramCommentParams, InstagramCommentsParams, InstagramEmbedParams, InstagramEngagementParams, InstagramHashtagParams, InstagramHashtagPostsParams, InstagramHighlightsParams, InstagramPlaceParams, InstagramPlacePostsParams, InstagramPlaylistStoriesParams, InstagramPopularTrendsParams, InstagramPostParams, InstagramPostsParams, InstagramProfileParams, InstagramReelsParams, InstagramSearchHashtagsParams, InstagramSearchPlacesParams, InstagramSearchPostsParams, InstagramSearchProfilesParams, InstagramSearchSoundsParams, InstagramSearchSuggestionsParams, InstagramSimilarProfilesParams, InstagramSoundParams, InstagramSoundPostsParams, InstagramStoryParams, InstagramTopicParams, InstagramTranscriptParams, InstagramTrendingPostsParams, InstagramUsernameParams, KickPostParams, KickTranscriptParams, KomiPageParams, KwaiPostParams, KwaiPostsParams, KwaiProfileParams, LnkBioProfileParams, LinkedInAdParams, LinkedInCommentsParams, LinkedInEmployeesParams, LinkedInEngagementParams, LinkedInFollowingParams, LinkedInJobParams, LinkedInJobRelatedJobsParams, LinkedInJobsParams, LinkedInLikedPostsParams, LinkedInPostParams, LinkedInPostReactionsParams, LinkedInPostRepostsParams, LinkedInPostsParams, LinkedInProfileParams, LinkedInProfileCommentsParams, LinkedInProfileGroupsParams, LinkedInSearchAdsParams, LinkedInSearchJobsParams, LinkedInSearchPostsParams, LinkedInSearchProfilesParams, LinkedInTranscriptParams, LinkmeProfileParams, LinktreeProfileParams, PillarPageParams, PinterestBoardParams, PinterestBoardPinsParams, PinterestBoardsParams, PinterestPinParams, PinterestPinsParams, PinterestProfileParams, PinterestSearchPinsParams, PinterestTopTrendsParams, PinterestTopicParams, PinterestWebPageParams, RedditCommentsParams, RedditEngagementParams, RedditPostParams, RedditPostsParams, RedditProfileParams, RedditProfileCommentsParams, RedditSearchCommentsParams, RedditSearchPostsParams, RedditSearchProfilesParams, RedditSearchSubredditsParams, RedditSubredditParams, RedditSubredditPostsParams, RedditTranscriptParams, RumbleCommentsParams, RumbleEngagementParams, RumblePostParams, RumblePostsParams, RumbleProfileParams, RumbleSearchPostsParams, RumbleTranscriptParams, SnapchatCommentsParams, SnapchatProfileParams, SnapchatSpotlightParams, SoundCloudArtistParams, SoundCloudTrackParams, SoundCloudTracksParams, SpotifyAlbumParams, SpotifyArtistParams, SpotifyPlaylistParams, SpotifyPlaylistTracksParams, SpotifyPodcastParams, SpotifyPodcastEpisodesParams, SpotifySearchAlbumsParams, SpotifySearchArtistsParams, SpotifySearchPlaylistsParams, SpotifySearchPodcastsParams, SpotifySearchTracksParams, SpotifyTrackParams, TelegramChannelParams, TelegramChannelPostsParams, TelegramPostParams, TelegramSearchChannelsParams, ThreadsCommentsParams, ThreadsPostParams, ThreadsPostsParams, ThreadsProfileParams, ThreadsSearchPostsParams, ThreadsSearchProfilesParams, TikTokAdParams, TikTokAudienceParams, TikTokCommentParams, TikTokCommentsParams, TikTokDownloadParams, TikTokEffectParams, TikTokEffectPostsParams, TikTokEngagementParams, TikTokFollowersParams, TikTokFollowingParams, TikTokHashtagParams, TikTokHashtagPostsParams, TikTokLikedPostsParams, TikTokLiveParams, TikTokPlacePostsParams, TikTokPlaylistPostsParams, TikTokPlaylistsParams, TikTokPostParams, TikTokPostsParams, TikTokProfileParams, TikTokRepliesParams, TikTokSearchAdsParams, TikTokSearchHashtagsParams, TikTokSearchPostsParams, TikTokSearchProfilesParams, TikTokSearchSoundsParams, TikTokSearchSuggestionsParams, TikTokSearchTopParams, TikTokSoundParams, TikTokSoundPostsParams, TikTokTopAdsParams, TikTokTopPostsParams, TikTokTranscriptParams, TikTokTrendingHashtagsParams, TikTokTrendingPostsParams, TikTokShopProductParams, TikTokShopProductsParams, TikTokShopReviewsParams, TikTokShopSearchProductsParams, TruthSocialPostParams, TruthSocialPostsParams, TruthSocialProfileParams, TwitchProfileParams, TwitchScheduleParams, TwitchTranscriptParams, TwitchVideoParams, TwitchVideosParams, XCommentsParams, XCommunityParams, XCommunityPostsParams, XEngagementParams, XFriendshipParams, XListParams, XListFollowersParams, XPostParams, XPostsParams, XProfileParams, XProfileMentionsParams, XSearchCommunitiesParams, XSearchHashtagsParams, XSearchPostsParams, XSearchProfilesParams, XSpaceParams, XTranscriptParams, YelpSearchBusinessesParams, YouTubeChannelPostsParams, YouTubeCommentsParams, YouTubeDownloadParams, YouTubeEngagementParams, YouTubeHashtagPostsParams, YouTubePlaylistParams, YouTubePlaylistPostsParams, YouTubePlaylistsParams, YouTubePostParams, YouTubePostRelatedPostsParams, YouTubePostsParams, YouTubeProfileParams, YouTubeRepliesParams, YouTubeSearchPlaylistsParams, YouTubeSearchPostsParams, YouTubeSearchProfilesParams, YouTubeSearchSuggestionsParams, YouTubeSoundPostsParams, YouTubeTopPostsParams, YouTubeTranscriptParams, YouTubeTrendingPostsParams } from "./resources.ts";
 
+export interface BrandInput {
+  /** The brand's name. */
+  name: string;
+  /** Other ways it is written (product names, abbreviations). */
+  aliases?: string[];
+  /** Its accounts' handles (@notionhq). */
+  handles?: string[];
+  /** Its websites' domains (notion.so). */
+  domains?: string[];
+}
+
+export interface CriterionResult {
+  /** The caller's question, as given. */
+  question: string;
+  /** The answer. */
+  value: boolean;
+  /** How likely the answer is right, from 0 to 1. */
+  probability: number;
+}
+
+export interface Entity {
+  /** As written in the item. */
+  name: string;
+  /** What it is. Known values: person, organization, product, place, event, work. */
+  kind: "person" | "organization" | "product" | "place" | "event" | "work" | (string & {});
+  /** How likely the kind is right, from 0 to 1. */
+  probability: number;
+}
+
+export interface BrandMention {
+  /** The brand's name, as the caller gave it. */
+  brand: string;
+  /** The item mentions this brand (not another thing of the same name). */
+  is_mentioned: boolean;
+  /** How the item speaks of it; null when it doesn't mention it. Known values: positive, negative, neutral. */
+  sentiment: "positive" | "negative" | "neutral" | (string & {}) | null;
+  /** How likely is_mentioned and sentiment are right, from 0 to 1. */
+  probability: number;
+}
+
+export interface BrandSafetyLevel {
+  /**
+   * The category. Known values: adult_explicit, arms_ammunition, crime, death_injury_conflict, online_piracy,
+   * hate_speech, obscenity_profanity, drugs_alcohol_tobacco, spam_harmful, terrorism, sensitive_social_issues,
+   * misinformation.
+   */
+  category: "adult_explicit" | "arms_ammunition" | "crime" | "death_injury_conflict" | "online_piracy" | "hate_speech" | "obscenity_profanity" | "drugs_alcohol_tobacco" | "spam_harmful" | "terrorism" | "sensitive_social_issues" | "misinformation" | (string & {});
+  /**
+   * Its risk: none, low, medium, high, or floor (never suitable for ads). Known values: none, low, medium, high,
+   * floor.
+   */
+  level: "none" | "low" | "medium" | "high" | "floor" | (string & {});
+  /** How likely the level is right, from 0 to 1. */
+  probability: number;
+}
+
+export interface Aspect {
+  /**
+   * What the review judges. Known values: quality, value, customer_service, delivery, ease_of_use, durability,
+   * size_fit, food, cleanliness, atmosphere, wait_time, location.
+   */
+  aspect: "quality" | "value" | "customer_service" | "delivery" | "ease_of_use" | "durability" | "size_fit" | "food" | "cleanliness" | "atmosphere" | "wait_time" | "location" | (string & {});
+  /** How it judges it. Known values: positive, negative, mixed. */
+  sentiment: "positive" | "negative" | "mixed" | (string & {});
+  /** How likely the sentiment is right, from 0 to 1. */
+  probability: number;
+}
+
+export interface TranscriptSegment {
+  /** What the span is. Known values: sponsor, self_promotion, interaction, intro, outro. */
+  kind: "sponsor" | "self_promotion" | "interaction" | "intro" | "outro" | (string & {});
+  /** Where it starts, in milliseconds from the start. */
+  start_ms: number;
+  /** Where it ends, in milliseconds from the start. */
+  end_ms: number;
+  /** How likely the kind is right, from 0 to 1 (the span's least sure part). */
+  probability: number;
+}
+
 export interface ProfileRef {
   /** Platform-native account ID; null when only the handle is known. */
   id: string | null;
@@ -685,6 +764,72 @@ export interface AdPlatformSpecific {
   linkedin?: LinkedInAdSpecific | null;
 }
 
+export interface AdAnalysis {
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * The video's format: talking to camera, tutorial, product demo, unboxing, review, vlog, skit, meme, music or
+   * dance, slideshow, screen recording, interview or podcast, news, gameplay, animation, a produced ad, or other.
+   * Known values: talking_to_camera, tutorial, product_demo, unboxing, review, vlog, skit, meme, music_dance,
+   * slideshow, screen_recording, interview_podcast, news, gameplay, animation, ad, other.
+   */
+  format?: "talking_to_camera" | "tutorial" | "product_demo" | "unboxing" | "review" | "vlog" | "skit" | "meme" | "music_dance" | "slideshow" | "screen_recording" | "interview_podcast" | "news" | "gameplay" | "animation" | "ad" | "other" | (string & {}) | null;
+  /** How likely format is right, from 0 to 1. */
+  format_probability?: number | null;
+  /**
+   * What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+   * drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+   * self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  image_safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of image_safety_labels is right, from 0 to 1, by value. */
+  image_safety_labels_probability?: Record<string, number> | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+  /**
+   * What a moderator would flag in the item's video (what it shows, writes and says): sexual content, violence,
+   * self-harm, hate, harassment, drugs, weapons, profanity or a scam; each that applies, with its probability.
+   * Known values: sexual, violence, self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  video_safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of video_safety_labels is right, from 0 to 1, by value. */
+  video_safety_labels_probability?: Record<string, number> | null;
+}
+
 /**
  * Public ad library entries with their advertiser, creatives, run dates, placements and, where disclosed, reach
  * and spend ranges.
@@ -750,6 +895,11 @@ export interface Ad {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: AdAnalysis;
 }
 
 export interface AlbumCopyright {
@@ -1678,6 +1828,107 @@ export interface CommentPlatformSpecific {
   fandom?: FandomCommentSpecific | null;
 }
 
+export interface CommentAnalysis {
+  /**
+   * Whom the item attacks, if anyone: an individual, an identity group (by race, religion, gender, sexuality,
+   * nationality or disability), an organization, another group, or none. Known values: none, individual,
+   * identity_group, organization, other_group.
+   */
+  attack_target?: "none" | "individual" | "identity_group" | "organization" | "other_group" | (string & {}) | null;
+  /** How likely attack_target is right, from 0 to 1. */
+  attack_target_probability?: number | null;
+  /**
+   * For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+   * item mentions it, not something else of that name, and how it speaks of it.
+   */
+  brand_mentions?: BrandMention[] | null;
+  /**
+   * The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+   * category with its level (none, low, medium, high, floor) and the probability that is right.
+   */
+  brand_safety?: BrandSafetyLevel[] | null;
+  /**
+   * How likely the author is looking to buy, hire or switch to a product or service (0 to 1); with about, one like
+   * the caller's.
+   */
+  buying_intent?: number | null;
+  /**
+   * What kind of comment it is: a genuine reaction or question, a low-effort generic one, self-promotion, spam, or
+   * a scam. Known values: genuine, low_effort, self_promotion, spam, scam.
+   */
+  comment_kind?: "genuine" | "low_effort" | "self_promotion" | "spam" | "scam" | (string & {}) | null;
+  /** How likely comment_kind is right, from 0 to 1. */
+  comment_kind_probability?: number | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+   * to 1).
+   */
+  relevance?: number | null;
+  /**
+   * What a moderator would flag in the item's words: sexual content, violence, self-harm, hate, harassment, drugs,
+   * weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+   * self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of safety_labels is right, from 0 to 1, by value. */
+  safety_labels_probability?: Record<string, number> | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item does: a pain point, a request for a fix or advice, money talk, an idea, praise, news or
+   * self-promotion; each that applies, with its probability. Known values: pain_point, solution_request,
+   * advice_request, money_talk, idea, praise, news, self_promotion.
+   */
+  themes?: ("pain_point" | "solution_request" | "advice_request" | "money_talk" | "idea" | "praise" | "news" | "self_promotion" | (string & {}))[] | null;
+  /** How likely each value of themes is right, from 0 to 1, by value. */
+  themes_probability?: Record<string, number> | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+  /** How likely the item is rude, insulting, harassing, hateful, threatening or profane toward someone (0 to 1). */
+  toxicity?: number | null;
+}
+
 /** Public comments and replies with their author, text, place in the thread, and like and reply counts. */
 export interface Comment {
   /** Platform ID (tiktok, youtube, …). */
@@ -1729,6 +1980,11 @@ export interface Comment {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: CommentAnalysis;
 }
 
 export interface CommunityRule {
@@ -4383,6 +4639,64 @@ export interface ProfilePlatformSpecific {
   googlemaps?: GoogleMapsProfileSpecific | null;
 }
 
+export interface ProfileAnalysis {
+  /**
+   * Who runs the account: a creator, a brand, a local business, a media publisher, a public figure, an
+   * organization, a fan or aggregator page, or a private person. Known values: creator, brand, local_business,
+   * media_publisher, public_figure, organization, fan_or_aggregator, personal.
+   */
+  account_kind?: "creator" | "brand" | "local_business" | "media_publisher" | "public_figure" | "organization" | "fan_or_aggregator" | "personal" | (string & {}) | null;
+  /** How likely account_kind is right, from 0 to 1. */
+  account_kind_probability?: number | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * The content niches the account works in (beauty, fitness, food, gaming, tech, finance, …), each that applies,
+   * with its probability. Known values: beauty, fashion, fitness, food, travel, gaming, tech, finance, education,
+   * comedy, music, dance, parenting, pets, sports, lifestyle, art_design, automotive, home_diy, health_wellness,
+   * news_politics, books.
+   */
+  niches?: ("beauty" | "fashion" | "fitness" | "food" | "travel" | "gaming" | "tech" | "finance" | "education" | "comedy" | "music" | "dance" | "parenting" | "pets" | "sports" | "lifestyle" | "art_design" | "automotive" | "home_diy" | "health_wellness" | "news_politics" | "books" | (string & {}))[] | null;
+  /** How likely each value of niches is right, from 0 to 1, by value. */
+  niches_probability?: Record<string, number> | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+}
+
 /**
  * Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and
  * post counts.
@@ -4443,6 +4757,11 @@ export interface Profile {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: ProfileAnalysis;
 }
 
 export interface SoundMetrics {
@@ -6283,6 +6602,150 @@ export interface PostPlatformSpecific {
   googlemaps?: GoogleMapsPostSpecific | null;
 }
 
+export interface PostAnalysis {
+  /**
+   * Whom the item attacks, if anyone: an individual, an identity group (by race, religion, gender, sexuality,
+   * nationality or disability), an organization, another group, or none. Known values: none, individual,
+   * identity_group, organization, other_group.
+   */
+  attack_target?: "none" | "individual" | "identity_group" | "organization" | "other_group" | (string & {}) | null;
+  /** How likely attack_target is right, from 0 to 1. */
+  attack_target_probability?: number | null;
+  /**
+   * For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+   * item mentions it, not something else of that name, and how it speaks of it.
+   */
+  brand_mentions?: BrandMention[] | null;
+  /**
+   * The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+   * category with its level (none, low, medium, high, floor) and the probability that is right.
+   */
+  brand_safety?: BrandSafetyLevel[] | null;
+  /**
+   * How likely the author is looking to buy, hire or switch to a product or service (0 to 1); with about, one like
+   * the caller's.
+   */
+  buying_intent?: number | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * Whether the item clearly discloses a commercial relationship (#ad, #sponsored, paid partnership, affiliate
+   * link, gifted), with its probability; read with promotion_type, an undisclosed promotion.
+   */
+  disclosure?: boolean | null;
+  /** How likely disclosure is right, from 0 to 1. */
+  disclosure_probability?: number | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * The video's format: talking to camera, tutorial, product demo, unboxing, review, vlog, skit, meme, music or
+   * dance, slideshow, screen recording, interview or podcast, news, gameplay, animation, a produced ad, or other.
+   * Known values: talking_to_camera, tutorial, product_demo, unboxing, review, vlog, skit, meme, music_dance,
+   * slideshow, screen_recording, interview_podcast, news, gameplay, animation, ad, other.
+   */
+  format?: "talking_to_camera" | "tutorial" | "product_demo" | "unboxing" | "review" | "vlog" | "skit" | "meme" | "music_dance" | "slideshow" | "screen_recording" | "interview_podcast" | "news" | "gameplay" | "animation" | "ad" | "other" | (string & {}) | null;
+  /** How likely format is right, from 0 to 1. */
+  format_probability?: number | null;
+  /**
+   * What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+   * drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+   * self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  image_safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of image_safety_labels is right, from 0 to 1, by value. */
+  image_safety_labels_probability?: Record<string, number> | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * The post's views divided by the median views of its creator's latest posts: 1 is typical, 5 is five times
+   * their usual; null when views aren't shown. Fetches the creator's latest posts once per creator, charged as
+   * that page.
+   */
+  outlier_score?: number | null;
+  /**
+   * What the item promotes, if anything: a paid partnership, affiliate links or codes, a gifted product, the
+   * author's own business, or none. Known values: none, paid_partnership, affiliate, gifted, own_business.
+   */
+  promotion_type?: "none" | "paid_partnership" | "affiliate" | "gifted" | "own_business" | (string & {}) | null;
+  /** How likely promotion_type is right, from 0 to 1. */
+  promotion_type_probability?: number | null;
+  /**
+   * How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+   * to 1).
+   */
+  relevance?: number | null;
+  /**
+   * What a moderator would flag in the item's words: sexual content, violence, self-harm, hate, harassment, drugs,
+   * weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+   * self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of safety_labels is right, from 0 to 1, by value. */
+  safety_labels_probability?: Record<string, number> | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item does: a pain point, a request for a fix or advice, money talk, an idea, praise, news or
+   * self-promotion; each that applies, with its probability. Known values: pain_point, solution_request,
+   * advice_request, money_talk, idea, praise, news, self_promotion.
+   */
+  themes?: ("pain_point" | "solution_request" | "advice_request" | "money_talk" | "idea" | "praise" | "news" | "self_promotion" | (string & {}))[] | null;
+  /** How likely each value of themes is right, from 0 to 1, by value. */
+  themes_probability?: Record<string, number> | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+  /** How likely the item is rude, insulting, harassing, hateful, threatening or profane toward someone (0 to 1). */
+  toxicity?: number | null;
+  /**
+   * The video's risk for an advertiser (what it shows, writes and says) in each of the 12 categories of GARM's
+   * brand safety framework, every category with its level and the probability that is right.
+   */
+  video_brand_safety?: BrandSafetyLevel[] | null;
+  /**
+   * What a moderator would flag in the item's video (what it shows, writes and says): sexual content, violence,
+   * self-harm, hate, harassment, drugs, weapons, profanity or a scam; each that applies, with its probability.
+   * Known values: sexual, violence, self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  video_safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of video_safety_labels is right, from 0 to 1, by value. */
+  video_safety_labels_probability?: Record<string, number> | null;
+}
+
 /**
  * Public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and
  * views, likes and comments.
@@ -6365,6 +6828,11 @@ export interface Post {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: PostAnalysis;
 }
 
 export interface EngagementPost {
@@ -6815,6 +7283,54 @@ export interface IssuePlatformSpecific {
   github?: GitHubIssueSpecific | null;
 }
 
+export interface IssueAnalysis {
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+}
+
 /**
  * Issues and pull requests with state, labels, author, assignees and comment counts, and for pull requests the
  * branches, merge time and lines changed.
@@ -6912,6 +7428,11 @@ export interface Issue {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: IssueAnalysis;
 }
 
 export interface JobPostingLocation {
@@ -7600,6 +8121,20 @@ export interface PlacePlatformSpecific {
   googlemaps?: GoogleMapsPlaceSpecific | null;
 }
 
+export interface PlaceAnalysis {
+  /**
+   * The share of the place's newest reviews its owner replied to, from 0 to 1 (the newest page of reviews the
+   * platform shows anyone); null without reviews. Fetches that page, charged as it.
+   */
+  owner_response_rate?: number | null;
+  /**
+   * The average rating of the place's newest reviews minus its overall rating, in stars: -0.8 means recent
+   * reviewers rate it 0.8 stars below its average; null without both. Fetches the newest page of reviews, charged
+   * as it.
+   */
+  rating_trend?: number | null;
+}
+
 /**
  * Places on a map or tagged in posts (venues, landmarks, areas), with their address, coordinates, rating,
  * opening hours and post count.
@@ -7698,6 +8233,11 @@ export interface Place {
    * known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: PlaceAnalysis;
 }
 
 export interface PlaylistMetrics {
@@ -8727,6 +9267,15 @@ export interface RepositoryPlatformSpecific {
   github?: GitHubRepositorySpecific | null;
 }
 
+export interface RepositoryAnalysis {
+  /**
+   * Whether the repository is archived, active (pushed to within 30 days), maintained (within 6 months), stale (6
+   * months to 2 years) or abandoned (over 2 years); null when the platform shows neither. Known values: archived,
+   * active, maintained, stale, abandoned.
+   */
+  maintenance_status?: "archived" | "active" | "maintained" | "stale" | "abandoned" | (string & {}) | null;
+}
+
 /**
  * Code repositories with their owner, description, language, topics, license, stars, forks, watchers, open
  * issues and when they were last pushed to.
@@ -8824,6 +9373,11 @@ export interface Repository {
    * is known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: RepositoryAnalysis;
 }
 
 export interface ReviewReply {
@@ -8906,6 +9460,78 @@ export interface ReviewPlatformSpecific {
   googlemaps?: GoogleMapsReviewSpecific | null;
 }
 
+export interface ReviewAnalysis {
+  /**
+   * The aspects a review judges (quality, value, customer service, delivery, food, cleanliness, …), each with its
+   * sentiment and the probability that is right.
+   */
+  aspects?: Aspect[] | null;
+  /**
+   * How likely the review is fake, paid or incentivized rather than a customer's own experience (0 to 1): generic
+   * praise or attack with no specifics, marketing language, a rating its words contradict, or a product received
+   * free.
+   */
+  authenticity_risk?: number | null;
+  /**
+   * For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+   * item mentions it, not something else of that name, and how it speaks of it.
+   */
+  brand_mentions?: BrandMention[] | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * What a moderator would flag in the item's images: sexual content, violence, self-harm, hate, harassment,
+   * drugs, weapons, profanity or a scam; each that applies, with its probability. Known values: sexual, violence,
+   * self_harm, hate, harassment, drugs, weapons, profanity, scam.
+   */
+  image_safety_labels?: ("sexual" | "violence" | "self_harm" | "hate" | "harassment" | "drugs" | "weapons" | "profanity" | "scam" | (string & {}))[] | null;
+  /** How likely each value of image_safety_labels is right, from 0 to 1, by value. */
+  image_safety_labels_probability?: Record<string, number> | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+}
+
 /**
  * Public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the
  * verified purchase mark and the owner's replies.
@@ -8976,6 +9602,11 @@ export interface Review {
    * every list is known.
    */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: ReviewAnalysis;
 }
 
 export interface StreamingLink {
@@ -9410,6 +10041,83 @@ export interface TranscriptPlatformSpecific {
   x?: XTranscriptSpecific | null;
 }
 
+export interface TranscriptAnalysis {
+  /**
+   * For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+   * item mentions it, not something else of that name, and how it speaks of it.
+   */
+  brand_mentions?: BrandMention[] | null;
+  /**
+   * The item's risk for an advertiser in each of the 12 categories of GARM's brand safety framework, every
+   * category with its level (none, low, medium, high, floor) and the probability that is right.
+   */
+  brand_safety?: BrandSafetyLevel[] | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * Whether the item clearly discloses a commercial relationship (#ad, #sponsored, paid partnership, affiliate
+   * link, gifted), with its probability; read with promotion_type, an undisclosed promotion.
+   */
+  disclosure?: boolean | null;
+  /** How likely disclosure is right, from 0 to 1. */
+  disclosure_probability?: number | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * What the item promotes, if anything: a paid partnership, affiliate links or codes, a gifted product, the
+   * author's own business, or none. Known values: none, paid_partnership, affiliate, gifted, own_business.
+   */
+  promotion_type?: "none" | "paid_partnership" | "affiliate" | "gifted" | "own_business" | (string & {}) | null;
+  /** How likely promotion_type is right, from 0 to 1. */
+  promotion_type_probability?: number | null;
+  /**
+   * The spans of a transcript that aren't the video's own content: sponsor reads, self-promotion, reminders to
+   * like and subscribe, intros and outros, each with its start and end and its probability.
+   */
+  segments?: TranscriptSegment[] | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+}
+
 /**
  * Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is
  * none.
@@ -9440,6 +10148,11 @@ export interface Transcript {
   text: string;
   /** Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown. */
   platform_specific: TranscriptPlatformSpecific;
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: TranscriptAnalysis;
 }
 
 export interface GoogleTrendMetrics {
@@ -9986,6 +10699,64 @@ export interface WebResultPlatformSpecific {
   yelp?: YelpWebResultSpecific | null;
 }
 
+export interface WebResultAnalysis {
+  /**
+   * For each of the caller's brands (brand=Notion,Linear, or JSON with aliases, handles and domains): whether the
+   * item mentions it, not something else of that name, and how it speaks of it.
+   */
+  brand_mentions?: BrandMention[] | null;
+  /**
+   * The caller's own yes/no questions answered for the item (criteria=["asks for a refund?"]), each true or false
+   * with its probability.
+   */
+  criteria?: CriterionResult[] | null;
+  /**
+   * The people, organizations, products, places, events and works the item names, each with what it is and the
+   * probability that is right.
+   */
+  entities?: Entity[] | null;
+  /**
+   * Which of the caller's own labels fit the item (labels=bug,feature_request,praise), most likely first, each
+   * with its probability.
+   */
+  labels?: string[] | null;
+  /** How likely each value of labels is right, from 0 to 1, by value. */
+  labels_probability?: Record<string, number> | null;
+  /**
+   * The language the item is written in (BCP 47 code: en, pt, ja), as the platform states it or read from its
+   * words; null when too short to tell.
+   */
+  language?: string | null;
+  /**
+   * The ID of an earlier item on the same page with nearly the same words (copy-pasted or lightly edited); null
+   * when the page holds none.
+   */
+  near_duplicate_of?: string | null;
+  /**
+   * How likely the item is about what the caller's about describes: the same need, problem or kind of product (0
+   * to 1).
+   */
+  relevance?: number | null;
+  /**
+   * The overall feeling the author expresses: positive, negative, neutral, or mixed (clearly both). Known values:
+   * positive, negative, neutral, mixed.
+   */
+  sentiment?: "positive" | "negative" | "neutral" | "mixed" | (string & {}) | null;
+  /** How likely sentiment is right, from 0 to 1. */
+  sentiment_probability?: number | null;
+  /**
+   * What the item is about, as categories of the IAB Content Taxonomy's top level (most likely first; at most
+   * three), each with its probability. Known values: automotive, books_literature, business_finance, careers,
+   * education, events_attractions, family_relationships, fine_art, food_drink, healthy_living, hobbies_interests,
+   * home_garden, medical_health, movies, music_audio, news_politics, personal_finance, pets, pop_culture,
+   * real_estate, religion_spirituality, science, shopping, sports, style_fashion, technology_computing,
+   * television, travel, video_gaming.
+   */
+  topics?: ("automotive" | "books_literature" | "business_finance" | "careers" | "education" | "events_attractions" | "family_relationships" | "fine_art" | "food_drink" | "healthy_living" | "hobbies_interests" | "home_garden" | "medical_health" | "movies" | "music_audio" | "news_politics" | "personal_finance" | "pets" | "pop_culture" | "real_estate" | "religion_spirituality" | "science" | "shopping" | "sports" | "style_fashion" | "technology_computing" | "television" | "travel" | "video_gaming" | (string & {}))[] | null;
+  /** How likely each value of topics is right, from 0 to 1, by value. */
+  topics_probability?: Record<string, number> | null;
+}
+
 /**
  * Profiles, posts and other platform pages found through a web search engine: what the result shows and, on
  * request, the platform's own record.
@@ -10069,6 +10840,11 @@ export interface WebResult {
   approximate_fields: string[];
   /** JSON paths of lists whose [] means unknown, not none; [] when every list is known (a result has none yet). */
   unknown_fields: string[];
+  /**
+   * The analyses the request asked for (analysis=…), each by name; present only when it asked for any. A value is
+   * null when unknown, with an analysis_unavailable warning saying why.
+   */
+  analysis?: WebResultAnalysis;
 }
 
 export interface WikiRef {
@@ -11901,8 +12677,14 @@ export interface JobRequestFor<E extends string, P> {
   max_pages?: number | null;
 }
 
+/**
+ * An endpoint's params as a job item sends them: a list param (analysis, where, …) as its text, comma-separated
+ * or a JSON array.
+ */
+export type ScalarParams<P> = { [K in keyof P]: Exclude<P[K], object> };
+
 /** A job item: one member per endpoint, so `params` are checked against the endpoint `endpoint` names. */
-export type JobRequest = JobRequestFor<"amazon.deal_products", AmazonDealProductsParams> | JobRequestFor<"amazon.offers", AmazonOffersParams> | JobRequestFor<"amazon.product", AmazonProductParams> | JobRequestFor<"amazon.reviews", AmazonReviewsParams> | JobRequestFor<"amazon.search_products", AmazonSearchProductsParams> | JobRequestFor<"amazon.seller", AmazonSellerParams> | JobRequestFor<"amazon.shop", AmazonShopParams> | JobRequestFor<"amazon.shop_lists", AmazonShopListsParams> | JobRequestFor<"amazon.shop_posts", AmazonShopPostsParams> | JobRequestFor<"amazon.top_products", AmazonTopProductsParams> | JobRequestFor<"applemusic.album", AppleMusicAlbumParams> | JobRequestFor<"applemusic.artist", AppleMusicArtistParams> | JobRequestFor<"applemusic.search_albums", AppleMusicSearchAlbumsParams> | JobRequestFor<"applemusic.search_artists", AppleMusicSearchArtistsParams> | JobRequestFor<"applemusic.search_playlists", AppleMusicSearchPlaylistsParams> | JobRequestFor<"applemusic.search_tracks", AppleMusicSearchTracksParams> | JobRequestFor<"applemusic.top_albums", AppleMusicTopAlbumsParams> | JobRequestFor<"applemusic.top_playlists", AppleMusicTopPlaylistsParams> | JobRequestFor<"applemusic.top_tracks", AppleMusicTopTracksParams> | JobRequestFor<"applemusic.track", AppleMusicTrackParams> | JobRequestFor<"bluesky.comments", BlueskyCommentsParams> | JobRequestFor<"bluesky.post", BlueskyPostParams> | JobRequestFor<"bluesky.posts", BlueskyPostsParams> | JobRequestFor<"bluesky.profile", BlueskyProfileParams> | JobRequestFor<"bluesky.search_posts", BlueskySearchPostsParams> | JobRequestFor<"cosmos.collection", CosmosCollectionParams> | JobRequestFor<"cosmos.collection_posts", CosmosCollectionPostsParams> | JobRequestFor<"cosmos.collections", CosmosCollectionsParams> | JobRequestFor<"cosmos.post", CosmosPostParams> | JobRequestFor<"cosmos.posts", CosmosPostsParams> | JobRequestFor<"cosmos.profile", CosmosProfileParams> | JobRequestFor<"cosmos.search_collections", CosmosSearchCollectionsParams> | JobRequestFor<"cosmos.search_posts", CosmosSearchPostsParams> | JobRequestFor<"facebook.ad", FacebookAdParams> | JobRequestFor<"facebook.ad_transcript", FacebookAdTranscriptParams> | JobRequestFor<"facebook.ads", FacebookAdsParams> | JobRequestFor<"facebook.advertiser", FacebookAdvertiserParams> | JobRequestFor<"facebook.comments", FacebookCommentsParams> | JobRequestFor<"facebook.engagement", FacebookEngagementParams> | JobRequestFor<"facebook.event", FacebookEventParams> | JobRequestFor<"facebook.events", FacebookEventsParams> | JobRequestFor<"facebook.group", FacebookGroupParams> | JobRequestFor<"facebook.group_posts", FacebookGroupPostsParams> | JobRequestFor<"facebook.listing", FacebookListingParams> | JobRequestFor<"facebook.photos", FacebookPhotosParams> | JobRequestFor<"facebook.place_events", FacebookPlaceEventsParams> | JobRequestFor<"facebook.post", FacebookPostParams> | JobRequestFor<"facebook.posts", FacebookPostsParams> | JobRequestFor<"facebook.profile", FacebookProfileParams> | JobRequestFor<"facebook.reels", FacebookReelsParams> | JobRequestFor<"facebook.replies", FacebookRepliesParams> | JobRequestFor<"facebook.search_ads", FacebookSearchAdsParams> | JobRequestFor<"facebook.search_advertisers", FacebookSearchAdvertisersParams> | JobRequestFor<"facebook.search_events", FacebookSearchEventsParams> | JobRequestFor<"facebook.search_groups", FacebookSearchGroupsParams> | JobRequestFor<"facebook.search_listings", FacebookSearchListingsParams> | JobRequestFor<"facebook.search_places", FacebookSearchPlacesParams> | JobRequestFor<"facebook.search_posts", FacebookSearchPostsParams> | JobRequestFor<"facebook.search_profiles", FacebookSearchProfilesParams> | JobRequestFor<"facebook.transcript", FacebookTranscriptParams> | JobRequestFor<"fandom.comments", FandomCommentsParams> | JobRequestFor<"fandom.post", FandomPostParams> | JobRequestFor<"fandom.search_wiki_pages", FandomSearchWikiPagesParams> | JobRequestFor<"fandom.wiki", FandomWikiParams> | JobRequestFor<"fandom.wiki_activity", FandomWikiActivityParams> | JobRequestFor<"fandom.wiki_page", FandomWikiPageParams> | JobRequestFor<"fandom.wiki_page_comments", FandomWikiPageCommentsParams> | JobRequestFor<"fandom.wiki_pages", FandomWikiPagesParams> | JobRequestFor<"fandom.wiki_posts", FandomWikiPostsParams> | JobRequestFor<"fandom.wiki_recent_posts", FandomWikiRecentPostsParams> | JobRequestFor<"github.activity", GitHubActivityParams> | JobRequestFor<"github.contributions", GitHubContributionsParams> | JobRequestFor<"github.followers", GitHubFollowersParams> | JobRequestFor<"github.following", GitHubFollowingParams> | JobRequestFor<"github.issue", GitHubIssueParams> | JobRequestFor<"github.issue_comments", GitHubIssueCommentsParams> | JobRequestFor<"github.issues", GitHubIssuesParams> | JobRequestFor<"github.pinned_repositories", GitHubPinnedRepositoriesParams> | JobRequestFor<"github.profile", GitHubProfileParams> | JobRequestFor<"github.profile_pull_requests", GitHubProfilePullRequestsParams> | JobRequestFor<"github.readme", GitHubReadmeParams> | JobRequestFor<"github.releases", GitHubReleasesParams> | JobRequestFor<"github.repositories", GitHubRepositoriesParams> | JobRequestFor<"github.repository", GitHubRepositoryParams> | JobRequestFor<"github.repository_contributors", GitHubRepositoryContributorsParams> | JobRequestFor<"github.search_issues", GitHubSearchIssuesParams> | JobRequestFor<"github.search_profiles", GitHubSearchProfilesParams> | JobRequestFor<"github.search_repositories", GitHubSearchRepositoriesParams> | JobRequestFor<"github.trending_profiles", GitHubTrendingProfilesParams> | JobRequestFor<"github.trending_repositories", GitHubTrendingRepositoriesParams> | JobRequestFor<"google.ad", GoogleAdParams> | JobRequestFor<"google.ads", GoogleAdsParams> | JobRequestFor<"google.advertiser", GoogleAdvertiserParams> | JobRequestFor<"google.search_ads", GoogleSearchAdsParams> | JobRequestFor<"google.search_advertisers", GoogleSearchAdvertisersParams> | JobRequestFor<"google.search_suggestions", GoogleSearchSuggestionsParams> | JobRequestFor<"googlemaps.contributor", GoogleMapsContributorParams> | JobRequestFor<"googlemaps.contributor_reviews", GoogleMapsContributorReviewsParams> | JobRequestFor<"googlemaps.place", GoogleMapsPlaceParams> | JobRequestFor<"googlemaps.place_photos", GoogleMapsPlacePhotosParams> | JobRequestFor<"googlemaps.place_posts", GoogleMapsPlacePostsParams> | JobRequestFor<"googlemaps.place_reviews", GoogleMapsPlaceReviewsParams> | JobRequestFor<"googlemaps.post", GoogleMapsPostParams> | JobRequestFor<"googlemaps.search_places", GoogleMapsSearchPlacesParams> | JobRequestFor<"hackernews.comment", HackerNewsCommentParams> | JobRequestFor<"hackernews.comments", HackerNewsCommentsParams> | JobRequestFor<"hackernews.feed_stories", HackerNewsFeedStoriesParams> | JobRequestFor<"hackernews.search_comments", HackerNewsSearchCommentsParams> | JobRequestFor<"hackernews.search_stories", HackerNewsSearchStoriesParams> | JobRequestFor<"hackernews.story", HackerNewsStoryParams> | JobRequestFor<"hackernews.user", HackerNewsUserParams> | JobRequestFor<"hackernews.user_comments", HackerNewsUserCommentsParams> | JobRequestFor<"hackernews.user_favorites", HackerNewsUserFavoritesParams> | JobRequestFor<"hackernews.user_stories", HackerNewsUserStoriesParams> | JobRequestFor<"hackernews.whoishiring_jobs", HackerNewsWhoishiringJobsParams> | JobRequestFor<"instagram.comment", InstagramCommentParams> | JobRequestFor<"instagram.comments", InstagramCommentsParams> | JobRequestFor<"instagram.embed", InstagramEmbedParams> | JobRequestFor<"instagram.engagement", InstagramEngagementParams> | JobRequestFor<"instagram.hashtag", InstagramHashtagParams> | JobRequestFor<"instagram.hashtag_posts", InstagramHashtagPostsParams> | JobRequestFor<"instagram.highlights", InstagramHighlightsParams> | JobRequestFor<"instagram.place", InstagramPlaceParams> | JobRequestFor<"instagram.place_posts", InstagramPlacePostsParams> | JobRequestFor<"instagram.playlist_stories", InstagramPlaylistStoriesParams> | JobRequestFor<"instagram.popular_trends", InstagramPopularTrendsParams> | JobRequestFor<"instagram.post", InstagramPostParams> | JobRequestFor<"instagram.posts", InstagramPostsParams> | JobRequestFor<"instagram.profile", InstagramProfileParams> | JobRequestFor<"instagram.reels", InstagramReelsParams> | JobRequestFor<"instagram.search_hashtags", InstagramSearchHashtagsParams> | JobRequestFor<"instagram.search_places", InstagramSearchPlacesParams> | JobRequestFor<"instagram.search_posts", InstagramSearchPostsParams> | JobRequestFor<"instagram.search_profiles", InstagramSearchProfilesParams> | JobRequestFor<"instagram.search_sounds", InstagramSearchSoundsParams> | JobRequestFor<"instagram.search_suggestions", InstagramSearchSuggestionsParams> | JobRequestFor<"instagram.similar_profiles", InstagramSimilarProfilesParams> | JobRequestFor<"instagram.sound", InstagramSoundParams> | JobRequestFor<"instagram.sound_posts", InstagramSoundPostsParams> | JobRequestFor<"instagram.story", InstagramStoryParams> | JobRequestFor<"instagram.topic", InstagramTopicParams> | JobRequestFor<"instagram.transcript", InstagramTranscriptParams> | JobRequestFor<"instagram.trending_posts", InstagramTrendingPostsParams> | JobRequestFor<"instagram.username", InstagramUsernameParams> | JobRequestFor<"kick.post", KickPostParams> | JobRequestFor<"kick.transcript", KickTranscriptParams> | JobRequestFor<"komi.page", KomiPageParams> | JobRequestFor<"kwai.post", KwaiPostParams> | JobRequestFor<"kwai.posts", KwaiPostsParams> | JobRequestFor<"kwai.profile", KwaiProfileParams> | JobRequestFor<"linkbio.profile", LnkBioProfileParams> | JobRequestFor<"linkedin.ad", LinkedInAdParams> | JobRequestFor<"linkedin.comments", LinkedInCommentsParams> | JobRequestFor<"linkedin.employees", LinkedInEmployeesParams> | JobRequestFor<"linkedin.engagement", LinkedInEngagementParams> | JobRequestFor<"linkedin.following", LinkedInFollowingParams> | JobRequestFor<"linkedin.job", LinkedInJobParams> | JobRequestFor<"linkedin.job_related_jobs", LinkedInJobRelatedJobsParams> | JobRequestFor<"linkedin.jobs", LinkedInJobsParams> | JobRequestFor<"linkedin.liked_posts", LinkedInLikedPostsParams> | JobRequestFor<"linkedin.post", LinkedInPostParams> | JobRequestFor<"linkedin.post_reactions", LinkedInPostReactionsParams> | JobRequestFor<"linkedin.post_reposts", LinkedInPostRepostsParams> | JobRequestFor<"linkedin.posts", LinkedInPostsParams> | JobRequestFor<"linkedin.profile", LinkedInProfileParams> | JobRequestFor<"linkedin.profile_comments", LinkedInProfileCommentsParams> | JobRequestFor<"linkedin.profile_groups", LinkedInProfileGroupsParams> | JobRequestFor<"linkedin.search_ads", LinkedInSearchAdsParams> | JobRequestFor<"linkedin.search_jobs", LinkedInSearchJobsParams> | JobRequestFor<"linkedin.search_posts", LinkedInSearchPostsParams> | JobRequestFor<"linkedin.search_profiles", LinkedInSearchProfilesParams> | JobRequestFor<"linkedin.transcript", LinkedInTranscriptParams> | JobRequestFor<"linkme.profile", LinkmeProfileParams> | JobRequestFor<"linktree.profile", LinktreeProfileParams> | JobRequestFor<"pillar.page", PillarPageParams> | JobRequestFor<"pinterest.board", PinterestBoardParams> | JobRequestFor<"pinterest.board_pins", PinterestBoardPinsParams> | JobRequestFor<"pinterest.boards", PinterestBoardsParams> | JobRequestFor<"pinterest.pin", PinterestPinParams> | JobRequestFor<"pinterest.pins", PinterestPinsParams> | JobRequestFor<"pinterest.profile", PinterestProfileParams> | JobRequestFor<"pinterest.search_pins", PinterestSearchPinsParams> | JobRequestFor<"pinterest.top_trends", PinterestTopTrendsParams> | JobRequestFor<"pinterest.topic", PinterestTopicParams> | JobRequestFor<"pinterest.web_page", PinterestWebPageParams> | JobRequestFor<"reddit.comments", RedditCommentsParams> | JobRequestFor<"reddit.engagement", RedditEngagementParams> | JobRequestFor<"reddit.post", RedditPostParams> | JobRequestFor<"reddit.posts", RedditPostsParams> | JobRequestFor<"reddit.profile", RedditProfileParams> | JobRequestFor<"reddit.profile_comments", RedditProfileCommentsParams> | JobRequestFor<"reddit.search_comments", RedditSearchCommentsParams> | JobRequestFor<"reddit.search_posts", RedditSearchPostsParams> | JobRequestFor<"reddit.search_profiles", RedditSearchProfilesParams> | JobRequestFor<"reddit.search_subreddits", RedditSearchSubredditsParams> | JobRequestFor<"reddit.subreddit", RedditSubredditParams> | JobRequestFor<"reddit.subreddit_posts", RedditSubredditPostsParams> | JobRequestFor<"reddit.transcript", RedditTranscriptParams> | JobRequestFor<"rumble.comments", RumbleCommentsParams> | JobRequestFor<"rumble.engagement", RumbleEngagementParams> | JobRequestFor<"rumble.post", RumblePostParams> | JobRequestFor<"rumble.posts", RumblePostsParams> | JobRequestFor<"rumble.profile", RumbleProfileParams> | JobRequestFor<"rumble.search_posts", RumbleSearchPostsParams> | JobRequestFor<"rumble.transcript", RumbleTranscriptParams> | JobRequestFor<"snapchat.comments", SnapchatCommentsParams> | JobRequestFor<"snapchat.profile", SnapchatProfileParams> | JobRequestFor<"snapchat.spotlight", SnapchatSpotlightParams> | JobRequestFor<"soundcloud.artist", SoundCloudArtistParams> | JobRequestFor<"soundcloud.track", SoundCloudTrackParams> | JobRequestFor<"soundcloud.tracks", SoundCloudTracksParams> | JobRequestFor<"spotify.album", SpotifyAlbumParams> | JobRequestFor<"spotify.artist", SpotifyArtistParams> | JobRequestFor<"spotify.playlist", SpotifyPlaylistParams> | JobRequestFor<"spotify.playlist_tracks", SpotifyPlaylistTracksParams> | JobRequestFor<"spotify.podcast", SpotifyPodcastParams> | JobRequestFor<"spotify.podcast_episodes", SpotifyPodcastEpisodesParams> | JobRequestFor<"spotify.search_albums", SpotifySearchAlbumsParams> | JobRequestFor<"spotify.search_artists", SpotifySearchArtistsParams> | JobRequestFor<"spotify.search_playlists", SpotifySearchPlaylistsParams> | JobRequestFor<"spotify.search_podcasts", SpotifySearchPodcastsParams> | JobRequestFor<"spotify.search_tracks", SpotifySearchTracksParams> | JobRequestFor<"spotify.track", SpotifyTrackParams> | JobRequestFor<"telegram.channel", TelegramChannelParams> | JobRequestFor<"telegram.channel_posts", TelegramChannelPostsParams> | JobRequestFor<"telegram.post", TelegramPostParams> | JobRequestFor<"telegram.search_channels", TelegramSearchChannelsParams> | JobRequestFor<"threads.comments", ThreadsCommentsParams> | JobRequestFor<"threads.post", ThreadsPostParams> | JobRequestFor<"threads.posts", ThreadsPostsParams> | JobRequestFor<"threads.profile", ThreadsProfileParams> | JobRequestFor<"threads.search_posts", ThreadsSearchPostsParams> | JobRequestFor<"threads.search_profiles", ThreadsSearchProfilesParams> | JobRequestFor<"tiktok.ad", TikTokAdParams> | JobRequestFor<"tiktok.audience", TikTokAudienceParams> | JobRequestFor<"tiktok.comment", TikTokCommentParams> | JobRequestFor<"tiktok.comments", TikTokCommentsParams> | JobRequestFor<"tiktok.download", TikTokDownloadParams> | JobRequestFor<"tiktok.effect", TikTokEffectParams> | JobRequestFor<"tiktok.effect_posts", TikTokEffectPostsParams> | JobRequestFor<"tiktok.engagement", TikTokEngagementParams> | JobRequestFor<"tiktok.followers", TikTokFollowersParams> | JobRequestFor<"tiktok.following", TikTokFollowingParams> | JobRequestFor<"tiktok.hashtag", TikTokHashtagParams> | JobRequestFor<"tiktok.hashtag_posts", TikTokHashtagPostsParams> | JobRequestFor<"tiktok.liked_posts", TikTokLikedPostsParams> | JobRequestFor<"tiktok.live", TikTokLiveParams> | JobRequestFor<"tiktok.place_posts", TikTokPlacePostsParams> | JobRequestFor<"tiktok.playlist_posts", TikTokPlaylistPostsParams> | JobRequestFor<"tiktok.playlists", TikTokPlaylistsParams> | JobRequestFor<"tiktok.post", TikTokPostParams> | JobRequestFor<"tiktok.posts", TikTokPostsParams> | JobRequestFor<"tiktok.profile", TikTokProfileParams> | JobRequestFor<"tiktok.replies", TikTokRepliesParams> | JobRequestFor<"tiktok.search_ads", TikTokSearchAdsParams> | JobRequestFor<"tiktok.search_hashtags", TikTokSearchHashtagsParams> | JobRequestFor<"tiktok.search_posts", TikTokSearchPostsParams> | JobRequestFor<"tiktok.search_profiles", TikTokSearchProfilesParams> | JobRequestFor<"tiktok.search_sounds", TikTokSearchSoundsParams> | JobRequestFor<"tiktok.search_suggestions", TikTokSearchSuggestionsParams> | JobRequestFor<"tiktok.search_top", TikTokSearchTopParams> | JobRequestFor<"tiktok.sound", TikTokSoundParams> | JobRequestFor<"tiktok.sound_posts", TikTokSoundPostsParams> | JobRequestFor<"tiktok.top_ads", TikTokTopAdsParams> | JobRequestFor<"tiktok.top_posts", TikTokTopPostsParams> | JobRequestFor<"tiktok.transcript", TikTokTranscriptParams> | JobRequestFor<"tiktok.trending_hashtags", TikTokTrendingHashtagsParams> | JobRequestFor<"tiktok.trending_posts", TikTokTrendingPostsParams> | JobRequestFor<"tiktokshop.product", TikTokShopProductParams> | JobRequestFor<"tiktokshop.products", TikTokShopProductsParams> | JobRequestFor<"tiktokshop.reviews", TikTokShopReviewsParams> | JobRequestFor<"tiktokshop.search_products", TikTokShopSearchProductsParams> | JobRequestFor<"truthsocial.post", TruthSocialPostParams> | JobRequestFor<"truthsocial.posts", TruthSocialPostsParams> | JobRequestFor<"truthsocial.profile", TruthSocialProfileParams> | JobRequestFor<"twitch.profile", TwitchProfileParams> | JobRequestFor<"twitch.schedule", TwitchScheduleParams> | JobRequestFor<"twitch.transcript", TwitchTranscriptParams> | JobRequestFor<"twitch.video", TwitchVideoParams> | JobRequestFor<"twitch.videos", TwitchVideosParams> | JobRequestFor<"x.comments", XCommentsParams> | JobRequestFor<"x.community", XCommunityParams> | JobRequestFor<"x.community_posts", XCommunityPostsParams> | JobRequestFor<"x.engagement", XEngagementParams> | JobRequestFor<"x.friendship", XFriendshipParams> | JobRequestFor<"x.list", XListParams> | JobRequestFor<"x.list_followers", XListFollowersParams> | JobRequestFor<"x.post", XPostParams> | JobRequestFor<"x.posts", XPostsParams> | JobRequestFor<"x.profile", XProfileParams> | JobRequestFor<"x.profile_mentions", XProfileMentionsParams> | JobRequestFor<"x.search_communities", XSearchCommunitiesParams> | JobRequestFor<"x.search_hashtags", XSearchHashtagsParams> | JobRequestFor<"x.search_posts", XSearchPostsParams> | JobRequestFor<"x.search_profiles", XSearchProfilesParams> | JobRequestFor<"x.space", XSpaceParams> | JobRequestFor<"x.transcript", XTranscriptParams> | JobRequestFor<"yelp.search_businesses", YelpSearchBusinessesParams> | JobRequestFor<"youtube.channel_posts", YouTubeChannelPostsParams> | JobRequestFor<"youtube.comments", YouTubeCommentsParams> | JobRequestFor<"youtube.download", YouTubeDownloadParams> | JobRequestFor<"youtube.engagement", YouTubeEngagementParams> | JobRequestFor<"youtube.hashtag_posts", YouTubeHashtagPostsParams> | JobRequestFor<"youtube.playlist", YouTubePlaylistParams> | JobRequestFor<"youtube.playlist_posts", YouTubePlaylistPostsParams> | JobRequestFor<"youtube.playlists", YouTubePlaylistsParams> | JobRequestFor<"youtube.post", YouTubePostParams> | JobRequestFor<"youtube.post_related_posts", YouTubePostRelatedPostsParams> | JobRequestFor<"youtube.posts", YouTubePostsParams> | JobRequestFor<"youtube.profile", YouTubeProfileParams> | JobRequestFor<"youtube.replies", YouTubeRepliesParams> | JobRequestFor<"youtube.search_playlists", YouTubeSearchPlaylistsParams> | JobRequestFor<"youtube.search_posts", YouTubeSearchPostsParams> | JobRequestFor<"youtube.search_profiles", YouTubeSearchProfilesParams> | JobRequestFor<"youtube.search_suggestions", YouTubeSearchSuggestionsParams> | JobRequestFor<"youtube.sound_posts", YouTubeSoundPostsParams> | JobRequestFor<"youtube.top_posts", YouTubeTopPostsParams> | JobRequestFor<"youtube.transcript", YouTubeTranscriptParams> | JobRequestFor<"youtube.trending_posts", YouTubeTrendingPostsParams>;
+export type JobRequest = JobRequestFor<"amazon.deal_products", ScalarParams<AmazonDealProductsParams>> | JobRequestFor<"amazon.offers", ScalarParams<AmazonOffersParams>> | JobRequestFor<"amazon.product", AmazonProductParams> | JobRequestFor<"amazon.reviews", ScalarParams<AmazonReviewsParams>> | JobRequestFor<"amazon.search_products", ScalarParams<AmazonSearchProductsParams>> | JobRequestFor<"amazon.seller", ScalarParams<AmazonSellerParams>> | JobRequestFor<"amazon.shop", ScalarParams<AmazonShopParams>> | JobRequestFor<"amazon.shop_lists", ScalarParams<AmazonShopListsParams>> | JobRequestFor<"amazon.shop_posts", ScalarParams<AmazonShopPostsParams>> | JobRequestFor<"amazon.top_products", ScalarParams<AmazonTopProductsParams>> | JobRequestFor<"applemusic.album", AppleMusicAlbumParams> | JobRequestFor<"applemusic.artist", ScalarParams<AppleMusicArtistParams>> | JobRequestFor<"applemusic.search_albums", ScalarParams<AppleMusicSearchAlbumsParams>> | JobRequestFor<"applemusic.search_artists", ScalarParams<AppleMusicSearchArtistsParams>> | JobRequestFor<"applemusic.search_playlists", ScalarParams<AppleMusicSearchPlaylistsParams>> | JobRequestFor<"applemusic.search_tracks", ScalarParams<AppleMusicSearchTracksParams>> | JobRequestFor<"applemusic.top_albums", ScalarParams<AppleMusicTopAlbumsParams>> | JobRequestFor<"applemusic.top_playlists", ScalarParams<AppleMusicTopPlaylistsParams>> | JobRequestFor<"applemusic.top_tracks", ScalarParams<AppleMusicTopTracksParams>> | JobRequestFor<"applemusic.track", ScalarParams<AppleMusicTrackParams>> | JobRequestFor<"bluesky.comments", ScalarParams<BlueskyCommentsParams>> | JobRequestFor<"bluesky.post", ScalarParams<BlueskyPostParams>> | JobRequestFor<"bluesky.posts", ScalarParams<BlueskyPostsParams>> | JobRequestFor<"bluesky.profile", ScalarParams<BlueskyProfileParams>> | JobRequestFor<"bluesky.search_posts", ScalarParams<BlueskySearchPostsParams>> | JobRequestFor<"cosmos.collection", CosmosCollectionParams> | JobRequestFor<"cosmos.collection_posts", ScalarParams<CosmosCollectionPostsParams>> | JobRequestFor<"cosmos.collections", ScalarParams<CosmosCollectionsParams>> | JobRequestFor<"cosmos.post", ScalarParams<CosmosPostParams>> | JobRequestFor<"cosmos.posts", ScalarParams<CosmosPostsParams>> | JobRequestFor<"cosmos.profile", ScalarParams<CosmosProfileParams>> | JobRequestFor<"cosmos.search_collections", ScalarParams<CosmosSearchCollectionsParams>> | JobRequestFor<"cosmos.search_posts", ScalarParams<CosmosSearchPostsParams>> | JobRequestFor<"facebook.ad", ScalarParams<FacebookAdParams>> | JobRequestFor<"facebook.ad_transcript", ScalarParams<FacebookAdTranscriptParams>> | JobRequestFor<"facebook.ads", ScalarParams<FacebookAdsParams>> | JobRequestFor<"facebook.advertiser", ScalarParams<FacebookAdvertiserParams>> | JobRequestFor<"facebook.comments", ScalarParams<FacebookCommentsParams>> | JobRequestFor<"facebook.engagement", FacebookEngagementParams> | JobRequestFor<"facebook.event", FacebookEventParams> | JobRequestFor<"facebook.events", ScalarParams<FacebookEventsParams>> | JobRequestFor<"facebook.group", FacebookGroupParams> | JobRequestFor<"facebook.group_posts", ScalarParams<FacebookGroupPostsParams>> | JobRequestFor<"facebook.listing", FacebookListingParams> | JobRequestFor<"facebook.photos", ScalarParams<FacebookPhotosParams>> | JobRequestFor<"facebook.place_events", ScalarParams<FacebookPlaceEventsParams>> | JobRequestFor<"facebook.post", ScalarParams<FacebookPostParams>> | JobRequestFor<"facebook.posts", ScalarParams<FacebookPostsParams>> | JobRequestFor<"facebook.profile", ScalarParams<FacebookProfileParams>> | JobRequestFor<"facebook.reels", ScalarParams<FacebookReelsParams>> | JobRequestFor<"facebook.replies", ScalarParams<FacebookRepliesParams>> | JobRequestFor<"facebook.search_ads", ScalarParams<FacebookSearchAdsParams>> | JobRequestFor<"facebook.search_advertisers", ScalarParams<FacebookSearchAdvertisersParams>> | JobRequestFor<"facebook.search_events", ScalarParams<FacebookSearchEventsParams>> | JobRequestFor<"facebook.search_groups", ScalarParams<FacebookSearchGroupsParams>> | JobRequestFor<"facebook.search_listings", ScalarParams<FacebookSearchListingsParams>> | JobRequestFor<"facebook.search_places", ScalarParams<FacebookSearchPlacesParams>> | JobRequestFor<"facebook.search_posts", ScalarParams<FacebookSearchPostsParams>> | JobRequestFor<"facebook.search_profiles", ScalarParams<FacebookSearchProfilesParams>> | JobRequestFor<"facebook.transcript", ScalarParams<FacebookTranscriptParams>> | JobRequestFor<"fandom.comments", ScalarParams<FandomCommentsParams>> | JobRequestFor<"fandom.post", ScalarParams<FandomPostParams>> | JobRequestFor<"fandom.search_wiki_pages", ScalarParams<FandomSearchWikiPagesParams>> | JobRequestFor<"fandom.wiki", FandomWikiParams> | JobRequestFor<"fandom.wiki_activity", ScalarParams<FandomWikiActivityParams>> | JobRequestFor<"fandom.wiki_page", FandomWikiPageParams> | JobRequestFor<"fandom.wiki_page_comments", ScalarParams<FandomWikiPageCommentsParams>> | JobRequestFor<"fandom.wiki_pages", ScalarParams<FandomWikiPagesParams>> | JobRequestFor<"fandom.wiki_posts", ScalarParams<FandomWikiPostsParams>> | JobRequestFor<"fandom.wiki_recent_posts", ScalarParams<FandomWikiRecentPostsParams>> | JobRequestFor<"github.activity", ScalarParams<GitHubActivityParams>> | JobRequestFor<"github.contributions", GitHubContributionsParams> | JobRequestFor<"github.followers", ScalarParams<GitHubFollowersParams>> | JobRequestFor<"github.following", ScalarParams<GitHubFollowingParams>> | JobRequestFor<"github.issue", ScalarParams<GitHubIssueParams>> | JobRequestFor<"github.issue_comments", ScalarParams<GitHubIssueCommentsParams>> | JobRequestFor<"github.issues", ScalarParams<GitHubIssuesParams>> | JobRequestFor<"github.pinned_repositories", ScalarParams<GitHubPinnedRepositoriesParams>> | JobRequestFor<"github.profile", ScalarParams<GitHubProfileParams>> | JobRequestFor<"github.profile_pull_requests", ScalarParams<GitHubProfilePullRequestsParams>> | JobRequestFor<"github.readme", GitHubReadmeParams> | JobRequestFor<"github.releases", ScalarParams<GitHubReleasesParams>> | JobRequestFor<"github.repositories", ScalarParams<GitHubRepositoriesParams>> | JobRequestFor<"github.repository", ScalarParams<GitHubRepositoryParams>> | JobRequestFor<"github.repository_contributors", ScalarParams<GitHubRepositoryContributorsParams>> | JobRequestFor<"github.search_issues", ScalarParams<GitHubSearchIssuesParams>> | JobRequestFor<"github.search_profiles", ScalarParams<GitHubSearchProfilesParams>> | JobRequestFor<"github.search_repositories", ScalarParams<GitHubSearchRepositoriesParams>> | JobRequestFor<"github.trending_profiles", ScalarParams<GitHubTrendingProfilesParams>> | JobRequestFor<"github.trending_repositories", ScalarParams<GitHubTrendingRepositoriesParams>> | JobRequestFor<"google.ad", ScalarParams<GoogleAdParams>> | JobRequestFor<"google.ads", ScalarParams<GoogleAdsParams>> | JobRequestFor<"google.advertiser", ScalarParams<GoogleAdvertiserParams>> | JobRequestFor<"google.search_ads", ScalarParams<GoogleSearchAdsParams>> | JobRequestFor<"google.search_advertisers", ScalarParams<GoogleSearchAdvertisersParams>> | JobRequestFor<"google.search_suggestions", ScalarParams<GoogleSearchSuggestionsParams>> | JobRequestFor<"googlemaps.contributor", ScalarParams<GoogleMapsContributorParams>> | JobRequestFor<"googlemaps.contributor_reviews", ScalarParams<GoogleMapsContributorReviewsParams>> | JobRequestFor<"googlemaps.place", ScalarParams<GoogleMapsPlaceParams>> | JobRequestFor<"googlemaps.place_photos", ScalarParams<GoogleMapsPlacePhotosParams>> | JobRequestFor<"googlemaps.place_posts", ScalarParams<GoogleMapsPlacePostsParams>> | JobRequestFor<"googlemaps.place_reviews", ScalarParams<GoogleMapsPlaceReviewsParams>> | JobRequestFor<"googlemaps.post", ScalarParams<GoogleMapsPostParams>> | JobRequestFor<"googlemaps.search_places", ScalarParams<GoogleMapsSearchPlacesParams>> | JobRequestFor<"hackernews.comment", ScalarParams<HackerNewsCommentParams>> | JobRequestFor<"hackernews.comments", ScalarParams<HackerNewsCommentsParams>> | JobRequestFor<"hackernews.feed_stories", ScalarParams<HackerNewsFeedStoriesParams>> | JobRequestFor<"hackernews.search_comments", ScalarParams<HackerNewsSearchCommentsParams>> | JobRequestFor<"hackernews.search_stories", ScalarParams<HackerNewsSearchStoriesParams>> | JobRequestFor<"hackernews.story", ScalarParams<HackerNewsStoryParams>> | JobRequestFor<"hackernews.user", ScalarParams<HackerNewsUserParams>> | JobRequestFor<"hackernews.user_comments", ScalarParams<HackerNewsUserCommentsParams>> | JobRequestFor<"hackernews.user_favorites", ScalarParams<HackerNewsUserFavoritesParams>> | JobRequestFor<"hackernews.user_stories", ScalarParams<HackerNewsUserStoriesParams>> | JobRequestFor<"hackernews.whoishiring_jobs", ScalarParams<HackerNewsWhoishiringJobsParams>> | JobRequestFor<"instagram.comment", ScalarParams<InstagramCommentParams>> | JobRequestFor<"instagram.comments", ScalarParams<InstagramCommentsParams>> | JobRequestFor<"instagram.embed", InstagramEmbedParams> | JobRequestFor<"instagram.engagement", InstagramEngagementParams> | JobRequestFor<"instagram.hashtag", InstagramHashtagParams> | JobRequestFor<"instagram.hashtag_posts", ScalarParams<InstagramHashtagPostsParams>> | JobRequestFor<"instagram.highlights", ScalarParams<InstagramHighlightsParams>> | JobRequestFor<"instagram.place", InstagramPlaceParams> | JobRequestFor<"instagram.place_posts", ScalarParams<InstagramPlacePostsParams>> | JobRequestFor<"instagram.playlist_stories", ScalarParams<InstagramPlaylistStoriesParams>> | JobRequestFor<"instagram.popular_trends", ScalarParams<InstagramPopularTrendsParams>> | JobRequestFor<"instagram.post", ScalarParams<InstagramPostParams>> | JobRequestFor<"instagram.posts", ScalarParams<InstagramPostsParams>> | JobRequestFor<"instagram.profile", ScalarParams<InstagramProfileParams>> | JobRequestFor<"instagram.reels", ScalarParams<InstagramReelsParams>> | JobRequestFor<"instagram.search_hashtags", ScalarParams<InstagramSearchHashtagsParams>> | JobRequestFor<"instagram.search_places", ScalarParams<InstagramSearchPlacesParams>> | JobRequestFor<"instagram.search_posts", ScalarParams<InstagramSearchPostsParams>> | JobRequestFor<"instagram.search_profiles", ScalarParams<InstagramSearchProfilesParams>> | JobRequestFor<"instagram.search_sounds", ScalarParams<InstagramSearchSoundsParams>> | JobRequestFor<"instagram.search_suggestions", ScalarParams<InstagramSearchSuggestionsParams>> | JobRequestFor<"instagram.similar_profiles", ScalarParams<InstagramSimilarProfilesParams>> | JobRequestFor<"instagram.sound", InstagramSoundParams> | JobRequestFor<"instagram.sound_posts", ScalarParams<InstagramSoundPostsParams>> | JobRequestFor<"instagram.story", ScalarParams<InstagramStoryParams>> | JobRequestFor<"instagram.topic", InstagramTopicParams> | JobRequestFor<"instagram.transcript", ScalarParams<InstagramTranscriptParams>> | JobRequestFor<"instagram.trending_posts", ScalarParams<InstagramTrendingPostsParams>> | JobRequestFor<"instagram.username", InstagramUsernameParams> | JobRequestFor<"kick.post", ScalarParams<KickPostParams>> | JobRequestFor<"kick.transcript", ScalarParams<KickTranscriptParams>> | JobRequestFor<"komi.page", ScalarParams<KomiPageParams>> | JobRequestFor<"kwai.post", ScalarParams<KwaiPostParams>> | JobRequestFor<"kwai.posts", ScalarParams<KwaiPostsParams>> | JobRequestFor<"kwai.profile", ScalarParams<KwaiProfileParams>> | JobRequestFor<"linkbio.profile", ScalarParams<LnkBioProfileParams>> | JobRequestFor<"linkedin.ad", ScalarParams<LinkedInAdParams>> | JobRequestFor<"linkedin.comments", ScalarParams<LinkedInCommentsParams>> | JobRequestFor<"linkedin.employees", ScalarParams<LinkedInEmployeesParams>> | JobRequestFor<"linkedin.engagement", LinkedInEngagementParams> | JobRequestFor<"linkedin.following", ScalarParams<LinkedInFollowingParams>> | JobRequestFor<"linkedin.job", LinkedInJobParams> | JobRequestFor<"linkedin.job_related_jobs", ScalarParams<LinkedInJobRelatedJobsParams>> | JobRequestFor<"linkedin.jobs", ScalarParams<LinkedInJobsParams>> | JobRequestFor<"linkedin.liked_posts", ScalarParams<LinkedInLikedPostsParams>> | JobRequestFor<"linkedin.post", ScalarParams<LinkedInPostParams>> | JobRequestFor<"linkedin.post_reactions", ScalarParams<LinkedInPostReactionsParams>> | JobRequestFor<"linkedin.post_reposts", ScalarParams<LinkedInPostRepostsParams>> | JobRequestFor<"linkedin.posts", ScalarParams<LinkedInPostsParams>> | JobRequestFor<"linkedin.profile", ScalarParams<LinkedInProfileParams>> | JobRequestFor<"linkedin.profile_comments", ScalarParams<LinkedInProfileCommentsParams>> | JobRequestFor<"linkedin.profile_groups", ScalarParams<LinkedInProfileGroupsParams>> | JobRequestFor<"linkedin.search_ads", ScalarParams<LinkedInSearchAdsParams>> | JobRequestFor<"linkedin.search_jobs", ScalarParams<LinkedInSearchJobsParams>> | JobRequestFor<"linkedin.search_posts", ScalarParams<LinkedInSearchPostsParams>> | JobRequestFor<"linkedin.search_profiles", ScalarParams<LinkedInSearchProfilesParams>> | JobRequestFor<"linkedin.transcript", ScalarParams<LinkedInTranscriptParams>> | JobRequestFor<"linkme.profile", ScalarParams<LinkmeProfileParams>> | JobRequestFor<"linktree.profile", ScalarParams<LinktreeProfileParams>> | JobRequestFor<"pillar.page", ScalarParams<PillarPageParams>> | JobRequestFor<"pinterest.board", PinterestBoardParams> | JobRequestFor<"pinterest.board_pins", ScalarParams<PinterestBoardPinsParams>> | JobRequestFor<"pinterest.boards", ScalarParams<PinterestBoardsParams>> | JobRequestFor<"pinterest.pin", ScalarParams<PinterestPinParams>> | JobRequestFor<"pinterest.pins", ScalarParams<PinterestPinsParams>> | JobRequestFor<"pinterest.profile", ScalarParams<PinterestProfileParams>> | JobRequestFor<"pinterest.search_pins", ScalarParams<PinterestSearchPinsParams>> | JobRequestFor<"pinterest.top_trends", ScalarParams<PinterestTopTrendsParams>> | JobRequestFor<"pinterest.topic", PinterestTopicParams> | JobRequestFor<"pinterest.web_page", PinterestWebPageParams> | JobRequestFor<"reddit.comments", ScalarParams<RedditCommentsParams>> | JobRequestFor<"reddit.engagement", RedditEngagementParams> | JobRequestFor<"reddit.post", ScalarParams<RedditPostParams>> | JobRequestFor<"reddit.posts", ScalarParams<RedditPostsParams>> | JobRequestFor<"reddit.profile", ScalarParams<RedditProfileParams>> | JobRequestFor<"reddit.profile_comments", ScalarParams<RedditProfileCommentsParams>> | JobRequestFor<"reddit.search_comments", ScalarParams<RedditSearchCommentsParams>> | JobRequestFor<"reddit.search_posts", ScalarParams<RedditSearchPostsParams>> | JobRequestFor<"reddit.search_profiles", ScalarParams<RedditSearchProfilesParams>> | JobRequestFor<"reddit.search_subreddits", ScalarParams<RedditSearchSubredditsParams>> | JobRequestFor<"reddit.subreddit", RedditSubredditParams> | JobRequestFor<"reddit.subreddit_posts", ScalarParams<RedditSubredditPostsParams>> | JobRequestFor<"reddit.transcript", ScalarParams<RedditTranscriptParams>> | JobRequestFor<"rumble.comments", ScalarParams<RumbleCommentsParams>> | JobRequestFor<"rumble.engagement", RumbleEngagementParams> | JobRequestFor<"rumble.post", ScalarParams<RumblePostParams>> | JobRequestFor<"rumble.posts", ScalarParams<RumblePostsParams>> | JobRequestFor<"rumble.profile", ScalarParams<RumbleProfileParams>> | JobRequestFor<"rumble.search_posts", ScalarParams<RumbleSearchPostsParams>> | JobRequestFor<"rumble.transcript", ScalarParams<RumbleTranscriptParams>> | JobRequestFor<"snapchat.comments", ScalarParams<SnapchatCommentsParams>> | JobRequestFor<"snapchat.profile", ScalarParams<SnapchatProfileParams>> | JobRequestFor<"snapchat.spotlight", ScalarParams<SnapchatSpotlightParams>> | JobRequestFor<"soundcloud.artist", ScalarParams<SoundCloudArtistParams>> | JobRequestFor<"soundcloud.track", ScalarParams<SoundCloudTrackParams>> | JobRequestFor<"soundcloud.tracks", ScalarParams<SoundCloudTracksParams>> | JobRequestFor<"spotify.album", SpotifyAlbumParams> | JobRequestFor<"spotify.artist", ScalarParams<SpotifyArtistParams>> | JobRequestFor<"spotify.playlist", SpotifyPlaylistParams> | JobRequestFor<"spotify.playlist_tracks", ScalarParams<SpotifyPlaylistTracksParams>> | JobRequestFor<"spotify.podcast", SpotifyPodcastParams> | JobRequestFor<"spotify.podcast_episodes", ScalarParams<SpotifyPodcastEpisodesParams>> | JobRequestFor<"spotify.search_albums", ScalarParams<SpotifySearchAlbumsParams>> | JobRequestFor<"spotify.search_artists", ScalarParams<SpotifySearchArtistsParams>> | JobRequestFor<"spotify.search_playlists", ScalarParams<SpotifySearchPlaylistsParams>> | JobRequestFor<"spotify.search_podcasts", ScalarParams<SpotifySearchPodcastsParams>> | JobRequestFor<"spotify.search_tracks", ScalarParams<SpotifySearchTracksParams>> | JobRequestFor<"spotify.track", ScalarParams<SpotifyTrackParams>> | JobRequestFor<"telegram.channel", ScalarParams<TelegramChannelParams>> | JobRequestFor<"telegram.channel_posts", ScalarParams<TelegramChannelPostsParams>> | JobRequestFor<"telegram.post", ScalarParams<TelegramPostParams>> | JobRequestFor<"telegram.search_channels", ScalarParams<TelegramSearchChannelsParams>> | JobRequestFor<"threads.comments", ScalarParams<ThreadsCommentsParams>> | JobRequestFor<"threads.post", ScalarParams<ThreadsPostParams>> | JobRequestFor<"threads.posts", ScalarParams<ThreadsPostsParams>> | JobRequestFor<"threads.profile", ScalarParams<ThreadsProfileParams>> | JobRequestFor<"threads.search_posts", ScalarParams<ThreadsSearchPostsParams>> | JobRequestFor<"threads.search_profiles", ScalarParams<ThreadsSearchProfilesParams>> | JobRequestFor<"tiktok.ad", ScalarParams<TikTokAdParams>> | JobRequestFor<"tiktok.audience", TikTokAudienceParams> | JobRequestFor<"tiktok.comment", ScalarParams<TikTokCommentParams>> | JobRequestFor<"tiktok.comments", ScalarParams<TikTokCommentsParams>> | JobRequestFor<"tiktok.download", TikTokDownloadParams> | JobRequestFor<"tiktok.effect", TikTokEffectParams> | JobRequestFor<"tiktok.effect_posts", ScalarParams<TikTokEffectPostsParams>> | JobRequestFor<"tiktok.engagement", TikTokEngagementParams> | JobRequestFor<"tiktok.followers", ScalarParams<TikTokFollowersParams>> | JobRequestFor<"tiktok.following", ScalarParams<TikTokFollowingParams>> | JobRequestFor<"tiktok.hashtag", TikTokHashtagParams> | JobRequestFor<"tiktok.hashtag_posts", ScalarParams<TikTokHashtagPostsParams>> | JobRequestFor<"tiktok.liked_posts", ScalarParams<TikTokLikedPostsParams>> | JobRequestFor<"tiktok.live", TikTokLiveParams> | JobRequestFor<"tiktok.place_posts", ScalarParams<TikTokPlacePostsParams>> | JobRequestFor<"tiktok.playlist_posts", ScalarParams<TikTokPlaylistPostsParams>> | JobRequestFor<"tiktok.playlists", ScalarParams<TikTokPlaylistsParams>> | JobRequestFor<"tiktok.post", ScalarParams<TikTokPostParams>> | JobRequestFor<"tiktok.posts", ScalarParams<TikTokPostsParams>> | JobRequestFor<"tiktok.profile", ScalarParams<TikTokProfileParams>> | JobRequestFor<"tiktok.replies", ScalarParams<TikTokRepliesParams>> | JobRequestFor<"tiktok.search_ads", ScalarParams<TikTokSearchAdsParams>> | JobRequestFor<"tiktok.search_hashtags", ScalarParams<TikTokSearchHashtagsParams>> | JobRequestFor<"tiktok.search_posts", ScalarParams<TikTokSearchPostsParams>> | JobRequestFor<"tiktok.search_profiles", ScalarParams<TikTokSearchProfilesParams>> | JobRequestFor<"tiktok.search_sounds", ScalarParams<TikTokSearchSoundsParams>> | JobRequestFor<"tiktok.search_suggestions", ScalarParams<TikTokSearchSuggestionsParams>> | JobRequestFor<"tiktok.search_top", ScalarParams<TikTokSearchTopParams>> | JobRequestFor<"tiktok.sound", TikTokSoundParams> | JobRequestFor<"tiktok.sound_posts", ScalarParams<TikTokSoundPostsParams>> | JobRequestFor<"tiktok.top_ads", ScalarParams<TikTokTopAdsParams>> | JobRequestFor<"tiktok.top_posts", ScalarParams<TikTokTopPostsParams>> | JobRequestFor<"tiktok.transcript", ScalarParams<TikTokTranscriptParams>> | JobRequestFor<"tiktok.trending_hashtags", ScalarParams<TikTokTrendingHashtagsParams>> | JobRequestFor<"tiktok.trending_posts", ScalarParams<TikTokTrendingPostsParams>> | JobRequestFor<"tiktokshop.product", TikTokShopProductParams> | JobRequestFor<"tiktokshop.products", ScalarParams<TikTokShopProductsParams>> | JobRequestFor<"tiktokshop.reviews", ScalarParams<TikTokShopReviewsParams>> | JobRequestFor<"tiktokshop.search_products", ScalarParams<TikTokShopSearchProductsParams>> | JobRequestFor<"truthsocial.post", ScalarParams<TruthSocialPostParams>> | JobRequestFor<"truthsocial.posts", ScalarParams<TruthSocialPostsParams>> | JobRequestFor<"truthsocial.profile", ScalarParams<TruthSocialProfileParams>> | JobRequestFor<"twitch.profile", ScalarParams<TwitchProfileParams>> | JobRequestFor<"twitch.schedule", ScalarParams<TwitchScheduleParams>> | JobRequestFor<"twitch.transcript", ScalarParams<TwitchTranscriptParams>> | JobRequestFor<"twitch.video", ScalarParams<TwitchVideoParams>> | JobRequestFor<"twitch.videos", ScalarParams<TwitchVideosParams>> | JobRequestFor<"x.comments", ScalarParams<XCommentsParams>> | JobRequestFor<"x.community", XCommunityParams> | JobRequestFor<"x.community_posts", ScalarParams<XCommunityPostsParams>> | JobRequestFor<"x.engagement", XEngagementParams> | JobRequestFor<"x.friendship", XFriendshipParams> | JobRequestFor<"x.list", XListParams> | JobRequestFor<"x.list_followers", ScalarParams<XListFollowersParams>> | JobRequestFor<"x.post", ScalarParams<XPostParams>> | JobRequestFor<"x.posts", ScalarParams<XPostsParams>> | JobRequestFor<"x.profile", ScalarParams<XProfileParams>> | JobRequestFor<"x.profile_mentions", ScalarParams<XProfileMentionsParams>> | JobRequestFor<"x.search_communities", ScalarParams<XSearchCommunitiesParams>> | JobRequestFor<"x.search_hashtags", ScalarParams<XSearchHashtagsParams>> | JobRequestFor<"x.search_posts", ScalarParams<XSearchPostsParams>> | JobRequestFor<"x.search_profiles", ScalarParams<XSearchProfilesParams>> | JobRequestFor<"x.space", XSpaceParams> | JobRequestFor<"x.transcript", ScalarParams<XTranscriptParams>> | JobRequestFor<"yelp.search_businesses", ScalarParams<YelpSearchBusinessesParams>> | JobRequestFor<"youtube.channel_posts", ScalarParams<YouTubeChannelPostsParams>> | JobRequestFor<"youtube.comments", ScalarParams<YouTubeCommentsParams>> | JobRequestFor<"youtube.download", YouTubeDownloadParams> | JobRequestFor<"youtube.engagement", YouTubeEngagementParams> | JobRequestFor<"youtube.hashtag_posts", ScalarParams<YouTubeHashtagPostsParams>> | JobRequestFor<"youtube.playlist", YouTubePlaylistParams> | JobRequestFor<"youtube.playlist_posts", ScalarParams<YouTubePlaylistPostsParams>> | JobRequestFor<"youtube.playlists", ScalarParams<YouTubePlaylistsParams>> | JobRequestFor<"youtube.post", ScalarParams<YouTubePostParams>> | JobRequestFor<"youtube.post_related_posts", ScalarParams<YouTubePostRelatedPostsParams>> | JobRequestFor<"youtube.posts", ScalarParams<YouTubePostsParams>> | JobRequestFor<"youtube.profile", ScalarParams<YouTubeProfileParams>> | JobRequestFor<"youtube.replies", ScalarParams<YouTubeRepliesParams>> | JobRequestFor<"youtube.search_playlists", ScalarParams<YouTubeSearchPlaylistsParams>> | JobRequestFor<"youtube.search_posts", ScalarParams<YouTubeSearchPostsParams>> | JobRequestFor<"youtube.search_profiles", ScalarParams<YouTubeSearchProfilesParams>> | JobRequestFor<"youtube.search_suggestions", ScalarParams<YouTubeSearchSuggestionsParams>> | JobRequestFor<"youtube.sound_posts", ScalarParams<YouTubeSoundPostsParams>> | JobRequestFor<"youtube.top_posts", ScalarParams<YouTubeTopPostsParams>> | JobRequestFor<"youtube.transcript", ScalarParams<YouTubeTranscriptParams>> | JobRequestFor<"youtube.trending_posts", ScalarParams<YouTubeTrendingPostsParams>>;
 
 /** A request's params or body (gateway routes). */
 export interface CreateJobRequest {

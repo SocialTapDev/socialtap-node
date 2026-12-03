@@ -92,8 +92,21 @@ export type StopReason = "end" | "max_pages" | "max_credits";
  */
 export type PartialModel<T> = T extends readonly (infer U)[] ? PartialModel<U>[] : T extends object ? { [K in keyof T]?: PartialModel<T[K]> } : T;
 
-export type QueryValue = string | number | boolean | null | undefined;
+/**
+ * A query param's value. A list (analysis, labels, where, …) is sent comma-separated, or as a JSON array when an entry
+ * is an object or holds a comma; an object (a brand with its aliases) as JSON.
+ */
+export type QueryValue = string | number | boolean | null | undefined | object;
 export type Query = Record<string, QueryValue>;
+
+/** A query value as it is sent (QueryValue); null when it sends nothing (an empty list). */
+function queryText(v: string | number | boolean | object): string | null {
+  if (Array.isArray(v)) {
+    if (v.length === 0) return null;
+    return v.every((x) => typeof x === "string" && !x.includes(",")) ? v.join(",") : JSON.stringify(v);
+  }
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
 
 /** @internal A list page's price ceiling without an opt-in param (base) and with each one set (optIn: param → credits). */
 export type PagePrice = { base: number; optIn: Record<string, number> };
@@ -356,7 +369,8 @@ export class Core {
     for (let attempt = 0; ; attempt++) {
       const url = new URL(this.baseURL + req.path);
       for (const [k, v] of Object.entries(req.query ?? {})) {
-        if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
+        const text = v === undefined || v === null ? null : queryText(v);
+        if (text !== null) url.searchParams.set(k, text);
       }
       if (attempt > 0 && req.method === "GET" && req.maxAgeOnRetry !== false) {
         const elapsed = Math.ceil((Date.now() - started) / 1000);
