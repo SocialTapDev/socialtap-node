@@ -8274,6 +8274,153 @@ export class Google {
   }
 }
 
+/** Params of `googlemaps.contributor` (GET /v1/googlemaps/contributor). */
+export interface GoogleMapsContributorParams {
+  /**
+   * A Google Maps contributor: their profile link (google.com/maps/contrib/<id>, with /reviews, /photos or a map
+   * after it, on any Google country domain) or the 21-digit contributor ID. At most 2048 characters. Example:
+   * https://www.google.com/maps/contrib/103582353305368112798
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `googlemaps.contributor`: Reviewer profile with Local Guide level and points. */
+export class GoogleMapsContributor {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Reviewer profile with Local Guide level and points.
+   *
+   * Returns a Google Maps contributor's public profile from their contributor link or ID. You get their name,
+   * picture, bio and review count, their Local Guide level and points, and how many reviews, ratings, photos,
+   * videos, edits and answers they have added.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Profile>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: GoogleMapsContributorParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Profile>>;
+  get(params: GoogleMapsContributorParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>>;
+  get(params: GoogleMapsContributorParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>> {
+    return this.#core._get<Profile>("/v1/googlemaps/contributor", { ...params }, options);
+  }
+}
+
+/** Params of `googlemaps.contributor_reviews` (GET /v1/googlemaps/contributor_reviews). */
+export interface GoogleMapsContributorReviewsParams {
+  /**
+   * A Google Maps contributor: their profile link (google.com/maps/contrib/<id>, with /reviews, /photos or a map
+   * after it, on any Google country domain) or the 21-digit contributor ID. At most 2048 characters. Example:
+   * https://www.google.com/maps/contrib/103582353305368112798
+   */
+  handle: string;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language Google
+   * translates reviews and replies into (platform_specific.googlemaps.translated_text; text stays as written), a
+   * BCP-47 tag such as en or de. Default: en. Example: en
+   */
+  lang?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+}
+
+/** `googlemaps.contributor_reviews`: A reviewer's latest reviews with each place. */
+export class GoogleMapsContributorReviews {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * A reviewer's latest reviews with each place.
+   *
+   * Returns a Google Maps contributor's latest reviews from their contributor link or ID. Each review has the
+   * place it is about, with its address and coordinates, the exact time, stars, text, Google's translation, photos
+   * and videos, and the owner's reply. When the contributor hides their reviews, it returns
+   * private_or_unavailable.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 10 items per page (most recently written or edited first); `page.next_cursor` continues the list.
+   * An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Review>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: GoogleMapsContributorReviewsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Review>>;
+  list(params: GoogleMapsContributorReviewsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Review>>>;
+  list(params: GoogleMapsContributorReviewsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Review>>> {
+    return this.#core._list<Review>("/v1/googlemaps/contributor_reviews", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.googlemaps.contributorReviews.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Review>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: GoogleMapsContributorReviewsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Review>;
+  iterate(params: GoogleMapsContributorReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>>;
+  iterate(params: GoogleMapsContributorReviewsParams, options?: IterateOptions): Paginator<PartialModel<Review>> {
+    return this.#core._iterate<Review>("/v1/googlemaps/contributor_reviews", { ...params }, 1, options);
+  }
+}
+
 /** Params of `googlemaps.place` (GET /v1/googlemaps/place). */
 export interface GoogleMapsPlaceParams {
   /**
@@ -8606,6 +8753,60 @@ export class GoogleMapsPlaceReviews {
   }
 }
 
+/** Params of `googlemaps.post` (GET /v1/googlemaps/post). */
+export interface GoogleMapsPostParams {
+  /**
+   * A Google Maps photo or video link, as the address bar shows it with the photo open
+   * (google.com/maps/place/…/data=…!1sCI…!2e10…), or its ID (CI…, or the older AF1Qip…). The Google Maps Photos
+   * API's items link here. At most 2048 characters. Example:
+   * https://www.google.com/maps/place/data=!3m4!1e2!3m2!1sCIABIhDQo5gVNYjr-YaX1R6j5bX2!2e10!4m2!3m1!1s0x89c2598f7ff4aa09:0x313547e757cb8cea
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `googlemaps.post`: A place photo or video with its uploader. */
+export class GoogleMapsPost {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * A place photo or video with its uploader.
+   *
+   * Returns one Google Maps photo or video from its link or ID, with who uploaded it. It includes the uploader's
+   * contributor ID and picture, the caption, and the picture at full size or the video's stream and length. It
+   * also says when it was added, where it was taken, the place it belongs to and whether the business posted it.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: GoogleMapsPostParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Post>>;
+  get(params: GoogleMapsPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>>;
+  get(params: GoogleMapsPostParams, options?: RequestOptions): Promise<Result<PartialModel<Post>>> {
+    return this.#core._get<Post>("/v1/googlemaps/post", { ...params }, options);
+  }
+}
+
 /** Params of `googlemaps.search_places` (GET /v1/googlemaps/search_places). */
 export interface GoogleMapsSearchPlacesParams {
   /**
@@ -8720,9 +8921,14 @@ export class GoogleMapsSearchPlaces {
  * Places from Google Maps: a business, landmark or area by its Maps link, place ID or CID, with its address,
  * coordinates, phone, website, categories, rating and star counts, opening hours, photos and whether it is
  * claimed or closed. Its reviews come with their exact dates, stars, photos and the owner's replies, and its
- * photos and videos as posts, at full size, with the hour each was added.
+ * photos and videos as posts, at full size, with the hour each was added. Contributors come with their Local
+ * Guide level, points and contribution counts.
  */
 export class GoogleMaps {
+  /** `googlemaps.contributor`: Reviewer profile with Local Guide level and points. */
+  readonly contributor: GoogleMapsContributor;
+  /** `googlemaps.contributor_reviews`: A reviewer's latest reviews with each place. */
+  readonly contributorReviews: GoogleMapsContributorReviews;
   /** `googlemaps.place`: Business details, rating, hours and star counts. */
   readonly place: GoogleMapsPlace;
   /** `googlemaps.place_photos`: Place photos and videos at full size, with dates. */
@@ -8731,13 +8937,18 @@ export class GoogleMaps {
   readonly placePosts: GoogleMapsPlacePosts;
   /** `googlemaps.place_reviews`: Place reviews with exact dates, photos and replies. */
   readonly placeReviews: GoogleMapsPlaceReviews;
+  /** `googlemaps.post`: A place photo or video with its uploader. */
+  readonly post: GoogleMapsPost;
   /** `googlemaps.search_places`: Businesses by keyword and location, with ratings. */
   readonly searchPlaces: GoogleMapsSearchPlaces;
   constructor(core: Core) {
+    this.contributor = new GoogleMapsContributor(core);
+    this.contributorReviews = new GoogleMapsContributorReviews(core);
     this.place = new GoogleMapsPlace(core);
     this.placePhotos = new GoogleMapsPlacePhotos(core);
     this.placePosts = new GoogleMapsPlacePosts(core);
     this.placeReviews = new GoogleMapsPlaceReviews(core);
+    this.post = new GoogleMapsPost(core);
     this.searchPlaces = new GoogleMapsSearchPlaces(core);
   }
 }

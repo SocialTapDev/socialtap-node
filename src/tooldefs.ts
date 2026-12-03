@@ -93,6 +93,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "cosmos",
             "facebook",
             "fandom",
+            "googlemaps",
             "hackernews",
             "instagram",
             "kick",
@@ -283,7 +284,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "get_profile",
     title: "Profile by handle",
-    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
+    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -296,6 +297,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "facebook",
             "github",
             "google",
+            "googlemaps",
             "hackernews",
             "instagram",
             "komi",
@@ -7575,6 +7577,75 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
+    name: "list_profile_reviews",
+    title: "Profile reviews",
+    description: "The profile reviews, a page per call: public reviews of products and places: star rating, text, photos and reviewer, plus the variant bought, the verified purchase mark and the owner's replies. Pass handle: a profile link, @handle, username or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "enum": [
+            "googlemaps"
+          ],
+          "type": "string"
+        },
+        "handle": {
+          "description": "A Google Maps contributor: their profile link (google.com/maps/contrib/\u003cid\u003e, with /reviews, /photos or a map after it, on any Google country domain)…",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "lang": {
+          "description": "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -).",
+          "type": "string"
+        },
+        "since": {
+          "description": "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC).",
+          "type": "string"
+        },
+        "until": {
+          "description": "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC).",
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
     name: "list_releases",
     title: "Releases of a repository",
     description: "The releases of a repository, a page per call: software releases with their tag, title, notes, author, pre-release flag, date, downloadable files with sizes and download counts, and source archives. Pass url: its link or ID. Price per successful page: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
@@ -8574,7 +8645,7 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "create_monitor" | "list_monitors" | "list_monitor_changes" | "update_monitor" | "delete_monitor" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_place_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_place_photos" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "create_monitor" | "list_monitors" | "list_monitor_changes" | "update_monitor" | "delete_monitor" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_place_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_place_photos" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_shop_posts" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_profile_reviews" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
