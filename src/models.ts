@@ -11908,8 +11908,8 @@ export interface CreateMonitorRequest {
    */
   endpoint: string;
   /**
-   * The endpoint's query params, as you would send them to it (strings, numbers or booleans). Leave out cursor and
-   * fields.
+   * The endpoint's query params, as you would send them to it (strings, numbers or booleans), without cursor,
+   * fields or max_age (a monitor sets those itself).
    */
   params: Record<string, unknown>;
   /**
@@ -11925,8 +11925,9 @@ export interface CreateMonitorRequest {
    */
   watch?: MonitorWatchRule[];
   /**
-   * baseline (default): the first run only remembers what is there. report: it reports every item it finds as new.
-   * Known values: baseline, report.
+   * Lists only. baseline (default): the first run only remembers what is there. report: it reports every item it
+   * finds as new. A single item's first run records the values its watch rules compare with. Known values:
+   * baseline, report.
    */
   first_run?: "baseline" | "report" | null;
   /**

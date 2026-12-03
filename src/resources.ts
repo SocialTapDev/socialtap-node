@@ -26221,10 +26221,9 @@ export class RequestsResource {
    * `requests.list`: List requests, newest first (the request log).
    *
    * Returns the account's endpoint requests, newest first, filtered by endpoint, key, outcome, surface, time or
-   * the values sent. Each is kept {log_retention_s}, up to {log_max_rows} a day, and appears within about 10
-   * seconds. Requests refused before any work are not listed: GET /v1/usage/rate counts those the
-   * runaway-protection ceiling refused, GET /v1/usage those over the failure budget or sent while the API was
-   * paused.
+   * the values sent. Each is kept 30 days, up to 10000000 a day, and appears within about 10 seconds. Requests
+   * refused before any work are not listed: GET /v1/usage/rate counts those the runaway-protection ceiling
+   * refused, GET /v1/usage those over the failure budget or sent while the API was paused.
    *
    * Free; needs an API key with the `account:read` scope (GET /v1/requests).
    *
@@ -26257,9 +26256,9 @@ export class RequestsResource {
    * `requests.get_response`: Get the response a request returned.
    *
    * Returns the body and status a request answered, without running it again. Bodies are kept only while
-   * keep_response_bodies is on, for {response_body_retention_s}, up to {response_body_max_bytes} each; otherwise
-   * not_found, with details.reason. A body about an item since removed after a legal request answers
-   * unavailable_for_legal_reasons, and a list's removed items are left out.
+   * keep_response_bodies is on, for 7 days, up to 1 MB each; otherwise not_found, with details.reason. A body
+   * about an item since removed after a legal request answers unavailable_for_legal_reasons, and a list's removed
+   * items are left out.
    *
    * Free; needs an API key with the `account:read` scope (GET /v1/requests/{id}/response).
    */
@@ -26384,7 +26383,7 @@ export class JobsResultsResource {
    *
    * Returns a job's results in the order they completed: one per page an item fetched, or one with its final
    * status when it ended without a result. Read a running job's results as they arrive: keep the last
-   * page.next_cursor and continue from it. Results are kept {results_retention_s} after the job ends.
+   * page.next_cursor and continue from it. Results are kept 7 days after the job ends.
    *
    * Free; needs an API key with the `jobs:read` scope (GET /v1/jobs/{id}/results).
    *
@@ -26416,10 +26415,10 @@ export class JobsResource {
   /**
    * `jobs.create`: Run many requests (or one long one) as a job.
    *
-   * Runs up to {max_requests} endpoint requests in the background, each exactly as its endpoint answers it
-   * directly: same price, same caches, and failed items are free. Each page is charged when it runs, as a direct
-   * request is, against the balance and the calling key's spend limit: a job starts once its first page could run.
-   * max_credits caps the total. Follow it with GET /v1/jobs/{id}, free to poll, or the job.completed event.
+   * Runs up to 1000 endpoint requests in the background, each exactly as its endpoint answers it directly: same
+   * price, same caches, and failed items are free. Each page is charged when it runs, as a direct request is,
+   * against the balance and the calling key's spend limit: a job starts once its first page could run. max_credits
+   * caps the total. Follow it with GET /v1/jobs/{id}, free to poll, or the job.completed event.
    *
    * Free; needs an API key with the `jobs` scope (POST /v1/jobs).
    *
@@ -26435,7 +26434,7 @@ export class JobsResource {
   /**
    * `jobs.list`: List jobs, newest first.
    *
-   * Returns the account's jobs, newest first. Each is kept {records_retention_s} after it ends.
+   * Returns the account's jobs, newest first. Each is kept 30 days after it ends.
    *
    * Free; needs an API key with the `jobs:read` scope (GET /v1/jobs).
    *
@@ -26527,8 +26526,7 @@ export class MonitorsRunsResource {
   /**
    * `monitors.runs.list`: List a monitor's runs, newest first.
    *
-   * Returns a monitor's runs, newest first, each with what it found, its credits and its error. Kept
-   * {runs_retention_s}.
+   * Returns a monitor's runs, each with what it found, its credits and its error. Kept 30 days.
    *
    * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/runs).
    *
@@ -26557,9 +26555,9 @@ export class MonitorsChangesResource {
   /**
    * `monitors.changes.list`: List what a monitor found, newest first.
    *
-   * Returns a monitor's changes, newest first: each new item, and each item whose watched fields changed, with the
-   * item as that run read it. since returns what was found after a time (what happened since you last looked).
-   * Kept {changes_retention_s}.
+   * Returns a monitor's changes: each new item, and each item whose watched fields changed, with the item as that
+   * run read it. Pass since (the newest detected_at you already have) to get only what is new to you. Kept 30
+   * days.
    *
    * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors/{id}/changes).
    *
@@ -26602,7 +26600,7 @@ export class MonitorsResource {
    * of the endpoint, per page it reads; failed runs are free. Read what it finds with GET
    * /v1/monitors/{id}/changes, the monitor.changed event, its own webhook_url or email. Its first run starts at
    * once; later runs keep to its interval, aligned to the clock (POST /v1/monitors/{id}/run runs it now). An
-   * account has at most {max_monitors} monitors ({unpaid_max_monitors} until it has paid).
+   * account has at most 1000 monitors (10 until it has paid).
    *
    * Free; needs an API key with the `jobs` scope (POST /v1/monitors).
    *
@@ -26616,7 +26614,7 @@ export class MonitorsResource {
   /**
    * `monitors.list`: List monitors, newest first.
    *
-   * Returns the account's monitors, newest first, each with its latest run.
+   * Returns the account's monitors, each with its latest run.
    *
    * Free; needs an API key with the `jobs:read` scope (GET /v1/monitors).
    *
@@ -26786,7 +26784,7 @@ export class WebhookEndpointsResource {
    * `webhook_endpoints.create`: Register a webhook endpoint.
    *
    * Registers an https URL to receive the event types you choose, signed per Standard Webhooks. The signing secret
-   * is shown only in this answer: store it to verify deliveries. An account has at most {max_endpoints} endpoints.
+   * is shown only in this answer: store it to verify deliveries. An account has at most 16 endpoints.
    *
    * Free; needs an API key with the `admin` scope (POST /v1/webhook_endpoints).
    *
@@ -26894,8 +26892,7 @@ export class EventsResource {
   /**
    * `events.list`: List events, newest first.
    *
-   * Returns every event of the account, newest first, whether or not a webhook endpoint received it. Kept
-   * {events_retention_s}.
+   * Returns every event of the account, newest first, whether or not a webhook endpoint received it. Kept 30 days.
    *
    * Free; needs an API key with the `account:read` scope (GET /v1/events).
    *

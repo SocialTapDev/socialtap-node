@@ -4,7 +4,7 @@
 
 /// <reference types="node" />
 
-import { ROUTES } from "../commands.ts";
+import { MONITOR_EXAMPLES, ROUTES } from "../commands.ts";
 import { checkValue, intFlag, numberFlag } from "./args.ts";
 import type { Args, CliCommand } from "./command.ts";
 import type { Ctx } from "./context.ts";
@@ -244,9 +244,7 @@ export const MONITORS_COMMAND: CliCommand = {
   summary: "Monitors: run an endpoint on a schedule and get what is new or changed (each run costs the endpoint's price).",
   usage: "monitors create <platform.endpoint> | list | get <id> | update|pause|resume|run|delete <id> | changes <id> [--follow]",
   examples: [
-    "socialtap monitors create tiktok.posts --param handle=nasa --interval 1h",
-    "socialtap monitors create youtube.profile --param handle=mkbhd --interval 1d --watch 'metrics.follower_count>1000000'",
-    "socialtap monitors create reddit.search --param query=socialtap --interval 15m --webhook-url https://example.com/hooks",
+    ...MONITOR_EXAMPLES,
     "socialtap monitors changes mon_123 --follow",
     "socialtap monitors pause mon_123",
   ],

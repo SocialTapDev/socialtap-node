@@ -472,6 +472,9 @@ export const PLATFORMS: readonly { id: string; name: string; aliases: readonly s
   { id: "youtube", name: "YouTube", aliases: [], docsUrl: "https://socialtap.dev/apis/youtube/" },
 ];
 
+/** `monitors create` examples from the catalog (monitorExamples): what its help shows first. */
+export const MONITOR_EXAMPLES: readonly string[] = ["socialtap monitors create tiktok.posts --param handle=@khaby.lame --interval 1h", "socialtap monitors create tiktok.post --param url=https://www.tiktok.com/@scout2015/video/6718335390845095173 --interval 1d --watch 'metrics.view_count~5%'", "socialtap monitors create tiktok.search_posts --param query=cooking --interval 15m --webhook-url https://example.com/hooks"];
+
 /** The MCP server's toolsets (catalog mcp.toolsets): `socialtap tool` lists the tools by them. */
 export const TOOLSETS: readonly { name: string; description: string; tools: readonly string[] }[] = [
   { name: "default", description: "What a client lists without tools=: finding an endpoint, the kinds of data most platforms have, any other endpoint through call_endpoint, many calls at once with batch, the docs, monitors and the account.", tools: ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"] },
