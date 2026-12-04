@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.685.64). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.686.64). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-node).
 
@@ -360,6 +360,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `tiktok.posts` | `client.tiktok.posts.list()` | 1 credit |
 | `tiktok.profile` | `client.tiktok.profile.get()` | 1 credit |
 | `tiktok.replies` | `client.tiktok.replies.list()` | 1 credit |
+| `tiktok.reposts` | `client.tiktok.reposts.list()` | 1 credit |
 | `tiktok.search_ads` | `client.tiktok.searchAds.list()` | 1 credit |
 | `tiktok.search_hashtags` | `client.tiktok.searchHashtags.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `tiktok.search_posts` | `client.tiktok.searchPosts.list()` | 1 credit |
@@ -663,6 +664,7 @@ console.log(r.isError, r.output);
 | `list_post_related_posts` | Post related posts |
 | `list_post_reposts` | Post reposts |
 | `list_profile_mentions` | Profile mentions |
+| `list_reposts` | Reposts of a profile |
 | `list_shop_posts` | Shop posts of a profile |
 | `list_stories` | Stories of a profile |
 | `list_tracks` | Tracks of a profile |

@@ -25837,6 +25837,126 @@ export class TikTokReplies {
   }
 }
 
+/** Params of `tiktok.reposts` (GET /v1/tiktok/reposts). */
+export interface TikTokRepostsParams {
+  /**
+   * A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>),
+   * a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share link. At most 2048 characters.
+   * Example: sia
+   */
+  handle: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. TikTok doesn't date reposts, so since and until filter each page by the post's publish time and never
+   * end the walk. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `tiktok.reposts`: Videos an account reposted, newest repost first. */
+export class TikTokReposts {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Videos an account reposted, newest repost first.
+   *
+   * Returns the videos and photo posts a public TikTok account has reposted, most recent repost first, a page at a
+   * time, from its username, profile link or user ID. Each has its author, caption, hashtags, publish time, sound
+   * and view, like, comment and share counts.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 30 items per page (most recent repost first); `page.next_cursor` continues the list. An empty page
+   * with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: TikTokRepostsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: TikTokRepostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: TikTokRepostsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/tiktok/reposts", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.tiktok.reposts.iterate({...}))`. Starts
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: TikTokRepostsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: TikTokRepostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: TikTokRepostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/tiktok/reposts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
+  }
+}
+
 /** Params of `tiktok.search_ads` (GET /v1/tiktok/search_ads). */
 export interface TikTokSearchAdsParams {
   /**
@@ -27597,6 +27717,8 @@ export class TikTok {
   readonly profile: TikTokProfile;
   /** `tiktok.replies`: Thread under a comment, with likes and authors. */
   readonly replies: TikTokReplies;
+  /** `tiktok.reposts`: Videos an account reposted, newest repost first. */
+  readonly reposts: TikTokReposts;
   /** `tiktok.search_ads`: Ads by keyword or advertiser, with reach. */
   readonly searchAds: TikTokSearchAds;
   /** `tiktok.search_hashtags`: Hashtags for a keyword, topic or niche. */
@@ -27649,6 +27771,7 @@ export class TikTok {
     this.posts = new TikTokPosts(core);
     this.profile = new TikTokProfile(core);
     this.replies = new TikTokReplies(core);
+    this.reposts = new TikTokReposts(core);
     this.searchAds = new TikTokSearchAds(core);
     this.searchHashtags = new TikTokSearchHashtags(core);
     this.searchPosts = new TikTokSearchPosts(core);
