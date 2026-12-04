@@ -2038,6 +2038,110 @@ export class AppleMusic {
   }
 }
 
+/** Params of `applepodcasts.transcript` (GET /v1/applepodcasts/transcript). */
+export interface ApplePodcastsTranscriptParams {
+  /**
+   * A podcast episode: its link (podcasts.apple.com/<country>/podcast/<show>/id<show ID>?i=<episode ID>, also on
+   * itunes.apple.com or embed.podcasts.apple.com, or podcasts.apple.com/<country>/episode/<episode ID>) or its
+   * episode ID. A show's link without ?i= returns invalid_input. At most 2048 characters. Example:
+   * https://podcasts.apple.com/us/podcast/serial-s04-trailer/id917918570?i=1000649980246
+   */
+  url: string;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language spoken
+   * in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate. Example: en
+   */
+  lang?: string;
+  /**
+   * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
+   * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
+   * true: longer media too, up to the speech-to-text limit. false: captions only. Apple shows no transcript logged
+   * out, so false always returns no_transcript. One of: true, false. Example: true
+   */
+  transcribe_audio?: "true" | "false";
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `applepodcasts.transcript`: Timed transcript of a podcast episode. */
+export class ApplePodcastsTranscript {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Timed transcript of a podcast episode.
+   *
+   * Returns the timed transcript of a public Apple Podcasts episode from its link, transcribed from the episode's
+   * public audio. Each segment has its start and end time, with the full text and the language heard. A show's
+   * link names no episode and returns invalid_input.
+   *
+   * Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+   * transcribe_audio=true). Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Transcript>`: only the selected paths are sent, so any member may
+   * be absent.
+   */
+  get(params: ApplePodcastsTranscriptParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Transcript>>;
+  get(params: ApplePodcastsTranscriptParams, options?: RequestOptions): Promise<Result<PartialModel<Transcript>>>;
+  get(params: ApplePodcastsTranscriptParams, options?: RequestOptions): Promise<Result<PartialModel<Transcript>>> {
+    return this.#core._get<Transcript>("/v1/applepodcasts/transcript", { ...params }, this.#core._long(options));
+  }
+}
+
+/**
+ * Apple Podcasts endpoints.
+ *
+ * Apple Podcasts episode transcripts with each line's start and end time, from an episode's link. We transcribe
+ * the episode's public audio, in the language spoken.
+ */
+export class ApplePodcasts {
+  /** `applepodcasts.transcript`: Timed transcript of a podcast episode. */
+  readonly transcript: ApplePodcastsTranscript;
+  constructor(core: Core) {
+    this.transcript = new ApplePodcastsTranscript(core);
+  }
+}
+
 /** Params of `bluesky.comments` (GET /v1/bluesky/comments). */
 export interface BlueskyCommentsParams {
   /**
@@ -22648,13 +22752,104 @@ export class SpotifyTrack {
   }
 }
 
+/** Params of `spotify.transcript` (GET /v1/spotify/transcript). */
+export interface SpotifyTranscriptParams {
+  /**
+   * A podcast episode: its link (open.spotify.com/episode/<id>, also under /intl-<lang>/, /embed/ or
+   * /embed-podcast/, /embed?uri=spotify:episode:<id>, play.spotify.com/episode/<id>), a share link
+   * (spotify.link/<code>, spoti.fi/<code>), its URI (spotify:episode:<id>) or its 22-character ID. A track's link
+   * returns invalid_input; an audiobook chapter's, not_found. At most 2048 characters. Example:
+   * https://open.spotify.com/episode/62WRXZZt4VnodmFNmGcE0X
+   */
+  url: string;
+  /**
+   * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The language spoken
+   * in the episode, as a hint to speech-to-text. Omit to detect it. It doesn't translate. Example: en
+   */
+  lang?: string;
+  /**
+   * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
+   * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
+   * true: longer media too, up to the speech-to-text limit. false: captions only. Spotify shows no transcript
+   * logged out, so false always returns no_transcript. One of: true, false. Example: true
+   */
+  transcribe_audio?: "true" | "false";
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
+   * promotion_type, segments, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `spotify.transcript`: Timed transcript of a podcast episode. */
+export class SpotifyTranscript {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Timed transcript of a podcast episode.
+   *
+   * Returns the timed transcript of a public Spotify podcast episode from its link, transcribed from the episode's
+   * public audio. Each segment has its start and end time, with the full text and the language heard. An episode
+   * that only Spotify carries returns no_transcript.
+   *
+   * Cost: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with
+   * transcribe_audio=true). Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Transcript>`: only the selected paths are sent, so any member may
+   * be absent.
+   */
+  get(params: SpotifyTranscriptParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Transcript>>;
+  get(params: SpotifyTranscriptParams, options?: RequestOptions): Promise<Result<PartialModel<Transcript>>>;
+  get(params: SpotifyTranscriptParams, options?: RequestOptions): Promise<Result<PartialModel<Transcript>>> {
+    return this.#core._get<Transcript>("/v1/spotify/transcript", { ...params }, this.#core._long(options));
+  }
+}
+
 /**
  * Spotify endpoints.
  *
  * Spotify tracks with exact play counts, ISRC, songwriter credits and label, and artists with monthly listeners,
  * followers and top cities. Albums with every track's plays, playlists with their followers and each track's BPM
- * and key, and podcasts with ratings and episodes. Search tracks, albums, artists, playlists and podcasts by
- * keyword, or send a Spotify link, URI or ID.
+ * and key, and podcasts with ratings, episodes and episode transcripts. Search tracks, albums, artists,
+ * playlists and podcasts by keyword, or send a Spotify link, URI or ID.
  */
 export class Spotify {
   /** `spotify.album`: Full tracklist with plays, label and UPC. */
@@ -22681,6 +22876,8 @@ export class Spotify {
   readonly searchTracks: SpotifySearchTracks;
   /** `spotify.track`: Song with exact plays, ISRC and songwriter credits. */
   readonly track: SpotifyTrack;
+  /** `spotify.transcript`: Timed transcript of a podcast episode. */
+  readonly transcript: SpotifyTranscript;
   constructor(core: Core) {
     this.album = new SpotifyAlbum(core);
     this.artist = new SpotifyArtist(core);
@@ -22694,6 +22891,7 @@ export class Spotify {
     this.searchPodcasts = new SpotifySearchPodcasts(core);
     this.searchTracks = new SpotifySearchTracks(core);
     this.track = new SpotifyTrack(core);
+    this.transcript = new SpotifyTranscript(core);
   }
 }
 
@@ -26647,6 +26845,129 @@ export class TikTokSoundPosts {
   }
 }
 
+/** Params of `tiktok.stories` (GET /v1/tiktok/stories). */
+export interface TikTokStoriesParams {
+  /**
+   * A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>),
+   * a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share link. At most 2048 characters.
+   * Example: dollyparton
+   */
+  handle: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Only stories posted at or after this time: RFC 3339 or a date (midnight UTC). Stories come oldest first,
+   * so each page is filtered. Example: 2026-10-01
+   */
+  since?: string;
+  /**
+   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only stories posted before this
+   * time (exclusive): RFC 3339 or a date. The walk stops at the first story past it. Example: 2026-10-08
+   */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 3. Default: 3.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
+   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
+   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `tiktok.stories`: Stories an account has up now, with views and expiry. */
+export class TikTokStories {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Stories an account has up now, with views and expiry.
+   *
+   * Returns the stories a public TikTok account has up now, oldest first, from its username, profile link or user
+   * ID. Each story has its photos or its video's cover, its sound, publish time, the time it disappears, and its
+   * view and like counts. An account with no story up returns an empty list.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 3 items per page (oldest first); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: TikTokStoriesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: TikTokStoriesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: TikTokStoriesParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/tiktok/stories", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.tiktok.stories.iterate({...}))`. Starts
+   * at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 7 with analysis=
+   * (text; image and video analyses add per image or video)).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: TikTokStoriesParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: TikTokStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: TikTokStoriesParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/tiktok/stories", { ...params }, { base: 1, optIn: { analysis: 7 } }, options);
+  }
+}
+
 /** Params of `tiktok.top_ads` (GET /v1/tiktok/top_ads). */
 export interface TikTokTopAdsParams {
   /**
@@ -27294,6 +27615,8 @@ export class TikTok {
   readonly sound: TikTokSound;
   /** `tiktok.sound_posts`: Videos and photo posts that use a sound. */
   readonly soundPosts: TikTokSoundPosts;
+  /** `tiktok.stories`: Stories an account has up now, with views and expiry. */
+  readonly stories: TikTokStories;
   /** `tiktok.top_ads`: Best-performing ads by country, period and industry. */
   readonly topAds: TikTokTopAds;
   /** `tiktok.top_posts`: Ranked by country, period and metric. */
@@ -27335,6 +27658,7 @@ export class TikTok {
     this.searchTop = new TikTokSearchTop(core);
     this.sound = new TikTokSound(core);
     this.soundPosts = new TikTokSoundPosts(core);
+    this.stories = new TikTokStories(core);
     this.topAds = new TikTokTopAds(core);
     this.topPosts = new TikTokTopPosts(core);
     this.transcript = new TikTokTranscript(core);
