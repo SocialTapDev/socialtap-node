@@ -11562,13 +11562,38 @@ export interface Subscription {
   notice: string | null;
 }
 
+export interface PurchaseOption {
+  /** pack (credits once, never expiring) or plan (credits every month). Known values: pack, plan. */
+  type: "pack" | "plan" | (string & {});
+  /** Its ID: send it as pack or plan. */
+  id: string;
+  /** Its name with its kind (Growth plan, Growth pack): a plan and a pack may share a name. */
+  name: string;
+  /** Credits it adds; a plan's, each month. */
+  credits: number;
+  /** Its price, USD cents before tax; a plan's, each month. */
+  price_cents: number;
+  /** Its price per 1,000 credits, USD. */
+  usd_per_1000_credits: number;
+  /** When it costs your user least: the size and kind of task it fits. */
+  best_for: string;
+  /** The pack to recommend when the task's size is unclear. */
+  recommended: boolean;
+  /** The page with it selected: give your user the one you recommend. */
+  url: string;
+}
+
 export interface PurchaseLink {
   /** Always purchase_link. Known values: purchase_link. */
   object: "purchase_link" | (string & {});
   /** Give it to the person who pays: it opens in their browser, and they pay on Stripe's checkout. */
   url: string;
-  /** The pack its checkout is for; null for the page that lists every pack and plan. */
+  /** The pack the page opens with selected; null when none was named. */
   pack: string | null;
+  /** The plan the page opens with selected; null when none was named. */
+  plan: string | null;
+  /** What the account can buy, packs first, smallest up, then the plans: each with when it fits and its own url. */
+  options: PurchaseOption[];
   /** When it stops working, RFC 3339 UTC. Format: date-time. */
   expires_at: string;
 }
@@ -12557,11 +12582,10 @@ export interface CreditTransactionsQuery {
 
 /** A request's params or body (gateway routes). */
 export interface PurchaseLinkBody {
-  /**
-   * A credit pack's ID (catalog packs): the link opens that pack's checkout. Leave it out for the page that lists
-   * every pack and plan the account can buy.
-   */
+  /** A credit pack's ID (catalog packs) to select on the page. */
   pack?: string | null;
+  /** A monthly plan's ID (catalog plans) to select on the page, for work that repeats every month. Not with pack. */
+  plan?: string | null;
 }
 
 /** A request's params or body (gateway routes). */

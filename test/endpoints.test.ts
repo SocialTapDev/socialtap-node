@@ -1092,10 +1092,10 @@ test("route billing.subscription.get: GET /v1/billing/subscription", async (t) =
 test("route billing.purchase_link.create: POST /v1/billing/purchase_link", async (t) => {
   const mock = await MockServer.start();
   t.after(() => mock.close());
-  const reply = {"data":{"expires_at":"2030-01-01T00:00:00Z","object":"purchase_link","pack":"x","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
+  const reply = {"data":{"expires_at":"2030-01-01T00:00:00Z","object":"purchase_link","options":[{"best_for":"x","credits":1,"id":"x","name":"x","price_cents":1,"recommended":true,"type":"pack","url":"x","usd_per_1000_credits":1.5}],"pack":"x","plan":"x","url":"x"},"meta":{"client_request_id":"x","credits_charged":1,"credits_remaining":1,"request_id":"x","warnings":[{"code":"x","doc_url":"x","fields":["x"],"message":"x"}]}};
   const client = new SocialTap({ apiKey: API_KEY, baseURL: mock.url });
   mock.reply({ status: 200, body: reply, headers: { [HEADERS.idempotentReplayed]: "true" } });
-  const res = await client.billing.purchaseLink.create({"pack":"x"});
+  const res = await client.billing.purchaseLink.create({"pack":"x","plan":"x"});
   assert.deepEqual([res.status, res.replayed], [200, true]);
   assert.deepEqual(res.data, reply.data);
   assert.deepEqual(res.meta, reply.meta);
@@ -1104,7 +1104,7 @@ test("route billing.purchase_link.create: POST /v1/billing/purchase_link", async
   assert.equal(req.path, "/v1/billing/purchase_link");
   assert.equal(req.headers[HEADERS.apiKey], API_KEY);
   assert.match(String(req.headers[HEADERS.idempotencyKey]), /^[0-9a-f-]{36}$/);
-  assert.deepEqual(JSON.parse(req.body), {"pack":"x"});
+  assert.deepEqual(JSON.parse(req.body), {"pack":"x","plan":"x"});
 });
 
 test("route billing.auto_topup.get: GET /v1/billing/auto_topup", async (t) => {

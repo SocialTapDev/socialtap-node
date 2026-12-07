@@ -33208,9 +33208,9 @@ export class BillingPurchaseLinkResource {
   /**
    * `billing.purchase_link.create`: Get a link to buy credits.
    *
-   * Returns a link a person opens to buy credits for this account, without signing in: a page that lists every
-   * pack and plan it can buy, or one pack's checkout when you name it. They pay on Stripe's checkout, and the
-   * credits are added when they do. Any key may make one: it spends nothing.
+   * Returns a link a person opens to buy credits for this account, without signing in: a page of every pack and
+   * plan it can buy, with the one you name selected. options gives each one's price and best_for. They pay on
+   * Stripe's checkout, and the credits are added when they do. Any key may make one: it spends nothing.
    *
    * Free; needs an API key with the `account:read` scope (POST /v1/billing/purchase_link).
    *
