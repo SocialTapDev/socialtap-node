@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, BrandInput, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, BrandInput, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseLink, PurchaseLinkBody, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -33198,6 +33198,30 @@ export class BillingSubscriptionResource {
   }
 }
 
+/** The billing.purchase_link routes (billing.purchase_link.create): free. */
+export class BillingPurchaseLinkResource {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * `billing.purchase_link.create`: Get a link to buy credits.
+   *
+   * Returns a link a person opens to buy credits for this account, without signing in: a page that lists every
+   * pack and plan it can buy, or one pack's checkout when you name it. They pay on Stripe's checkout, and the
+   * credits are added when they do. Any key may make one: it spends nothing.
+   *
+   * Free; needs an API key with the `account:read` scope (POST /v1/billing/purchase_link).
+   *
+   * Sends an Idempotency-Key (yours, or a new UUID reused by this call's retries), so it is retried like a GET and
+   * a retry never repeats the work.
+   */
+  create(body: PurchaseLinkBody = {}, options?: RouteOptions): Promise<Result<PurchaseLink, EnvelopeRouteMeta>> {
+    return this.#core._call<PurchaseLink, EnvelopeRouteMeta>("POST", "/v1/billing/purchase_link", {}, body, options, true);
+  }
+}
+
 /** The billing.auto_topup routes (billing.auto_topup.get): free. */
 export class BillingAutoTopupResource {
   readonly #core: Core;
@@ -33269,6 +33293,8 @@ export class BillingResource {
   readonly checkout: BillingCheckoutResource;
   /** The billing.subscription routes (billing.subscription.get). */
   readonly subscription: BillingSubscriptionResource;
+  /** The billing.purchase_link routes (billing.purchase_link.create). */
+  readonly purchaseLink: BillingPurchaseLinkResource;
   /** The billing.auto_topup routes (billing.auto_topup.get). */
   readonly autoTopup: BillingAutoTopupResource;
   /** The billing.purchases routes (billing.purchases.list, billing.purchases.receipt). */
@@ -33277,6 +33303,7 @@ export class BillingResource {
     this.#core = core;
     this.checkout = new BillingCheckoutResource(core);
     this.subscription = new BillingSubscriptionResource(core);
+    this.purchaseLink = new BillingPurchaseLinkResource(core);
     this.autoTopup = new BillingAutoTopupResource(core);
     this.purchases = new BillingPurchasesResource(core);
   }

@@ -11562,6 +11562,17 @@ export interface Subscription {
   notice: string | null;
 }
 
+export interface PurchaseLink {
+  /** Always purchase_link. Known values: purchase_link. */
+  object: "purchase_link" | (string & {});
+  /** Give it to the person who pays: it opens in their browser, and they pay on Stripe's checkout. */
+  url: string;
+  /** The pack its checkout is for; null for the page that lists every pack and plan. */
+  pack: string | null;
+  /** When it stops working, RFC 3339 UTC. Format: date-time. */
+  expires_at: string;
+}
+
 export interface PaymentMethodSummary {
   /**
    * What kind of payment method: card (Apple Pay and Google Pay included), link (Stripe's Link), cashapp (Cash App
@@ -12542,6 +12553,15 @@ export interface CreditTransactionsQuery {
   limit?: number;
   /** page.next_cursor of the previous page. */
   cursor?: string;
+}
+
+/** A request's params or body (gateway routes). */
+export interface PurchaseLinkBody {
+  /**
+   * A credit pack's ID (catalog packs): the link opens that pack's checkout. Leave it out for the page that lists
+   * every pack and plan the account can buy.
+   */
+  pack?: string | null;
 }
 
 /** A request's params or body (gateway routes). */
