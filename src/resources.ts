@@ -20979,8 +20979,8 @@ export interface RumbleTranscriptParams {
   url: string;
   /**
    * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). The caption track's
-   * language: an uploaded track in it, else Rumble's automatic one. A language the video lacks returns its default
-   * track, named in language. Omit for an uploaded track in the spoken language. Example: en
+   * language: an uploaded track in it, else Rumble's automatic one. A language the video lacks returns
+   * no_transcript listing those it has. Omit for an uploaded track in the spoken language. Example: en
    */
   lang?: string;
   /**
@@ -27366,8 +27366,9 @@ export interface TikTokTranscriptParams {
   url: string;
   /**
    * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Picks the caption
-   * track in this language, or TikTok's translation into it. Without one: the video's original language, then any
-   * track. TikTok's own codes (eng-US) work too. Example: en
+   * track in this language, or TikTok's translation into it. One the video lacks returns no_transcript listing
+   * those it has. Without captions, the language speech-to-text listens for. Omit for the video's original
+   * language, then any track. TikTok's own codes (eng-US) work too. Example: en
    */
   lang?: string;
   /**
@@ -30450,8 +30451,8 @@ export interface XTranscriptParams {
   url: string;
   /**
    * Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). X captions a video
-   * only in its spoken language, so another lang still returns that track; language says which. Without captions,
-   * the language speech-to-text listens for, detected when omitted. Example: en
+   * only in its spoken language: another lang returns no_transcript listing it. Without captions, the language
+   * speech-to-text listens for, detected when omitted. Example: en
    */
   lang?: string;
   /**
