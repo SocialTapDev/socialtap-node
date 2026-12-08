@@ -10000,6 +10000,16 @@ export interface Topic {
   unknown_fields: string[];
 }
 
+export interface CaptionTrack {
+  /** BCP-47 language of the track. */
+  language: string;
+  /**
+   * True for the platform's automatic captions, false for captions the creator added; null when the platform
+   * doesn't say.
+   */
+  is_auto_generated: boolean | null;
+}
+
 export interface Segment {
   /** Start time in milliseconds from the beginning of the media. */
   start_ms: number;
@@ -10148,6 +10158,11 @@ export interface Transcript {
   is_auto_generated: boolean;
   /** BCP-47 caption languages the platform offers for this post; [] if none or not listed. */
   available_languages: string[];
+  /**
+   * Caption tracks the platform offers for this post, each language once per kind (the creator's or automatic);
+   * pass one's language as lang to get it. [] if none or not listed.
+   */
+  caption_tracks: CaptionTrack[];
   /** Media duration in milliseconds; null when unknown. */
   duration_ms: number | null;
   /** Timed cues in order; never empty on success. */

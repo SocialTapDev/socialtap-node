@@ -547,7 +547,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise (default) returns the fields that answer most questions, without caption_tracks, segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
           "enum": [
             "concise",
             "full"
@@ -5126,7 +5126,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise (default) returns the fields that answer most questions, without caption_tracks, segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
           "enum": [
             "concise",
             "full"
