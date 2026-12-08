@@ -8582,6 +8582,16 @@ export interface ProductShipping {
   is_offered: boolean | null;
   /** Standard shipping fee in major units of the product's currency; 0 = free shipping. */
   fee: number | null;
+  /**
+   * First day of the standard delivery estimate, as that date at 00:00:00Z (date-only: approximate_fields); equal
+   * to latest_delivery_at for a one-day estimate; null when the platform gives no start. Format: date-time.
+   */
+  earliest_delivery_at: string | null;
+  /**
+   * Last day of the standard delivery estimate, as that date at 00:00:00Z (date-only: approximate_fields); null
+   * when the platform gives no estimate. Format: date-time.
+   */
+  latest_delivery_at: string | null;
 }
 
 export interface AmazonContributor {
@@ -8761,6 +8771,18 @@ export interface AmazonProductSpecific {
    * none.
    */
   availability_label: string | null;
+  /**
+   * The standard delivery line, as Amazon words it for a visitor without Prime (FREE delivery Sat 12 Dec on your
+   * first eligible order); its fee and days are in shipping. Null when not shown (Kindle books, unavailable
+   * products, pages that show none).
+   */
+  delivery_label: string | null;
+  /**
+   * Amazon offers the product with Prime delivery (fast free delivery for Prime members); null where the
+   * marketplace shows a signed-out visitor no Prime offer (most marketplaces but amazon.com) and outside search
+   * results.
+   */
+  is_prime: boolean | null;
   /** Who ships the featured offer (Amazon, or the seller), as the buy box says; null when not shown. */
   ships_from: string | null;
   /**

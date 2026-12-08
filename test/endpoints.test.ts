@@ -56,7 +56,9 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
                     "status": "available",
                     "type": "best_deal"
                   },
+                  "delivery_label": null,
                   "features": [],
+                  "is_prime": null,
                   "is_sponsored": null,
                   "metrics": {
                     "bought_past_month_count": null,
@@ -80,8 +82,10 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
               "price": 39.99,
               "seller": null,
               "shipping": {
+                "earliest_delivery_at": null,
                 "fee": null,
-                "is_offered": null
+                "is_offered": null,
+                "latest_delivery_at": null
               },
               "thumbnail_url": "https://m.media-amazon.com/images/I/51kY6VkfPeL.jpg",
               "title": "Ring Battery Doorbell 2K (newest model), Matte Mocha",
@@ -135,7 +139,9 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
                     "status": "available",
                     "type": "best_deal"
                   },
+                  "delivery_label": null,
                   "features": [],
+                  "is_prime": null,
                   "is_sponsored": null,
                   "metrics": {
                     "bought_past_month_count": null,
@@ -159,8 +165,10 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
               "price": 349,
               "seller": null,
               "shipping": {
+                "earliest_delivery_at": null,
                 "fee": null,
-                "is_offered": null
+                "is_offered": null,
+                "latest_delivery_at": null
               },
               "thumbnail_url": "https://m.media-amazon.com/images/I/61IXKmM4f9L.jpg",
               "title": "Bambu Lab P1S 3D Printer, Ready-to-Use FDM 3D Printer | Beginner-Friendly Ecosystem with MakerWorld Model Library, Enclosed CoreXY, High Speed & Precision Printing",
@@ -215,7 +223,9 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
                     "status": "available",
                     "type": "best_deal"
                   },
+                  "delivery_label": null,
                   "features": [],
+                  "is_prime": null,
                   "is_sponsored": null,
                   "metrics": {
                     "bought_past_month_count": null,
@@ -239,8 +249,10 @@ test("amazon.deal_products: list and iterate walk the catalog example's pages wi
               "price": 878.99,
               "seller": null,
               "shipping": {
+                "earliest_delivery_at": null,
                 "fee": null,
-                "is_offered": null
+                "is_offered": null,
+                "latest_delivery_at": null
               },
               "thumbnail_url": "https://m.media-amazon.com/images/I/61XcQS5XuML.jpg",
               "title": "EF ECOFLOW DELTA 3 Max Portable Power Station, 2048Wh LFP Battery, 2400W | 3400W X-Boost Output, Ultra-Fast 0-80% Charging in 1.13 Hr, Home Backup & RV Camping, Solar Generator (Solar Panel Optional)",
@@ -370,11 +382,13 @@ test("amazon.product: get returns the catalog example", async (t) => {
                 "categories": [],
                 "contributors": [],
                 "deal": null,
+                "delivery_label": null,
                 "features": [
                   "WORLD’S BEST IN-EAR ACTIVE NOISE CANCELLATION — Removes up to 2x more unwanted noise than AirPods Pro 2* so you can stay fully immersed in the moment.*",
                   "BREAKTHROUGH AUDIO PERFORMANCE — Experience breathtaking, three-dimensional audio with AirPods Pro 3. A new acoustic architecture delivers transformed bass, detailed clarity so you can hear every instrument, and stunningly vivid vocals.",
                   "HEART RATE SENSING — Built-in heart rate sensing lets you track your heart rate and calories burned for up to 50 different workout types.* With iPhone, you will have access to the Move ring, step count, and the new Workout Buddy,* powered by Apple Intelligence.*"
                 ],
+                "is_prime": null,
                 "is_sponsored": null,
                 "metrics": {
                   "bought_past_month_count": 10000,
@@ -405,8 +419,10 @@ test("amazon.product: get returns the catalog example", async (t) => {
               "username": null
             },
             "shipping": {
+              "earliest_delivery_at": null,
               "fee": 0,
-              "is_offered": true
+              "is_offered": true,
+              "latest_delivery_at": null
             },
             "thumbnail_url": "https://m.media-amazon.com/images/I/61solmQSSlL._AC_SL1500_.jpg",
             "title": "Apple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation",
