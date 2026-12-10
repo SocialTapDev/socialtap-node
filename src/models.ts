@@ -3746,7 +3746,7 @@ export interface SoundcloudProfileSpecific {
 }
 
 export interface SnapchatSnap {
-  /** The Snap's ID; null on a saved Story's Snaps, where the platform names none. */
+  /** The Snap's ID. */
   id: string | null;
   /**
    * image or video; null when the platform names another kind. New values may be added. Known values: image,
@@ -3755,9 +3755,12 @@ export interface SnapchatSnap {
   type: "image" | "video" | (string & {}) | null;
   /** The Snap's image or video file. Format: uri. */
   media_url: string | null;
-  /** A preview image of the Snap. Format: uri. */
+  /** A preview image of the Snap; null on most Snaps. Format: uri. */
   preview_url: string | null;
-  /** When it was posted, RFC 3339 UTC. Format: date-time. */
+  /**
+   * When it was posted, RFC 3339 UTC; null on a saved Story's Snaps, which the platform doesn't date. Format:
+   * date-time.
+   */
   posted_at: string | null;
 }
 
@@ -3830,7 +3833,10 @@ export interface SnapchatProfileSpecific {
    * profile's.
    */
   user_id: string | null;
-  /** Image of the account's Snapcode, the scannable code that adds it. Format: uri. */
+  /**
+   * Image of the account's Snapcode, the scannable code that adds it; null since Snapchat stopped serving it.
+   * Format: uri.
+   */
   snapcode_url: string | null;
   /** The category the account chose, as the platform identifies it (public-profile-category-v3-people). */
   category_id: string | null;

@@ -21275,7 +21275,7 @@ export class SnapchatProfile {
    *
    * Returns a public Snapchat profile from its username or link, with its subscriber count, bio, links, public
    * Story and the Spotlights its page shows. It also has the name, picture, banner, verified star, category,
-   * place, Snapcode, creation and update times, saved Stories with each Snap's file, and recommended accounts.
+   * place, creation and update times, saved Stories with each Snap's file, and recommended accounts.
    *
    * Cost: 1 credit. Failed requests and cache hits are free.
    *
