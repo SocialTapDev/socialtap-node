@@ -19279,7 +19279,7 @@ export interface RedditPostsParams {
    * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
    * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
    * page. On popular and controversial, since also picks Reddit's time filter (past hour, day, week, month or
-   * year), the narrowest that covers it, so the ranking counts that span. Without since: all time. Example:
+   * year), so the ranking counts that span. A date a week back picks the week. Without since: all time. Example:
    * 2026-10-01
    */
   since?: string;
@@ -19475,7 +19475,7 @@ export interface RedditProfileCommentsParams {
    * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
    * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
    * page. On popular and controversial, since also picks Reddit's time filter (past hour, day, week, month or
-   * year), the narrowest that covers it, so the ranking counts that span. Without since: all time. Example:
+   * year), so the ranking counts that span. A date a week back picks the week. Without since: all time. Example:
    * 2026-10-01
    */
   since?: string;
@@ -20110,7 +20110,7 @@ export interface RedditSubredditPostsParams {
    * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
    * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
    * page. On popular and controversial, since also picks Reddit's time filter (past hour, day, week, month or
-   * year), the narrowest that covers it, so the ranking counts that span. Without since: all time. Example:
+   * year), so the ranking counts that span. A date a week back picks the week. Without since: all time. Example:
    * 2026-10-01
    */
   since?: string;
