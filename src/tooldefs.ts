@@ -135,7 +135,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -155,6 +155,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -250,7 +255,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "boolean"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -268,7 +273,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -288,6 +293,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -358,7 +368,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -378,6 +388,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -456,7 +471,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged.",
           "type": "string"
         },
         "limit": {
@@ -474,7 +489,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -494,6 +509,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -547,7 +567,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -567,6 +587,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -611,7 +636,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out pages and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out pages and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -631,12 +656,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -677,7 +707,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out bottom_post_id and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out bottom_post_id and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -697,12 +727,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -731,7 +766,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -751,12 +786,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -886,7 +926,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Only on some platforms (find_endpoint lists which). Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Only on some platforms (find_endpoint lists which). Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -904,7 +944,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "full returns every field, at the same price.",
+          "description": "full returns every field, at the same price; fields, only the paths it names.",
           "enum": [
             "concise",
             "full"
@@ -924,6 +964,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -976,7 +1021,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "arguments": {
           "additionalProperties": true,
-          "description": "The arguments every item shares: platform, detail, a list's limit (with call_endpoint: endpoint and its arguments).",
+          "description": "The arguments every item shares: platform, detail, a list's limit. With call_endpoint: {\"endpoint\": \"tiktok.hashtag\", \"arguments\": {\"detail\": \"full\"}}, the endpoint's own arguments nested.",
           "type": "object"
         },
         "values": {
@@ -990,7 +1035,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "array"
         },
         "items": {
-          "description": "Instead of values: each item's own arguments, over the shared ones.",
+          "description": "Instead of values: each item's own arguments, over the shared ones (with call_endpoint, nested in arguments as well).",
           "items": {
             "type": "object"
           },
@@ -999,7 +1044,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "array"
         },
         "max_credits": {
-          "description": "The most the whole batch may be charged, in credits. Items that would pass it are canceled, free.",
+          "description": "The most the whole batch may be charged, in credits. Items run within it (one waits while those running may still use it); those it can't cover once the others are charged are canceled, free.",
           "minimum": 1,
           "type": "integer"
         },
@@ -1564,7 +1609,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1584,6 +1629,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -1658,7 +1708,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -1676,7 +1726,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1696,6 +1746,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -1736,7 +1791,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -1754,7 +1809,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1774,6 +1829,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -1821,7 +1881,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -1839,7 +1899,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1859,6 +1919,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -1906,7 +1971,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -1924,7 +1989,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1944,6 +2009,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -1983,7 +2053,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2001,7 +2071,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2021,6 +2091,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2126,7 +2201,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2144,7 +2219,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2164,6 +2239,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2232,7 +2312,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2250,7 +2330,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2270,6 +2350,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2313,7 +2398,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2331,7 +2416,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2351,6 +2436,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2389,7 +2479,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2407,7 +2497,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2427,6 +2517,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2465,7 +2560,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -2483,7 +2578,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2503,6 +2598,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2574,7 +2674,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2594,6 +2694,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2650,7 +2755,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2670,6 +2775,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2734,7 +2844,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2754,6 +2864,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2819,7 +2934,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2839,6 +2954,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2903,7 +3023,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2923,6 +3043,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -2971,7 +3096,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2991,6 +3116,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3047,7 +3177,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3067,6 +3197,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3115,7 +3250,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3135,6 +3270,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3191,7 +3331,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3211,6 +3351,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3271,7 +3416,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3291,6 +3436,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3347,7 +3497,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3367,6 +3517,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3423,7 +3578,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3443,6 +3598,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3499,7 +3659,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3519,6 +3679,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3581,7 +3746,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3601,6 +3766,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3657,7 +3827,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3677,6 +3847,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3733,7 +3908,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3753,6 +3928,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3801,7 +3981,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3821,6 +4001,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3891,7 +4076,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3911,6 +4096,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -3987,7 +4177,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4007,6 +4197,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4041,7 +4236,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4061,6 +4256,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4099,7 +4299,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4119,6 +4319,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4157,7 +4362,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4177,6 +4382,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4218,7 +4428,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged.",
           "type": "string"
         },
         "limit": {
@@ -4236,7 +4446,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4256,6 +4466,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4286,7 +4501,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged.",
           "type": "string"
         },
         "limit": {
@@ -4304,7 +4519,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4324,6 +4539,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4377,7 +4597,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4397,6 +4617,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4445,7 +4670,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4465,6 +4690,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4530,7 +4760,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4550,6 +4780,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4598,7 +4833,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4618,6 +4853,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4666,7 +4906,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4686,6 +4926,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4744,7 +4989,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4764,6 +5009,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4805,7 +5055,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4825,6 +5075,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4874,7 +5129,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged.",
           "type": "string"
         },
         "limit": {
@@ -4892,7 +5147,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4912,6 +5167,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -4956,7 +5216,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged.",
           "type": "string"
         },
         "limit": {
@@ -4974,7 +5234,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4994,6 +5254,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5050,7 +5315,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5070,6 +5335,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5130,7 +5400,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5150,6 +5420,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5192,7 +5467,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5212,6 +5487,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5249,7 +5529,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5269,6 +5549,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5364,7 +5649,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
@@ -5382,7 +5667,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5402,6 +5687,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5537,7 +5827,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5557,6 +5847,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -5588,7 +5883,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5608,12 +5903,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5683,7 +5983,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5703,12 +6003,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5740,7 +6045,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5760,12 +6065,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5796,7 +6106,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5816,12 +6126,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5855,7 +6170,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5875,12 +6190,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5906,7 +6226,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, text, published_at, thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, text, published_at, thumbnail_url and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5926,12 +6246,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -5969,7 +6294,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out categories, description, postal_code, phone, website_url, is_claimed, opening_hours, parent, images and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out categories, description, postal_code, phone, website_url, is_claimed, opening_hours, parent, images and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5989,12 +6314,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6020,7 +6350,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out cover_url, play_url, streaming_links and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out cover_url, play_url, streaming_links and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6040,12 +6370,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6071,7 +6406,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6091,12 +6426,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6121,7 +6461,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out sample and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out sample and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6141,12 +6481,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6176,7 +6521,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6196,12 +6541,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6226,7 +6576,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out icon_url, media and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out icon_url, media and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6246,12 +6596,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6289,7 +6644,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, thumbnail_width, thumbnail_height and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, thumbnail_width, thumbnail_height and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6309,12 +6664,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6339,7 +6699,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6359,12 +6719,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6393,7 +6758,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6413,6 +6778,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -6443,7 +6813,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6463,12 +6833,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6493,7 +6868,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6513,12 +6888,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6543,7 +6923,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out cover_url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out cover_url and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6563,12 +6943,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6593,7 +6978,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out raw_url, ref and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out raw_url, ref and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6613,12 +6998,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6648,7 +7038,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6668,13 +7058,18 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle",
         "target"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6703,7 +7098,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6723,12 +7118,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6757,7 +7157,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6777,12 +7177,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6807,7 +7212,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out url and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6827,12 +7232,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6857,7 +7267,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6877,12 +7287,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6915,7 +7330,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6935,12 +7350,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -6988,7 +7408,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7008,12 +7428,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7050,7 +7475,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses for each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page and image +3 credits per image (up to 4 an item).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all and their inputs). Price: text one extra per page, in proportion to the items judged and image +3 credits per image (up to 4 an item).",
           "type": "string"
         },
         "limit": {
@@ -7068,7 +7493,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7088,6 +7513,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -7140,7 +7570,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7160,12 +7590,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7204,7 +7639,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7224,12 +7659,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7268,7 +7708,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7288,12 +7728,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7369,7 +7814,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7389,12 +7834,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7437,7 +7887,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7457,12 +7907,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7518,7 +7973,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7538,12 +7993,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7582,7 +8042,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7602,12 +8062,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7694,7 +8159,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7714,6 +8179,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -7767,7 +8237,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7787,12 +8257,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7848,7 +8323,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7868,12 +8343,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7916,7 +8396,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, product_id, url, title, country_code, metrics and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, product_id, url, title, country_code, metrics and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7936,12 +8416,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -7984,7 +8469,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8004,12 +8489,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8067,7 +8557,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8087,12 +8577,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8168,7 +8663,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8188,6 +8683,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -8240,7 +8740,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8260,12 +8760,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8304,7 +8809,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8324,12 +8829,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8368,7 +8878,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8388,12 +8898,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8466,7 +8981,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8486,6 +9001,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -8546,7 +9066,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8566,6 +9086,11 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
@@ -8618,7 +9143,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out notes, assets, tarball_url, zipball_url and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out notes, assets, tarball_url, zipball_url and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8638,12 +9163,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8714,7 +9244,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8734,12 +9264,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8778,7 +9313,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8798,12 +9333,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8846,7 +9386,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8866,12 +9406,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "handle"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8922,7 +9467,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8942,12 +9487,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -8990,7 +9540,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9010,12 +9560,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9069,7 +9624,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9089,13 +9644,18 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform",
         "category"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9205,7 +9765,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9225,12 +9785,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9288,7 +9853,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9308,12 +9873,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9360,7 +9930,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9380,12 +9950,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "platform"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9457,7 +10032,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) in the first call.",
+          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) or fields in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9477,12 +10052,17 @@ export const TOOLS: readonly ToolDefinition[] = [
         "cursor": {
           "description": "A previous result's next_cursor.",
           "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "description": "Arguments by name that this schema doesn't list: a platform's own filters, an analysis's inputs, fields (find_endpoint names them).",
+          "type": "object"
         }
       },
       "required": [
         "url"
       ],
-      "additionalProperties": false
+      "additionalProperties": true
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
@@ -9505,7 +10085,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most the job may spend, never held up front. Default: the sum of every item's maximum price, times its max_pages. Items that would pass it are canceled.",
+          "description": "The most the job may spend, never held up front. Default: the sum of every item's maximum price, times its max_pages. An item waits while running items may still use it, and is canceled when the charges leave too little for it.",
           "minimum": 1,
           "type": "integer"
         },

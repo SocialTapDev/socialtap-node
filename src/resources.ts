@@ -309,9 +309,9 @@ export interface AmazonReviewsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-   * near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+   * image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
    */
   analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -511,8 +511,9 @@ export interface AmazonSellerParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -588,8 +589,9 @@ export interface AmazonShopParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -774,10 +776,10 @@ export interface AmazonShopPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -1096,8 +1098,9 @@ export interface AppleMusicArtistParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -1288,8 +1291,9 @@ export interface AppleMusicSearchArtistsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -1512,10 +1516,10 @@ export interface AppleMusicSearchTracksParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -1833,10 +1837,10 @@ export interface AppleMusicTopTracksParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -1945,10 +1949,10 @@ export interface AppleMusicTrackParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -2080,9 +2084,9 @@ export interface ApplePodcastsTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -2198,9 +2202,10 @@ export interface BlueskyCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -2349,10 +2354,11 @@ export interface BlueskyPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -2459,10 +2465,10 @@ export interface BlueskyPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -2558,8 +2564,9 @@ export interface BlueskyProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -2681,10 +2688,11 @@ export interface BlueskySearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -2877,10 +2885,11 @@ export interface CosmosCollectionPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -3063,10 +3072,11 @@ export interface CosmosPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -3164,10 +3174,10 @@ export interface CosmosPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -3262,8 +3272,9 @@ export interface CosmosProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -3455,10 +3466,11 @@ export interface CosmosSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -3591,9 +3603,9 @@ export interface FacebookAdParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -3676,9 +3688,9 @@ export interface FacebookAdTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -3800,9 +3812,9 @@ export interface FacebookAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -3891,8 +3903,9 @@ export interface FacebookAdvertiserParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -3992,9 +4005,10 @@ export interface FacebookCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -4423,10 +4437,11 @@ export interface FacebookGroupPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -4605,10 +4620,11 @@ export interface FacebookPhotosParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -4804,10 +4820,11 @@ export interface FacebookPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -4906,10 +4923,10 @@ export interface FacebookPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -5005,8 +5022,9 @@ export interface FacebookProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -5099,10 +5117,11 @@ export interface FacebookReelsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -5228,9 +5247,10 @@ export interface FacebookRepliesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -5361,9 +5381,9 @@ export interface FacebookSearchAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -5470,8 +5490,9 @@ export interface FacebookSearchAdvertisersParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -5685,8 +5706,9 @@ export interface FacebookSearchGroupsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -6057,8 +6079,9 @@ export interface FacebookSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -6184,8 +6207,9 @@ export interface FacebookSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -6290,9 +6314,9 @@ export interface FacebookTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -6500,9 +6524,10 @@ export interface FandomCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -6599,10 +6624,10 @@ export interface FandomPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -7024,9 +7049,10 @@ export interface FandomWikiPageCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -7263,10 +7289,10 @@ export interface FandomWikiPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -7388,10 +7414,10 @@ export interface FandomWikiRecentPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -7757,8 +7783,9 @@ export interface GitHubFollowersParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -7861,8 +7888,9 @@ export interface GitHubFollowingParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -7952,8 +7980,9 @@ export interface GitHubIssueParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+   * topics.
    */
   analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -8045,9 +8074,10 @@ export interface GitHubIssueCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -8182,8 +8212,8 @@ export interface GitHubIssuesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, language, near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, language, near_duplicate_of, sentiment, topics.
    */
   analysis?: string | readonly ("criteria" | "entities" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -8280,8 +8310,8 @@ export interface GitHubPinnedRepositoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers maintenance_status.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers maintenance_status.
    */
   analysis?: string | readonly ("maintenance_status")[];
 }
@@ -8361,8 +8391,9 @@ export interface GitHubProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -8466,8 +8497,9 @@ export interface GitHubProfilePullRequestsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+   * topics.
    */
   analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -8738,8 +8770,8 @@ export interface GitHubRepositoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers maintenance_status.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers maintenance_status.
    */
   analysis?: string | readonly ("maintenance_status")[];
 }
@@ -8819,8 +8851,8 @@ export interface GitHubRepositoryParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers maintenance_status.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers maintenance_status.
    */
   analysis?: string | readonly ("maintenance_status")[];
 }
@@ -8893,8 +8925,9 @@ export interface GitHubRepositoryContributorsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -9025,8 +9058,9 @@ export interface GitHubSearchIssuesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, labels, language, near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, labels, language, near_duplicate_of, sentiment,
+   * topics.
    */
   analysis?: string | readonly ("criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -9134,8 +9168,9 @@ export interface GitHubSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -9251,8 +9286,8 @@ export interface GitHubSearchRepositoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers maintenance_status.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers maintenance_status.
    */
   analysis?: string | readonly ("maintenance_status")[];
 }
@@ -9348,8 +9383,9 @@ export interface GitHubTrendingProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -9462,8 +9498,8 @@ export interface GitHubTrendingRepositoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers maintenance_status.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers maintenance_status.
    */
   analysis?: string | readonly ("maintenance_status")[];
 }
@@ -9622,9 +9658,9 @@ export interface GoogleAdParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -9743,9 +9779,9 @@ export interface GoogleAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -9839,8 +9875,9 @@ export interface GoogleAdvertiserParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -9960,9 +9997,9 @@ export interface GoogleSearchAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -10074,8 +10111,9 @@ export interface GoogleSearchAdvertisersParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -10290,8 +10328,9 @@ export interface GoogleMapsContributorParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -10387,9 +10426,9 @@ export interface GoogleMapsContributorReviewsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-   * near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+   * image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
    */
   analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -10495,8 +10534,8 @@ export interface GoogleMapsPlaceParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers owner_response_rate, rating_trend.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers owner_response_rate, rating_trend.
    */
   analysis?: string | readonly ("owner_response_rate" | "rating_trend")[];
 }
@@ -10569,10 +10608,10 @@ export interface GoogleMapsPlacePhotosParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -10681,10 +10720,10 @@ export interface GoogleMapsPlacePostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -10823,9 +10862,9 @@ export interface GoogleMapsPlaceReviewsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-   * near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+   * image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
    */
   analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -10920,10 +10959,10 @@ export interface GoogleMapsPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11040,8 +11079,8 @@ export interface GoogleMapsSearchPlacesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers owner_response_rate, rating_trend.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers owner_response_rate, rating_trend.
    */
   analysis?: string | readonly ("owner_response_rate" | "rating_trend")[];
 }
@@ -11159,9 +11198,10 @@ export interface HackerNewsCommentParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11264,9 +11304,10 @@ export interface HackerNewsCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11382,10 +11423,10 @@ export interface HackerNewsFeedStoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11520,9 +11561,10 @@ export interface HackerNewsSearchCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11668,10 +11710,10 @@ export interface HackerNewsSearchStoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11768,10 +11810,10 @@ export interface HackerNewsStoryParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -11847,8 +11889,9 @@ export interface HackerNewsUserParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -11938,9 +11981,10 @@ export interface HackerNewsUserCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -12049,10 +12093,10 @@ export interface HackerNewsUserFavoritesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -12175,10 +12219,10 @@ export interface HackerNewsUserStoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -12419,9 +12463,10 @@ export interface InstagramCommentParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -12519,9 +12564,10 @@ export interface InstagramCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -12862,10 +12908,11 @@ export interface InstagramHashtagPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13124,10 +13171,11 @@ export interface InstagramPlacePostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13246,10 +13294,11 @@ export interface InstagramPlaylistStoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13432,10 +13481,11 @@ export interface InstagramPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13532,10 +13582,10 @@ export interface InstagramPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13631,8 +13681,9 @@ export interface InstagramProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -13722,10 +13773,11 @@ export interface InstagramReelsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -13929,8 +13981,9 @@ export interface InstagramSearchPlacesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14047,10 +14100,11 @@ export interface InstagramSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14170,8 +14224,9 @@ export interface InstagramSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14293,8 +14348,9 @@ export interface InstagramSearchSoundsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14489,8 +14545,9 @@ export interface InstagramSimilarProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -14654,10 +14711,11 @@ export interface InstagramSoundPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14753,10 +14811,11 @@ export interface InstagramStoryParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -14894,9 +14953,9 @@ export interface InstagramTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -14986,10 +15045,11 @@ export interface InstagramTrendingPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -15244,10 +15304,10 @@ export interface KickPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -15336,9 +15396,9 @@ export interface KickTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -15429,8 +15489,9 @@ export interface KomiPageParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -15515,10 +15576,11 @@ export interface KwaiPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -15617,10 +15679,10 @@ export interface KwaiPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -15716,8 +15778,9 @@ export interface KwaiProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -15806,8 +15869,9 @@ export interface LnkBioProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -15892,9 +15956,9 @@ export interface LinkedInAdParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -15979,9 +16043,10 @@ export interface LinkedInCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -16150,8 +16215,9 @@ export interface LinkedInEmployeesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -16312,8 +16378,9 @@ export interface LinkedInFollowingParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -16667,10 +16734,11 @@ export interface LinkedInLikedPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -16766,10 +16834,11 @@ export interface LinkedInPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -16867,8 +16936,9 @@ export interface LinkedInPostReactionsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -16980,10 +17050,11 @@ export interface LinkedInPostRepostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -17107,10 +17178,10 @@ export interface LinkedInPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -17206,8 +17277,9 @@ export interface LinkedInProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -17300,9 +17372,10 @@ export interface LinkedInProfileCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -17536,9 +17609,9 @@ export interface LinkedInSearchAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -17755,8 +17828,9 @@ export interface LinkedInSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -17883,8 +17957,9 @@ export interface LinkedInSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -17989,9 +18064,9 @@ export interface LinkedInTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -18151,8 +18226,9 @@ export interface LinkmeProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -18237,8 +18313,9 @@ export interface LinktreeProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -18331,8 +18408,9 @@ export interface LinktreeSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -18446,8 +18524,9 @@ export interface PillarPageParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -18600,10 +18679,10 @@ export interface PinterestBoardPinsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -18840,10 +18919,10 @@ export interface PinterestPinParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -18948,10 +19027,10 @@ export interface PinterestPinsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -19046,8 +19125,9 @@ export interface PinterestProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -19128,10 +19208,10 @@ export interface PinterestSearchPinsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -19528,9 +19608,10 @@ export interface RedditCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -19734,10 +19815,11 @@ export interface RedditPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -19842,10 +19924,10 @@ export interface RedditPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -19940,8 +20022,9 @@ export interface RedditProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -20038,9 +20121,10 @@ export interface RedditProfileCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -20167,9 +20251,10 @@ export interface RedditSearchCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -20307,10 +20392,11 @@ export interface RedditSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -20418,8 +20504,9 @@ export interface RedditSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -20673,10 +20760,11 @@ export interface RedditSubredditPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -20786,9 +20874,9 @@ export interface RedditTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -20946,9 +21034,10 @@ export interface RumbleCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -21104,10 +21193,11 @@ export interface RumblePostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -21224,10 +21314,10 @@ export interface RumblePostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -21324,8 +21414,9 @@ export interface RumbleProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -21427,10 +21518,11 @@ export interface RumbleSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -21539,9 +21631,9 @@ export interface RumbleTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -21677,9 +21769,10 @@ export interface SnapchatCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -21828,8 +21921,9 @@ export interface SnapchatProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -21899,10 +21993,10 @@ export interface SnapchatSpotlightParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -22004,8 +22098,9 @@ export interface SoundCloudArtistParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -22130,10 +22225,10 @@ export interface SoundCloudTrackParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -22235,10 +22330,10 @@ export interface SoundCloudTracksParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -22415,8 +22510,9 @@ export interface SpotifyArtistParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -22557,10 +22653,10 @@ export interface SpotifyPlaylistTracksParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -22734,10 +22830,10 @@ export interface SpotifyPodcastEpisodesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -22947,8 +23043,9 @@ export interface SpotifySearchArtistsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -23243,10 +23340,10 @@ export interface SpotifySearchTracksParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -23345,10 +23442,10 @@ export interface SpotifyTrackParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -23438,9 +23535,9 @@ export interface SpotifyTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -23567,8 +23664,9 @@ export interface TelegramChannelParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -23667,10 +23765,10 @@ export interface TelegramChannelPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -23821,10 +23919,10 @@ export interface TelegramPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -23934,8 +24032,9 @@ export interface TelegramSearchChannelsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24081,9 +24180,10 @@ export interface ThreadsCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24232,10 +24332,11 @@ export interface ThreadsPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24332,10 +24433,10 @@ export interface ThreadsPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24431,8 +24532,9 @@ export interface ThreadsProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -24528,10 +24630,11 @@ export interface ThreadsSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24638,8 +24741,9 @@ export interface ThreadsSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -24761,9 +24865,9 @@ export interface TikTokAdParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -24893,9 +24997,10 @@ export interface TikTokCommentParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -24993,9 +25098,10 @@ export interface TikTokCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -25271,10 +25377,11 @@ export interface TikTokEffectPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -25436,8 +25543,9 @@ export interface TikTokFollowersParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -25538,8 +25646,9 @@ export interface TikTokFollowingParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -25701,10 +25810,11 @@ export interface TikTokHashtagPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -25821,10 +25931,11 @@ export interface TikTokLikedPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -25993,10 +26104,11 @@ export interface TikTokPlacePostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26112,10 +26224,11 @@ export interface TikTokPlaylistPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26293,10 +26406,11 @@ export interface TikTokPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26393,10 +26507,10 @@ export interface TikTokPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26491,8 +26605,9 @@ export interface TikTokProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -26580,9 +26695,10 @@ export interface TikTokRepliesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26699,10 +26815,11 @@ export interface TikTokRepostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -26846,9 +26963,9 @@ export interface TikTokSearchAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -26959,8 +27076,9 @@ export interface TikTokSearchHashtagsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27080,10 +27198,11 @@ export interface TikTokSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27203,8 +27322,9 @@ export interface TikTokSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27324,8 +27444,9 @@ export interface TikTokSearchSoundsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27534,8 +27655,9 @@ export interface TikTokSearchTopParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27707,10 +27829,11 @@ export interface TikTokSoundPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27830,10 +27953,11 @@ export interface TikTokStoriesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -27970,9 +28094,9 @@ export interface TikTokTopAdsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers criteria, entities, format, image_safety_labels, labels, language, near_duplicate_of, topics,
-   * video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
    */
   analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
   /**
@@ -28097,10 +28221,11 @@ export interface TikTokTopPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -28210,9 +28335,9 @@ export interface TikTokTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -28406,10 +28531,11 @@ export interface TikTokTrendingPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -28789,9 +28915,9 @@ export interface TikTokShopReviewsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers aspects, authenticity_risk, brand_mentions, criteria, entities, image_safety_labels, labels, language,
-   * near_duplicate_of, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers aspects, authenticity_risk, brand_mentions, criteria, entities,
+   * image_safety_labels, labels, language, near_duplicate_of, sentiment, topics.
    */
   analysis?: string | readonly ("aspects" | "authenticity_risk" | "brand_mentions" | "criteria" | "entities" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "sentiment" | "topics")[];
   /**
@@ -28994,10 +29120,11 @@ export interface TruthSocialPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -29094,10 +29221,10 @@ export interface TruthSocialPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -29193,8 +29320,9 @@ export interface TruthSocialProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -29339,8 +29467,9 @@ export interface TwitchProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -29509,9 +29638,9 @@ export interface TwitchTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -29586,10 +29715,10 @@ export interface TwitchVideoParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -29697,10 +29826,10 @@ export interface TwitchVideosParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -29848,9 +29977,10 @@ export interface XCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30024,10 +30154,11 @@ export interface XCommunityPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30357,8 +30488,9 @@ export interface XListFollowersParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -30447,10 +30579,11 @@ export interface XPostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30559,10 +30692,10 @@ export interface XPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30659,8 +30792,9 @@ export interface XProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -30753,10 +30887,11 @@ export interface XProfileMentionsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30876,8 +31011,9 @@ export interface XSearchCommunitiesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -30990,8 +31126,9 @@ export interface XSearchHashtagsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -31120,8 +31257,9 @@ export interface XSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -31242,8 +31380,9 @@ export interface XSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -31410,9 +31549,9 @@ export interface XTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -31581,8 +31720,9 @@ export interface YelpSearchBusinessesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, criteria, entities, labels, language, near_duplicate_of,
+   * relevance, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -31715,10 +31855,11 @@ export interface YouTubeChannelPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -31841,9 +31982,10 @@ export interface YouTubeCommentsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32130,10 +32272,11 @@ export interface YouTubeHashtagPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32296,10 +32439,11 @@ export interface YouTubePlaylistPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32493,10 +32637,11 @@ export interface YouTubePostParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32603,10 +32748,11 @@ export interface YouTubePostRelatedPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32746,10 +32892,10 @@ export interface YouTubePostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, promotion_type, relevance, safety_labels, sentiment,
-   * themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, promotion_type,
+   * relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -32848,8 +32994,9 @@ export interface YouTubeProfileParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -32949,9 +33096,10 @@ export interface YouTubeRepliesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind, criteria, entities, labels,
-   * language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics, toxicity.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, comment_kind,
+   * criteria, entities, labels, language, near_duplicate_of, relevance, safety_labels, sentiment, themes, topics,
+   * toxicity.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "comment_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -33185,10 +33333,11 @@ export interface YouTubeSearchPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -33295,8 +33444,9 @@ export interface YouTubeSearchProfilesParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers account_kind, criteria, entities, labels, language, near_duplicate_of, niches, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers account_kind, criteria, entities, labels, language, near_duplicate_of,
+   * niches, topics.
    */
   analysis?: string | readonly ("account_kind" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "niches" | "topics")[];
   /**
@@ -33495,10 +33645,11 @@ export interface YouTubeSoundPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -33623,10 +33774,11 @@ export interface YouTubeTopPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
@@ -33735,9 +33887,9 @@ export interface YouTubeTranscriptParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers brand_mentions, brand_safety, criteria, disclosure, entities, labels, language, near_duplicate_of,
-   * promotion_type, segments, sentiment, topics.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers brand_mentions, brand_safety, criteria, disclosure, entities, labels,
+   * language, near_duplicate_of, promotion_type, segments, sentiment, topics.
    */
   analysis?: string | readonly ("brand_mentions" | "brand_safety" | "criteria" | "disclosure" | "entities" | "labels" | "language" | "near_duplicate_of" | "promotion_type" | "segments" | "sentiment" | "topics")[];
   /**
@@ -33838,10 +33990,11 @@ export interface YouTubeTrendingPostsParams {
   /**
    * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
    * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
-   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
-   * offers attack_target, brand_mentions, brand_safety, buying_intent, criteria, disclosure, entities, format,
-   * image_safety_labels, labels, language, near_duplicate_of, outlier_score, promotion_type, relevance,
-   * safety_labels, sentiment, themes, topics, toxicity, video_brand_safety, video_safety_labels.
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
    */
   analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
   /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */

@@ -7140,9 +7140,12 @@ export interface Engagement {
   oldest_post_at: string | null;
   /** Publish time of the newest counted post, RFC 3339 UTC: when the account last posted. Format: date-time. */
   newest_post_at: string | null;
-  /** ID of the rated post with the most interactions (likes + comments); the first on a tie. */
+  /**
+   * ID of the rated post with the most interactions (likes + comments). With no rated post, the counted post with
+   * the most likes, or the most views where more posts show views than likes. The first on a tie.
+   */
   top_post_id: string | null;
-  /** ID of the rated post with the fewest interactions; the first on a tie. */
+  /** ID of the post with the fewest of what top_post_id ranks by; the first on a tie. */
   bottom_post_id: string | null;
   /** Fields only this platform has, under its ID (platform_specific.<platform>); each null when unknown. */
   platform_specific: EngagementPlatformSpecific;
@@ -7299,11 +7302,14 @@ export interface TikTokHashtagSpecific {
    */
   rank: number | null;
   /**
-   * Places climbed since the previous period (negative: fell, 0: unchanged); null when new to the board or off a
-   * board.
+   * Places climbed since the previous period (negative: fell, 0: unchanged); null when new, off a board, or
+   * unstated: Creative Center's logged-out board states none.
    */
   rank_change: number | null;
-  /** First time on the board this period; null off a board. */
+  /**
+   * First time on the board this period; null off a board, or unstated: Creative Center's logged-out board states
+   * none.
+   */
   is_new_to_board: boolean | null;
   /** Posts with the tag published in the board's period (the request's window); null off a board. */
   period_post_count: number | null;
@@ -11424,6 +11430,11 @@ export interface PageInfo {
    * be added. Known values: end, platform_limit, max_pages.
    */
   end_reason: "end" | "platform_limit" | "max_pages" | (string & {}) | null;
+  /**
+   * How many of the items this page fetched where left out: data holds the rest, so a filtered page can be short
+   * or empty while has_more is true. null when the request has no where.
+   */
+  filtered_count: number | null;
 }
 
 export interface RouteMeta {
@@ -12973,7 +12984,8 @@ export interface CreateJobRequest {
   max_age?: number | null;
   /**
    * The most the job may spend, never held up front. Default: the sum of every item's maximum price, times its
-   * max_pages. Items that would pass it are canceled.
+   * max_pages. An item waits while running items may still use it, and is canceled when the charges leave too
+   * little for it.
    */
   max_credits?: number | null;
   /**
