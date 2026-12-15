@@ -87,7 +87,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "applemusic",
             "bluesky",
@@ -117,7 +117,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -130,12 +130,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +2 credits, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -143,17 +143,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -167,12 +167,12 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "list_posts",
     title: "Posts of a profile",
-    description: "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: Bluesky, Cosmos, Facebook, Instagram, Kwai, Reddit, Rumble, Threads, TikTok, Truth Social, X: 1 credit. LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end.",
+    description: "The posts of a profile, a page per call: public posts (videos, reels, shorts, photos, carousels, tweets and text) with their author, text, media, and views, likes and comments. Pass handle: a profile link, @handle, username or ID. Price per successful page: LinkedIn: 1 credit (public page) or 10 credits (data partner). YouTube: 1 credit + 1 per started group of 15 videos filled in (with fill=true). Other platforms: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
     inputSchema: {
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "bluesky",
             "cosmos",
@@ -250,17 +250,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "boolean"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -268,7 +268,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -276,17 +276,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -300,12 +300,12 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "get_profile",
     title: "Profile by handle",
-    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: Apple Music, Bluesky, Cosmos, Facebook, GitHub, Google, Google Maps, Hacker News, Instagram, Komi, Kwai, Lnk.Bio, Linkme, Linktree, Pillar, Pinterest, Reddit, Rumble, Snapchat, SoundCloud, Spotify, Telegram, Threads, TikTok, Truth Social, Twitch, X, YouTube: 1 credit. LinkedIn: 1 credit (public page or web search) or 5 credits (data partner).",
+    description: "Public accounts (creators, channels, pages, companies, communities) with their bio, links, and follower and post counts. Pass handle: a profile link, @handle, username or ID. Price per successful call: LinkedIn: 1 credit (public page or web search) or 5 credits (data partner). Other platforms: 1 credit.",
     inputSchema: {
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "applemusic",
             "bluesky",
@@ -353,12 +353,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -366,17 +366,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -390,12 +390,12 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "list_comments",
     title: "Comments of a post",
-    description: "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: Bluesky, Facebook, Fandom, Hacker News, Instagram, Reddit, Rumble, Snapchat, Threads, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 5 credits (data partner). Follow next_cursor while it is set; a short page is not the end.",
+    description: "The comments of a post, a page per call: public comments and replies with their author, text, place in the thread, and like and reply counts. Pass url: its link or ID. Price per successful page: LinkedIn: 1 credit (public page) or 5 credits (data partner). Other platforms: 1 credit. Follow next_cursor while it is set; a short page is not the end.",
     inputSchema: {
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "bluesky",
             "facebook",
@@ -414,7 +414,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -456,17 +456,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 1000,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -474,7 +474,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -482,17 +482,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -506,12 +506,12 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "get_transcript",
     title: "Transcript by link",
-    description: "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Apple Podcasts, Kick, Spotify, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Facebook, Instagram, LinkedIn, Reddit, Rumble, TikTok, X, YouTube: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
+    description: "Timed transcripts of public videos: the platform's caption track, or speech-to-text on the audio when there is none. Pass url: its link or ID. Price per successful call: Apple Podcasts, Kick, Spotify, Twitch: 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true). Other platforms: 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true).",
     inputSchema: {
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "applepodcasts",
             "facebook",
@@ -529,7 +529,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -542,12 +542,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "boolean"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all and their inputs). Price: text +6 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without caption_tracks, segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -555,17 +555,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -577,14 +577,78 @@ export const TOOLS: readonly ToolDefinition[] = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
-    name: "get_engagement",
-    title: "Engagement by handle",
-    description: "Engagement rate, average views, likes and comments, posting cadence and top post of an account, computed from recent posts the same way on every platform. Pass handle: a profile link, @handle, username or ID. Price per successful call: Facebook, Instagram, Reddit, Rumble, TikTok, X, YouTube: 1 credit. LinkedIn: 1 credit (public page) or 15 credits (data partner).",
+    name: "get_contact",
+    title: "Contact by handle",
+    description: "Emails, phone numbers and links a creator published in their bio, on their link-in-bio page or on their own website, each with the page it was found on. Pass handle: a profile link, @handle, username or ID. Price per successful call: 1 credit + 9 per answer with an email or phone number.",
     inputSchema: {
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
+          "enum": [
+            "bluesky",
+            "facebook",
+            "github",
+            "instagram",
+            "linkedin",
+            "pinterest",
+            "reddit",
+            "snapchat",
+            "soundcloud",
+            "telegram",
+            "threads",
+            "tiktok",
+            "twitch",
+            "x",
+            "youtube"
+          ],
+          "type": "string"
+        },
+        "handle": {
+          "description": "A profile link, @handle, username or ID.",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "detail": {
+          "default": "concise",
+          "description": "concise leaves out pages and platform_specific: to get one, pass full (same price) in the first call.",
+          "enum": [
+            "concise",
+            "full"
+          ],
+          "type": "string"
+        },
+        "max_age": {
+          "description": "Accept a stored copy up to this many seconds old.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_credits": {
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "description": "A previous result's next_cursor.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "additionalProperties": false
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
+    name: "get_engagement",
+    title: "Engagement by handle",
+    description: "Engagement rate, average views, likes and comments, posting cadence and top post of an account, computed from recent posts the same way on every platform. Pass handle: a profile link, @handle, username or ID. Price per successful call: LinkedIn: 1 credit (public page) or 15 credits (data partner). Other platforms: 1 credit.",
+    inputSchema: {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook",
             "instagram",
@@ -613,7 +677,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without bottom_post_id and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out bottom_post_id and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -621,17 +685,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -650,7 +714,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "cosmos",
             "pinterest",
@@ -661,13 +725,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -675,17 +739,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -699,7 +763,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   {
     name: "search",
     title: "Search by query",
-    description: "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Amazon, Apple Music, Bluesky, Cosmos, Fandom, GitHub, Google, Google Maps, Hacker News, Instagram, Pinterest, Reddit, Rumble, Spotify, Threads, TikTok Shop, Yelp, YouTube: 1 credit. Facebook, LinkedIn, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint's params name them for each search.",
+    description: "Search a platform by query for ads, advertisers, albums, businesses, channels, comments, communities, events, groups, hashtags, issues, jobs, places, playlists, podcasts, posts, products, profiles, repositories, sounds, suggestions, top or wiki_pages. Pass platform, type and query. Types by platform: amazon: products; applemusic: albums, profiles, playlists, posts; bluesky: posts; cosmos: playlists, posts; facebook: ads, advertisers, events, groups, products, places, posts, profiles; fandom: wiki_pages; github: issues, profiles, repositories; google: ads, profiles, suggestions; googlemaps: places; hackernews: comments, posts; instagram: hashtags, places, posts, profiles, sounds, suggestions; linkedin: ads, jobs, posts, profiles; linktree: profiles; pinterest: posts; reddit: comments, posts, profiles, communities; rumble: posts; spotify: albums, profiles, playlists, podcasts, posts; telegram: channels; threads: posts, profiles; tiktok: ads, hashtags, posts, profiles, sounds, suggestions, top; tiktokshop: products; x: communities, hashtags, posts, profiles; yelp: businesses; youtube: playlists, posts, profiles, suggestions. Price per successful page: Facebook, LinkedIn, Linktree, Telegram, TikTok, X: 1 credit + 1 per result filled in (with fill=true). Other platforms: 1 credit. Follow next_cursor while it is set; a short page is not the end. It also takes each platform's own filters (such as kind or author), not listed here: find_endpoint names them for each search.",
     inputSchema: {
       "type": "object",
       "properties": {
@@ -718,6 +782,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "hackernews",
             "instagram",
             "linkedin",
+            "linktree",
             "pinterest",
             "reddit",
             "rumble",
@@ -733,7 +798,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "type": {
-          "description": "What to search for. Each platform searches some types (the tool's description lists them).",
+          "description": "What to search for: the description lists each platform's types.",
           "enum": [
             "ads",
             "advertisers",
@@ -821,17 +886,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Only on some platforms (find_endpoint lists which). Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Only on some platforms (find_endpoint lists which). Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -839,7 +904,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions; full returns every field. Same price.",
+          "description": "full returns every field, at the same price.",
           "enum": [
             "concise",
             "full"
@@ -847,17 +912,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -939,7 +1004,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of its results. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1035,7 +1100,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "integer"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old (free), like the endpoints' max_age. Default: always fresh.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
@@ -1111,14 +1176,14 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "idempotency_key": {
-          "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+          "description": "Makes a retry safe: the same key and arguments return the first call's result (its current state) instead of running again. Default: derived from the arguments; a new value runs them again.",
           "maxLength": 255,
           "minLength": 1,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "description": "full returns every field, settings included.",
           "enum": [
             "concise",
             "full"
@@ -1168,7 +1233,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "description": "full returns every field, settings included.",
           "enum": [
             "concise",
             "full"
@@ -1217,7 +1282,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns each change's item with its endpoint's concise fields (as the endpoint tools do); full returns every field.",
+          "description": "concise: each change's item with its endpoint's concise fields; full: every field.",
           "enum": [
             "concise",
             "full"
@@ -1254,7 +1319,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "integer"
         },
         "max_age": {
-          "description": "Seconds a cached answer may be old; 0 for always fresh.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
@@ -1334,7 +1399,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "description": "full returns every field, settings included.",
           "enum": [
             "concise",
             "full"
@@ -1377,7 +1442,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "properties": {
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields an agent acts on; full returns every field, the account's settings included.",
+          "description": "full returns every field, settings included.",
           "enum": [
             "concise",
             "full"
@@ -1408,7 +1473,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "idempotency_key": {
-          "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+          "description": "Makes a retry safe: the same key and arguments return the first call's result (its current state) instead of running again. Default: derived from the arguments; a new value runs them again.",
           "maxLength": 255,
           "minLength": 1,
           "type": "string"
@@ -1482,7 +1547,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram"
           ],
@@ -1494,12 +1559,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +2 credits, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1507,17 +1572,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1536,7 +1601,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook",
             "fandom",
@@ -1546,7 +1611,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -1593,17 +1658,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 40,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -1611,7 +1676,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1619,17 +1684,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1648,7 +1713,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "cosmos",
             "pinterest",
@@ -1658,7 +1723,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -1671,17 +1736,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -1689,7 +1754,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1697,17 +1762,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1726,7 +1791,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram",
             "tiktok",
@@ -1735,7 +1800,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -1756,17 +1821,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 36,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -1774,7 +1839,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1782,17 +1847,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1811,7 +1876,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "googlemaps",
             "instagram",
@@ -1820,7 +1885,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -1841,17 +1906,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -1859,7 +1924,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1867,17 +1932,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -1896,7 +1961,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram",
             "tiktok",
@@ -1905,7 +1970,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -1918,17 +1983,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -1936,7 +2001,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -1944,17 +2009,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2061,17 +2126,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2079,7 +2144,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2087,17 +2152,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2167,17 +2232,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 40,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2185,7 +2250,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2193,17 +2258,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2222,7 +2287,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "telegram",
             "youtube"
@@ -2248,17 +2313,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2266,7 +2331,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2274,17 +2339,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2303,7 +2368,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "linkedin",
             "tiktok"
@@ -2324,17 +2389,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2342,7 +2407,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2350,17 +2415,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2379,7 +2444,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook",
             "instagram"
@@ -2400,17 +2465,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 12,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2418,7 +2483,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2426,17 +2491,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2455,7 +2520,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "fandom"
           ],
@@ -2490,18 +2555,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +70 credits per page of 40 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +70 credits per page of 40 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 40,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 40,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2509,7 +2574,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2517,17 +2582,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2546,7 +2611,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "tiktok"
           ],
@@ -2566,18 +2631,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +53 credits per page of 30 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2585,7 +2650,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2593,17 +2658,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2650,18 +2715,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +53 credits per page of 30 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2669,7 +2734,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2677,17 +2742,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2706,7 +2771,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook"
           ],
@@ -2735,18 +2800,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +14 credits per page of 8 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +14 credits per page of 8 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 8,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 8,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2754,7 +2819,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2762,17 +2827,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2791,7 +2856,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "pinterest"
           ],
@@ -2819,18 +2884,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +44 credits per page of 25 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +44 credits per page of 25 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 25,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2838,7 +2903,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2846,17 +2911,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2875,7 +2940,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "googlemaps"
           ],
@@ -2887,18 +2952,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +18 credits per page of 10 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +18 credits per page of 10 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 10,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 10,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2906,7 +2971,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2914,17 +2979,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -2943,7 +3008,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram"
           ],
@@ -2963,18 +3028,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +87 credits per page of 50 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -2982,7 +3047,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -2990,17 +3055,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3019,7 +3084,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "spotify"
           ],
@@ -3031,18 +3096,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +174 credits per page of 100 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3050,7 +3115,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3058,17 +3123,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3087,7 +3152,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "spotify"
           ],
@@ -3107,18 +3172,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +87 credits per page of 50 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3126,7 +3191,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3134,17 +3199,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3163,7 +3228,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "youtube"
           ],
@@ -3187,18 +3252,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "boolean"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +87 credits per page of 50 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3206,7 +3271,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3214,17 +3279,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3243,7 +3308,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "linkedin"
           ],
@@ -3263,18 +3328,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +174 credits per page of 100 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3282,7 +3347,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3290,17 +3355,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3319,7 +3384,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "x"
           ],
@@ -3339,18 +3404,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +35 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +35 credits per page of 20 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3358,7 +3423,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3366,17 +3431,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3395,7 +3460,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktok"
           ],
@@ -3415,18 +3480,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +53 credits per page of 30 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3434,7 +3499,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3442,17 +3507,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3471,7 +3536,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "amazon"
           ],
@@ -3497,18 +3562,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +35 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +35 credits per page of 20 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3516,7 +3581,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3524,17 +3589,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3553,7 +3618,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktok"
           ],
@@ -3573,18 +3638,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +6 credits per page of 3 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +6 credits per page of 3 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 3,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 3,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3592,7 +3657,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3600,17 +3665,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3629,7 +3694,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "soundcloud"
           ],
@@ -3649,18 +3714,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +87 credits per page of 50 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +87 credits per page of 50 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3668,7 +3733,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3676,17 +3741,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3705,7 +3770,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "hackernews"
           ],
@@ -3717,18 +3782,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +53 credits per page of 30 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +53 credits per page of 30 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3736,7 +3801,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3744,17 +3809,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3773,7 +3838,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "hackernews"
           ],
@@ -3807,18 +3872,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +174 credits per page of 100 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3826,7 +3891,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3834,17 +3899,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3863,7 +3928,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "twitch"
           ],
@@ -3903,18 +3968,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +174 credits per page of 100 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +174 credits per page of 100 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -3922,7 +3987,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, link_url, language, coauthors, thumbnail_url, media, mentions, is_sponsored, is_nsfw and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3930,17 +3995,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -3959,7 +4024,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook"
           ],
@@ -3971,12 +4036,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -3984,17 +4049,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4013,7 +4078,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "amazon"
           ],
@@ -4029,12 +4094,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4042,17 +4107,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4071,7 +4136,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "amazon"
           ],
@@ -4087,12 +4152,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4100,17 +4165,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4129,7 +4194,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github",
             "linkedin",
@@ -4153,17 +4218,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4171,7 +4236,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4179,17 +4244,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4208,7 +4273,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github",
             "tiktok"
@@ -4221,17 +4286,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4239,7 +4304,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4247,17 +4312,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4276,7 +4341,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "linkedin"
           ],
@@ -4293,18 +4358,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +28 credits per page of 25 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +28 credits per page of 25 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 25,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4312,7 +4377,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4320,17 +4385,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4349,7 +4414,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "x"
           ],
@@ -4361,18 +4426,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +219 credits per page of 200 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +219 credits per page of 200 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 200,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4380,7 +4445,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4388,17 +4453,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4417,7 +4482,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "linkedin"
           ],
@@ -4446,18 +4511,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +110 credits per page of 100 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +110 credits per page of 100 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4465,7 +4530,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4473,17 +4538,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4502,7 +4567,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -4514,18 +4579,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +110 credits per page of 100 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +110 credits per page of 100 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4533,7 +4598,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4541,17 +4606,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4570,7 +4635,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "instagram"
           ],
@@ -4582,18 +4647,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +55 credits per page of 50 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +55 credits per page of 50 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4601,7 +4666,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4609,17 +4674,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4660,18 +4725,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all, and their inputs). Price: text ones +28 credits per page of 25 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as topics,account_kind,niches,entities (find_endpoint lists all and their inputs). Price: text +28 credits per page of 25 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 25,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4679,7 +4744,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, country_code and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, country_code and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4687,17 +4752,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4716,7 +4781,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "hackernews",
             "instagram",
@@ -4725,7 +4790,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -4735,12 +4800,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4748,17 +4813,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4777,7 +4842,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "hackernews",
             "linkedin",
@@ -4809,17 +4874,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4827,7 +4892,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4835,17 +4900,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4864,7 +4929,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook",
             "tiktok",
@@ -4873,7 +4938,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -4891,17 +4956,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page.",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text a flat extra per page.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4909,7 +4974,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4917,17 +4982,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -4946,7 +5011,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -4966,18 +5031,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +160 credits per page of 100 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +160 credits per page of 100 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -4985,7 +5050,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -4993,17 +5058,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5022,7 +5087,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "fandom"
           ],
@@ -5046,18 +5111,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all, and their inputs). Price: text ones +320 credits per page of 200 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,buying_intent,brand_safety,toxicity (find_endpoint lists all and their inputs). Price: text +320 credits per page of 200 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 200,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 200,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -5065,7 +5130,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, post_id, url, edited_at, is_edited, is_liked_by_author and is_by_post_author: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5073,17 +5138,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5102,7 +5167,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook"
           ],
@@ -5122,12 +5187,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "boolean"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all, and their inputs). Price: text ones +6 credits.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,brand_safety,brand_mentions,topics (find_endpoint lists all and their inputs). Price: text +6 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without caption_tracks, segments and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out caption_tracks, segments and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5135,17 +5200,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5164,7 +5229,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook",
             "google",
@@ -5174,17 +5239,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones +1 credit, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for the item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all and their inputs). Price: text +1 credit, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5192,17 +5257,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5221,7 +5286,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook",
             "google"
@@ -5299,17 +5364,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page, image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all and their inputs). Price: text a flat extra per page, image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 40,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -5317,7 +5382,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5325,17 +5390,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5453,18 +5518,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all, and their inputs). Price: text ones +20 credits per page of 20 (fewer items, fewer credits), image ones +3 credits per image (up to 4 an item) and video ones +30 credits per video up to 3 minutes.",
+          "description": "Analyses for each item, comma-separated, such as topics,entities,format,labels (find_endpoint lists all and their inputs). Price: text +20 credits per page of 20 (fewer items, fewer credits), image +3 credits per image (up to 4 an item) and video +30 credits per video up to 3 minutes.",
           "type": "string"
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -5472,7 +5537,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out paid_by, publisher_platforms, languages, country_codes, is_political, reach, audience_size and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5480,17 +5545,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5509,7 +5574,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram",
             "tiktok"
@@ -5517,13 +5582,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5531,17 +5596,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5604,13 +5669,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -5618,7 +5683,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5626,17 +5691,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5655,7 +5720,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook",
             "fandom",
@@ -5665,7 +5730,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -5675,7 +5740,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, categories, rules and moderators; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5683,17 +5748,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5712,7 +5777,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "amazon",
             "facebook",
@@ -5721,7 +5786,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -5731,7 +5796,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5739,17 +5804,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5768,7 +5833,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "applemusic",
             "spotify"
@@ -5776,7 +5841,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -5790,7 +5855,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, cover_url, upc, copyrights and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5798,17 +5863,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5827,7 +5892,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "tiktok",
             "youtube"
@@ -5835,13 +5900,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, text, published_at, thumbnail_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, text, published_at, thumbnail_url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5849,17 +5914,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5878,7 +5943,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "googlemaps",
             "instagram"
@@ -5886,7 +5951,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -5899,12 +5964,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Only on Google Maps. Analyses to add to the item, comma-separated: owner_response_rate,rating_trend. Price: text ones +2 credits.",
+          "description": "Only on Google Maps. Analyses for the item, comma-separated: owner_response_rate,rating_trend. Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without categories, description, postal_code, phone, website_url, is_claimed, opening_hours, parent, images and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out categories, description, postal_code, phone, website_url, is_claimed, opening_hours, parent, images and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5912,17 +5977,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5941,7 +6006,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram",
             "tiktok"
@@ -5949,13 +6014,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without cover_url, play_url, streaming_links and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out cover_url, play_url, streaming_links and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -5963,17 +6028,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -5992,7 +6057,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram",
             "pinterest"
@@ -6000,13 +6065,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6014,17 +6079,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6043,7 +6108,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktok"
           ],
@@ -6056,7 +6121,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without sample and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out sample and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6064,17 +6129,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6093,7 +6158,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github"
           ],
@@ -6111,7 +6176,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6119,17 +6184,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6148,7 +6213,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "tiktok"
           ],
@@ -6161,7 +6226,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without icon_url, media and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out icon_url, media and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6169,17 +6234,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6198,7 +6263,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "instagram"
           ],
@@ -6224,7 +6289,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, thumbnail_width, thumbnail_height and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, thumbnail_width, thumbnail_height and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6232,17 +6297,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6261,7 +6326,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook"
           ],
@@ -6274,7 +6339,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, cover_url and community_id; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6282,17 +6347,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6311,7 +6376,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -6323,12 +6388,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all and their inputs). Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6336,17 +6401,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6365,7 +6430,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "linkedin"
           ],
@@ -6378,7 +6443,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, industries, job_functions, skills, benefits, expires_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6386,17 +6451,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6415,7 +6480,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktok"
           ],
@@ -6428,7 +6493,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, thumbnail_url and streams; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6436,17 +6501,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6465,7 +6530,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "spotify"
           ],
@@ -6478,7 +6543,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without cover_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out cover_url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6486,17 +6551,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6515,7 +6580,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -6528,7 +6593,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without raw_url, ref and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out raw_url, ref and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6536,17 +6601,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6565,7 +6630,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "x"
           ],
@@ -6583,7 +6648,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6591,17 +6656,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6621,7 +6686,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -6633,12 +6698,12 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to the item, comma-separated: maintenance_status. Price: text ones +2 credits.",
+          "description": "Analyses for the item, comma-separated: maintenance_status. Price: text +2 credits.",
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6646,17 +6711,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6675,7 +6740,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "x"
           ],
@@ -6692,7 +6757,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, thumbnail_url and streams; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6700,17 +6765,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6729,7 +6794,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "instagram"
           ],
@@ -6742,7 +6807,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6750,17 +6815,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6779,7 +6844,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "pinterest"
           ],
@@ -6792,7 +6857,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6800,17 +6865,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6829,7 +6894,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "fandom"
           ],
@@ -6850,7 +6915,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without markup, markup_format, html, sections, editor, revision_id and edit_summary; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6858,17 +6923,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6887,7 +6952,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktok",
             "youtube"
@@ -6909,13 +6974,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -6923,7 +6988,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -6931,17 +6996,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -6960,7 +7025,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "amazon",
             "tiktokshop"
@@ -6968,7 +7033,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "url": {
-          "description": "A link to the item (as shared: a mobile, short or share link works) or its ID.",
+          "description": "Its link (a mobile, short or share link works) or ID.",
           "maxLength": 2048,
           "type": "string"
         },
@@ -6985,17 +7050,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones a flat extra per page and image ones +3 credits per image (up to 4 an item).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all and their inputs). Price: text a flat extra per page and image +3 credits per image (up to 4 an item).",
           "type": "string"
         },
         "limit": {
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7003,7 +7068,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7011,17 +7076,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7040,7 +7105,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github"
           ],
@@ -7061,13 +7126,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7075,7 +7140,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, head_sha, text and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7083,17 +7148,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7112,7 +7177,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "pinterest"
           ],
@@ -7125,13 +7190,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7139,7 +7204,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7147,17 +7212,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7176,7 +7241,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "cosmos"
           ],
@@ -7189,13 +7254,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7203,7 +7268,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7211,17 +7276,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7240,7 +7305,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "fandom"
           ],
@@ -7290,13 +7355,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 500,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 500,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7304,7 +7369,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform_type, head_sha, text and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform_type, head_sha, text and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7312,17 +7377,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7358,13 +7423,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7372,7 +7437,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7380,17 +7445,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7409,7 +7474,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "facebook"
           ],
@@ -7439,13 +7504,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 8,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 8,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7453,7 +7518,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, cover_url and community_id; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7461,17 +7526,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7490,7 +7555,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "instagram"
           ],
@@ -7503,13 +7568,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 10,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 10,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7517,7 +7582,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7525,17 +7590,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7554,7 +7619,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -7610,18 +7675,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,criteria (find_endpoint lists all, and their inputs). Price: text ones +120 credits per page of 100 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,topics,entities,criteria (find_endpoint lists all and their inputs). Price: text +120 credits per page of 100 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7629,7 +7694,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7637,17 +7702,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7666,7 +7731,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "linkedin"
           ],
@@ -7688,13 +7753,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 30,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 30,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7702,7 +7767,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, industries, job_functions, skills, benefits, expires_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7710,17 +7775,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7739,7 +7804,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "linkedin"
           ],
@@ -7769,13 +7834,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 60,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 60,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7783,7 +7848,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, industries, job_functions, skills, benefits, expires_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7791,17 +7856,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7820,7 +7885,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "amazon"
           ],
@@ -7837,13 +7902,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 11,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 11,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7851,7 +7916,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, product_id, url, title, country_code, metrics and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, product_id, url, title, country_code, metrics and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7859,17 +7924,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7888,7 +7953,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github"
           ],
@@ -7900,18 +7965,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +11 credits per page of 6 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated: maintenance_status. Price: text +11 credits per page of 6 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 6,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 6,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -7919,7 +7984,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -7927,17 +7992,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -7956,7 +8021,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "facebook"
           ],
@@ -7988,13 +8053,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 12,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 12,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8002,7 +8067,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, cover_url and community_id; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, cover_url and community_id: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8010,17 +8075,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8039,7 +8104,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "googlemaps"
           ],
@@ -8084,18 +8149,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones +8 credits per page of 5 (fewer items, fewer credits) and image ones +3 credits per image (up to 4 an item).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all and their inputs). Price: text +8 credits per page of 5 (fewer items, fewer credits) and image +3 credits per image (up to 4 an item).",
           "type": "string"
         },
         "limit": {
           "default": 5,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 5,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8103,7 +8168,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8111,17 +8176,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8161,13 +8226,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8175,7 +8240,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8183,17 +8248,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8212,7 +8277,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "tiktokshop"
           ],
@@ -8225,13 +8290,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8239,7 +8304,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8247,17 +8312,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8276,7 +8341,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "linkedin"
           ],
@@ -8289,13 +8354,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 25,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8303,7 +8368,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without avatar_url, banner_url, categories, rules and moderators; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out avatar_url, banner_url, categories, rules and moderators: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8311,17 +8376,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8340,7 +8405,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github"
           ],
@@ -8382,18 +8447,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all, and their inputs). Price: text ones +60 credits per page of 50 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,topics,entities,labels (find_endpoint lists all and their inputs). Price: text +60 credits per page of 50 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8401,7 +8466,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, closed_by, merged_by, base_branch, head_branch, head_repository and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8409,17 +8474,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8438,7 +8503,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "googlemaps"
           ],
@@ -8462,18 +8527,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all, and their inputs). Price: text ones +16 credits per page of 10 (fewer items, fewer credits) and image ones +3 credits per image (up to 4 an item).",
+          "description": "Analyses for each item, comma-separated, such as sentiment,brand_mentions,topics,entities (find_endpoint lists all and their inputs). Price: text +16 credits per page of 10 (fewer items, fewer credits) and image +3 credits per image (up to 4 an item).",
           "type": "string"
         },
         "limit": {
           "default": 10,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 10,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8481,7 +8546,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out platform, url, language, variant_id, media, country_code, is_incentivized and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8489,17 +8554,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8518,7 +8583,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "github"
           ],
@@ -8539,13 +8604,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 10,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 10,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8553,7 +8618,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without notes, assets, tarball_url, zipball_url and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out notes, assets, tarball_url, zipball_url and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8561,17 +8626,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8590,7 +8655,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "github"
           ],
@@ -8630,18 +8695,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +174 credits per page of 100 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated: maintenance_status. Price: text +174 credits per page of 100 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8649,7 +8714,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8657,17 +8722,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8686,7 +8751,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "twitch"
           ],
@@ -8699,13 +8764,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8713,7 +8778,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without text, thumbnail_url and streams; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out text, thumbnail_url and streams: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8721,17 +8786,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8750,7 +8815,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional with a profile link, which names it; needed with a bare username or ID.",
+          "description": "Needed only with a bare username or ID.",
           "enum": [
             "amazon"
           ],
@@ -8767,13 +8832,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 20,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 20,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8781,7 +8846,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8789,17 +8854,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8843,13 +8908,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8857,7 +8922,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, cover_url, upc, copyrights and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, cover_url, upc, copyrights and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8865,17 +8930,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8911,13 +8976,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -8925,7 +8990,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url, is_collaborative, created_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url, is_collaborative, created_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -8933,17 +8998,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -8990,13 +9055,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -9004,7 +9069,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, category_id, max_price, condition_label, thumbnail_url, media, attributes, shipping and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9012,17 +9077,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -9126,13 +9191,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 50,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 50,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -9140,7 +9205,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without thumbnail_url; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out thumbnail_url: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9148,17 +9213,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -9204,18 +9269,18 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "analysis": {
-          "description": "Analyses to add to each item, comma-separated: maintenance_status. Price: text ones +44 credits per page of 25 (fewer items, fewer credits).",
+          "description": "Analyses for each item, comma-separated: maintenance_status. Price: text +44 credits per page of 25 (fewer items, fewer credits).",
           "type": "string"
         },
         "limit": {
           "default": 25,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 25,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -9223,7 +9288,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out name, avatar_url, owner_type, homepage_url, default_branch, parent, size_bytes, created_at, updated_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9231,17 +9296,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -9281,13 +9346,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 100,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -9295,7 +9360,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without description, industries, job_functions, skills, benefits, expires_at and platform_specific; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out description, industries, job_functions, skills, benefits, expires_at and platform_specific: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9303,17 +9368,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -9332,7 +9397,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "type": "object",
       "properties": {
         "platform": {
-          "description": "Optional: a link names its platform. Needed only for a bare ID.",
+          "description": "Needed only with a bare ID.",
           "enum": [
             "fandom"
           ],
@@ -9378,13 +9443,13 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "limit": {
           "default": 500,
-          "description": "Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Omit it for the cheapest walk: a page costs the same whatever its limit.",
+          "description": "Items per page. A page costs the same whatever its limit.",
           "maximum": 500,
           "minimum": 1,
           "type": "integer"
         },
         "where": {
-          "description": "Keep only the items passing every condition, each \u003cpath\u003e\u003cop\u003e\u003cvalue\u003e with \u003e=, \u003c=, =, != or ~ (contains): [\"analysis.buying_intent\u003e=0.7\", \"metrics.comment_count\u003e=5\"]. null never passes. Every item fetched is charged, so a page may hold fewer.",
+          "description": "Keep only the items passing every condition, each a field path, an operator (\u003e=, \u003c=, =, != or ~ for contains) and a value: \"analysis.buying_intent\u003e=0.7\". null never passes. Every item fetched is charged, so a page may hold fewer.",
           "items": {
             "type": "string"
           },
@@ -9392,7 +9457,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns the fields that answer most questions, without markup, markup_format, html, sections, editor, revision_id and edit_summary; full returns every field. Same price: ask for full in the first call when you need one of them.",
+          "description": "concise leaves out markup, markup_format, html, sections, editor, revision_id and edit_summary: to get one, pass full (same price) in the first call.",
           "enum": [
             "concise",
             "full"
@@ -9400,17 +9465,17 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "max_age": {
-          "description": "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
         "max_credits": {
-          "description": "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum.",
+          "description": "The most credits this call may charge: one that would cost more stops first, free.",
           "minimum": 1,
           "type": "integer"
         },
         "cursor": {
-          "description": "next_cursor from this tool's previous result: the next page, or the rest of a cut result. Send the same other arguments.",
+          "description": "A previous result's next_cursor.",
           "type": "string"
         }
       },
@@ -9435,7 +9500,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "integer"
         },
         "max_age": {
-          "description": "Accept cached results up to this many seconds old for every item (free cache hits), like the endpoints' max_age.",
+          "description": "Accept a stored copy up to this many seconds old.",
           "minimum": 0,
           "type": "integer"
         },
@@ -9496,14 +9561,14 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "idempotency_key": {
-          "description": "Makes a retry safe: the same key with the same arguments returns the first call's result (its current state), never runs it twice. Default: derived from the other arguments, so an identical retry is already safe; pass a new value to run the same arguments again.",
+          "description": "Makes a retry safe: the same key and arguments return the first call's result (its current state) instead of running again. Default: derived from the arguments; a new value runs them again.",
           "maxLength": 255,
           "minLength": 1,
           "type": "string"
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns each result's data with its endpoint's concise fields (as the endpoint tools do); full returns every field. Same price: reading results is free.",
+          "description": "concise: each result with its endpoint's concise fields; full: every field. Reading results is free.",
           "enum": [
             "concise",
             "full"
@@ -9577,7 +9642,7 @@ export const TOOLS: readonly ToolDefinition[] = [
         },
         "detail": {
           "default": "concise",
-          "description": "concise (default) returns each result's data with its endpoint's concise fields (as the endpoint tools do); full returns every field. Same price: reading results is free.",
+          "description": "concise: each result with its endpoint's concise fields; full: every field. Reading results is free.",
           "enum": [
             "concise",
             "full"
@@ -9595,13 +9660,13 @@ export const TOOLS: readonly ToolDefinition[] = [
 ];
 
 /** A tool name (a tool's former names included: the server still answers them). */
-export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "create_monitor" | "list_monitors" | "list_monitor_changes" | "update_monitor" | "delete_monitor" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_place_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_place_photos" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_reposts" | "list_shop_posts" | "list_stories" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_profile_reviews" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
+export type ToolName = "find_endpoint" | "get_post" | "list_posts" | "get_profile" | "list_comments" | "get_transcript" | "get_contact" | "get_engagement" | "get_playlist" | "search" | "call_endpoint" | "batch" | "search_docs" | "read_doc" | "create_monitor" | "list_monitors" | "list_monitor_changes" | "update_monitor" | "delete_monitor" | "get_account" | "buy_credits" | "send_feedback" | "get_story" | "list_community_posts" | "list_playlist_posts" | "list_hashtag_posts" | "list_place_posts" | "list_sound_posts" | "list_top_posts" | "list_trending_posts" | "list_channel_posts" | "list_liked_posts" | "list_reels" | "list_community_recent_posts" | "list_effect_posts" | "list_feed_posts" | "list_photos" | "list_pins" | "list_place_photos" | "list_playlist_stories" | "list_playlist_tracks" | "list_podcast_episodes" | "list_post_related_posts" | "list_post_reposts" | "list_profile_mentions" | "list_reposts" | "list_shop_posts" | "list_stories" | "list_tracks" | "list_user_favorites" | "list_user_stories" | "list_videos" | "get_advertiser" | "get_seller" | "get_shop" | "list_following" | "list_followers" | "list_employees" | "list_playlist_followers" | "list_post_reactions" | "list_repository_contributors" | "list_similar_profiles" | "list_trending_profiles" | "get_comment" | "list_profile_comments" | "list_replies" | "list_issue_comments" | "list_wiki_page_comments" | "get_ad_transcript" | "get_ad" | "list_ads" | "list_top_ads" | "get_hashtag" | "list_trending_hashtags" | "get_community" | "get_product" | "get_album" | "get_download" | "get_place" | "get_sound" | "get_topic" | "get_audience" | "get_contributions" | "get_effect" | "get_embed" | "get_event" | "get_issue" | "get_job_posting" | "get_live" | "get_podcast" | "get_readme" | "get_relationship" | "get_repository" | "get_space" | "get_username" | "get_web_page" | "get_wiki_page" | "list_playlists" | "list_reviews" | "list_activity" | "list_boards" | "list_collections" | "list_community_activity" | "list_deal_products" | "list_events" | "list_highlights" | "list_issues" | "list_job_related_jobs" | "list_jobs" | "list_offers" | "list_pinned_repositories" | "list_place_events" | "list_place_reviews" | "list_popular_trends" | "list_products" | "list_profile_groups" | "list_profile_pull_requests" | "list_profile_reviews" | "list_releases" | "list_repositories" | "list_schedule" | "list_shop_lists" | "list_top_albums" | "list_top_playlists" | "list_top_products" | "list_top_trends" | "list_trending_repositories" | "list_whoishiring_jobs" | "list_wiki_pages" | "create_background_job" | "create_job" | "get_background_job" | "get_job" | "list_background_job_results" | "list_job_results";
 
 /**
  * The tools a model gets by default (the server's default toolset, catalog mcp.toolsets): finding an endpoint, the
  * kinds of data most platforms have, call_endpoint for every other endpoint, the docs and the account.
  */
-export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"];
+export const DEFAULT_TOOLS: readonly ToolName[] = ["find_endpoint", "get_post", "list_posts", "get_profile", "list_comments", "get_transcript", "get_contact", "get_engagement", "get_playlist", "search", "call_endpoint", "batch", "search_docs", "read_doc", "create_monitor", "list_monitors", "list_monitor_changes", "update_monitor", "delete_monitor", "get_account", "buy_credits", "send_feedback"];
 
 /** The tools the server answers without an API key, free (catalog mcp.tools keyless): finding an endpoint and the docs. */
 export const KEYLESS_TOOLS: readonly ToolName[] = ["find_endpoint", "search_docs", "read_doc", "send_feedback"];

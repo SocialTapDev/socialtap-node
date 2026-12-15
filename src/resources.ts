@@ -3,7 +3,7 @@
 
 import { SocialTapError } from "./error.ts";
 import type { Core, ExtraResult, IterateOptions, ListResult, Paginator, PartialModel, RequestOptions, Result, RouteOptions } from "./core.ts";
-import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, BrandInput, CheckoutSession, Comment, Community, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseLink, PurchaseLinkBody, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
+import type { APIKey, APIKeyCreate, APIKeyCreated, APIKeyRevoked, APIKeyRotateSecret, APIKeyUpdate, APIKeysQuery, Account, AccountUpdate, Activity, Ad, Album, Audience, AutoTopup, BrandInput, CheckoutSession, Comment, Community, Contact, ContributionCalendar, CreateJobRequest, CreateMonitorRequest, CreateWebhookEndpointRequest, CreditTransaction, CreditTransactionsQuery, Deleted, Download, Effect, Embed, Engagement, EnvelopeRouteMeta, Event, EventsQuery, Hashtag, Issue, Job, JobGetQuery, JobPosting, JobResult, JobResultsQuery, JobWaitResults, JobsCreateQuery, JobsQuery, Live, Monitor, MonitorChange, MonitorChangesQuery, MonitorRun, MonitorRunChangesQuery, MonitorRunQuery, MonitorRunsQuery, MonitorsQuery, NotificationPreferences, NotificationPreferencesUpdate, Offer, Place, Playlist, Podcast, Post, Product, Profile, Purchase, PurchaseLink, PurchaseLinkBody, PurchaseReceipt, PurchasesQuery, Readme, RedeliverRequest, Relationship, Release, Repository, RequestLogEntry, RequestResponse, RequestsQuery, Review, RotateSecretRequest, ScheduledEvent, Sound, Subscription, Suggestion, Topic, Transcript, Trend, UpdateMonitorRequest, UpdateWebhookEndpointRequest, UsageBucket, UsageQuery, UsageRateBucket, UsageRateQuery, Username, WebPage, WebResult, WebhookDeliveriesQuery, WebhookDelivery, WebhookEndpoint, WebhookEndpointsQuery, WikiPage } from "./models.ts";
 
 /** Params of `amazon.deal_products` (GET /v1/amazon/deal_products). */
 export interface AmazonDealProductsParams {
@@ -2268,6 +2268,59 @@ export class BlueskyComments {
   }
 }
 
+/** Params of `bluesky.contact` (GET /v1/bluesky/contact). */
+export interface BlueskyContactParams {
+  /**
+   * A Bluesky account: its handle, with or without the @ (alice.bsky.social, espn.com), its DID (did:plc:…,
+   * did:web:…), or bsky.app/profile/<handle or DID> with any tab after it. A bare word isn't a handle: send
+   * alice.bsky.social, not alice. At most 2048 characters. Example: gracezhuart.com
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `bluesky.contact`: Emails and phones a creator published. */
+export class BlueskyContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers a Bluesky account published, from its handle, DID or profile
+   * link. Each comes with the page it was found on, from the bio, link-in-bio page, own website or other accounts,
+   * and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: BlueskyContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: BlueskyContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: BlueskyContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/bluesky/contact", { ...params }, options);
+  }
+}
+
 /** Params of `bluesky.post` (GET /v1/bluesky/post). */
 export interface BlueskyPostParams {
   /**
@@ -2703,11 +2756,14 @@ export class BlueskySearchPosts {
  *
  * Public Bluesky profiles with exact follower counts and the DID that survives a rename, and posts with exact
  * likes, replies, reposts, quotes and bookmarks. Get an account's posts and the comments under a post, nested
- * replies included. Search posts by words, author, mention, hashtag, link, language and date.
+ * replies included. Search posts by words, author, mention, hashtag, link, language and date, and find the
+ * contact emails and phone numbers creators publish in their bio and the pages it links.
  */
 export class Bluesky {
   /** `bluesky.comments`: Replies to a post, nested ones included. */
   readonly comments: BlueskyComments;
+  /** `bluesky.contact`: Emails and phones a creator published. */
+  readonly contact: BlueskyContact;
   /** `bluesky.post`: Exact likes, replies, reposts and quotes. */
   readonly post: BlueskyPost;
   /** `bluesky.posts`: Posts and reposts with exact counts. */
@@ -2718,6 +2774,7 @@ export class Bluesky {
   readonly searchPosts: BlueskySearchPosts;
   constructor(core: Core) {
     this.comments = new BlueskyComments(core);
+    this.contact = new BlueskyContact(core);
     this.post = new BlueskyPost(core);
     this.posts = new BlueskyPosts(core);
     this.profile = new BlueskyProfile(core);
@@ -4002,6 +4059,59 @@ export class FacebookComments {
   iterate(params: FacebookCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: FacebookCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/facebook/comments", { ...params }, { base: 1, optIn: { analysis: 17 } }, options);
+  }
+}
+
+/** Params of `facebook.contact` (GET /v1/facebook/contact). */
+export interface FacebookContactParams {
+  /**
+   * A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name>
+   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At
+   * most 2048 characters. Example: mantraindianfolsom
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `facebook.contact`: Emails and phones a Page or creator published. */
+export class FacebookContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a Page or creator published.
+   *
+   * Returns the email addresses and phone numbers a Facebook Page or creator published, from a Page name, ID or
+   * profile link. Each comes with the page it was found on: the Page's intro, its website, link-in-bio page or
+   * other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: FacebookContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: FacebookContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: FacebookContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/facebook/contact", { ...params }, options);
   }
 }
 
@@ -6259,6 +6369,8 @@ export class Facebook {
   readonly advertiser: FacebookAdvertiser;
   /** `facebook.comments`: Top-level, with exact reactions and reply counts. */
   readonly comments: FacebookComments;
+  /** `facebook.contact`: Emails and phones a Page or creator published. */
+  readonly contact: FacebookContact;
   /** `facebook.engagement`: Engagement rate, cadence and top posts. */
   readonly engagement: FacebookEngagement;
   /** `facebook.event`: Date, venue, hosts and exact RSVP counts. */
@@ -6309,6 +6421,7 @@ export class Facebook {
     this.ads = new FacebookAds(core);
     this.advertiser = new FacebookAdvertiser(core);
     this.comments = new FacebookComments(core);
+    this.contact = new FacebookContact(core);
     this.engagement = new FacebookEngagement(core);
     this.event = new FacebookEvent(core);
     this.events = new FacebookEvents(core);
@@ -7486,6 +7599,61 @@ export class GitHubActivity {
   iterate(params: GitHubActivityParams, options?: IterateOptions): Paginator<PartialModel<Activity>>;
   iterate(params: GitHubActivityParams, options?: IterateOptions): Paginator<PartialModel<Activity>> {
     return this.#core._iterate<Activity>("/v1/github/activity", { ...params }, 1, options);
+  }
+}
+
+/** Params of `github.contact` (GET /v1/github/contact). */
+export interface GitHubContactParams {
+  /**
+   * A username, with or without @ (an all-digit username needs it), a bot's login (dependabot[bot]), a numeric
+   * account ID, or a link: github.com/<username> with any tab, github.com/orgs/<org>, /apps/<app>,
+   * /sponsors/<username>, gist.github.com/<username>, api.github.com/users/<username> or /user/<id>. At most 2048
+   * characters. Example: wesbos
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `github.contact`: Emails and links a developer published. */
+export class GitHubContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and links a developer published.
+   *
+   * Returns the email addresses and phone numbers a GitHub user or organization published, from a username or
+   * profile link. Each comes with the page it was found on, from their bio, an organization's public email, their
+   * own website or other accounts, and whether its domain takes mail. Every page we tried is listed with what
+   * became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: GitHubContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: GitHubContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: GitHubContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/github/contact", { ...params }, options);
   }
 }
 
@@ -9353,12 +9521,15 @@ export class GitHubTrendingRepositories {
  * Public GitHub profiles of users and organizations, with exact follower, following and repository counts. Each
  * comes with the name, bio, company, location, links and join date, by username, profile link or account ID. An
  * account's public activity too: pushes, pull requests, issues, reviews and releases, and its monthly history. A
- * user's contribution calendar too: the count for every day of a year. A repository's issues and pull requests
- * come with their labels, state, reactions and comments, and its README with its full text.
+ * user's contribution calendar too: the count for every day of a year. The contact emails a developer or
+ * organization publishes on their profile and the website it links, never from commits. A repository's issues
+ * and pull requests come with their labels, state, reactions and comments, and its README with its full text.
  */
 export class GitHub {
   /** `github.activity`: Pushes, pull requests, issues, reviews, releases and stars. */
   readonly activity: GitHubActivity;
+  /** `github.contact`: Emails and links a developer published. */
+  readonly contact: GitHubContact;
   /** `github.contributions`: A user's daily contribution counts for a year. */
   readonly contributions: GitHubContributions;
   /** `github.followers`: Followers of any user or organization, with IDs. */
@@ -9399,6 +9570,7 @@ export class GitHub {
   readonly trendingRepositories: GitHubTrendingRepositories;
   constructor(core: Core) {
     this.activity = new GitHubActivity(core);
+    this.contact = new GitHubContact(core);
     this.contributions = new GitHubContributions(core);
     this.followers = new GitHubFollowers(core);
     this.following = new GitHubFollowing(core);
@@ -12416,6 +12588,59 @@ export class InstagramComments {
   }
 }
 
+/** Params of `instagram.contact` (GET /v1/instagram/contact). */
+export interface InstagramContactParams {
+  /**
+   * A username or @username, a user ID, or a profile link (instagram.com/<username>/ with any tab or query,
+   * /_u/<username>, /stories/<username>/; m.instagram.com, instagr.am). Digits are a user ID unless no account has
+   * it; @digits is a username. At most 2048 characters. Example: natgeo
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `instagram.contact`: Emails and phones a creator published. */
+export class InstagramContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers an Instagram creator published, from a username or profile link.
+   * Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+   * whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: InstagramContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: InstagramContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: InstagramContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/instagram/contact", { ...params }, options);
+  }
+}
+
 /** Params of `instagram.embed` (GET /v1/instagram/embed). */
 export interface InstagramEmbedParams {
   /**
@@ -14888,17 +15113,20 @@ export class InstagramUsername {
  * Instagram endpoints.
  *
  * Public Instagram profiles with exact follower counts, posts and reels with their likes and views, comments,
- * and transcripts of reels. You also get engagement rates, stories and highlight playlists, similar accounts,
- * hashtags and places with exact post counts, songs and original sounds with the reels that use them, topics and
- * embed code, and trends: the searches Instagram promotes on its popular page. Search reels and hashtags by
- * keyword, get Instagram's search-box suggestions, find accounts, places and audio in a search engine's web
- * results, and check whether a username is free.
+ * transcripts of reels, and the contact emails and phone numbers creators publish in their bio and the pages it
+ * links. You also get engagement rates, stories and highlight playlists, similar accounts, hashtags and places
+ * with exact post counts, songs and original sounds with the reels that use them, topics and embed code, and
+ * trends: the searches Instagram promotes on its popular page. Search reels and hashtags by keyword, get
+ * Instagram's search-box suggestions, find accounts, places and audio in a search engine's web results, and
+ * check whether a username is free.
  */
 export class Instagram {
   /** `instagram.comment`: Text, exact likes and author, from its link. */
   readonly comment: InstagramComment;
   /** `instagram.comments`: On a post or reel, newest first, with likes. */
   readonly comments: InstagramComments;
+  /** `instagram.contact`: Emails and phones a creator published. */
+  readonly contact: InstagramContact;
   /** `instagram.embed`: Embed code for a post, reel or profile. */
   readonly embed: InstagramEmbed;
   /** `instagram.engagement`: Engagement rate over an account's latest posts. */
@@ -14956,6 +15184,7 @@ export class Instagram {
   constructor(core: Core) {
     this.comment = new InstagramComment(core);
     this.comments = new InstagramComments(core);
+    this.contact = new InstagramContact(core);
     this.embed = new InstagramEmbed(core);
     this.engagement = new InstagramEngagement(core);
     this.hashtag = new InstagramHashtag(core);
@@ -15818,6 +16047,60 @@ export class LinkedInComments {
   iterate(params: LinkedInCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: LinkedInCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/linkedin/comments", { ...params }, { base: 5, optIn: { analysis: 325 } }, options);
+  }
+}
+
+/** Params of `linkedin.contact` (GET /v1/linkedin/contact). */
+export interface LinkedInContactParams {
+  /**
+   * A LinkedIn account: linkedin.com/company/<name>, /school/<name>, /showcase/<name> (any tab) or /in/<name>, its
+   * name with that prefix (company/google, in/williamhgates) or domain/<website>. A bare name is a company's, or
+   * the school or showcase Page it redirects to. No numeric IDs: they need a login. At most 2048 characters.
+   * Example: https://www.linkedin.com/company/37signals/
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `linkedin.contact`: Emails and phones a company or member published. */
+export class LinkedInContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a company or member published.
+   *
+   * Returns the email addresses and phone numbers a LinkedIn company or member published, from a Page or profile
+   * link. Each comes with the page it was found on, mostly the website the Page or profile lists, and whether its
+   * domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: LinkedInContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: LinkedInContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: LinkedInContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/linkedin/contact", { ...params }, options);
   }
 }
 
@@ -17761,11 +18044,12 @@ export class LinkedInTranscript {
  * Public LinkedIn profiles of companies and members: a Page's industry, size, headquarters and exact follower
  * and employee counts, a member's headline, experience, education, skills and the groups they joined. Posts and
  * articles come with their text, media, exact reaction and comment counts and top comments, and video posts with
- * timed transcripts. Get an account's engagement rate and posting cadence over its latest posts. Search
- * companies, people and posts by keyword in a search engine's web results. Jobs come with their description, pay
- * range, applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in
- * every format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by
- * its link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
+ * timed transcripts. Get an account's engagement rate and posting cadence over its latest posts, and the contact
+ * emails and phone numbers a company or member publishes on the website its page lists. Search companies, people
+ * and posts by keyword in a search engine's web results. Jobs come with their description, pay range,
+ * applicants, criteria and hiring team. LinkedIn Ad Library: Ads from LinkedIn's public Ad Library in every
+ * format, searched by keyword, advertiser, company ID or payer and filtered by country and dates. An ad by its
+ * link or ID comes in full with its advertiser, who paid, text and media. Ads shown in the EU and Brazil add
  * their run dates, impressions and targeting.
  */
 export class LinkedIn {
@@ -17773,6 +18057,8 @@ export class LinkedIn {
   readonly ad: LinkedInAd;
   /** `linkedin.comments`: Comments and replies on a post or article. */
   readonly comments: LinkedInComments;
+  /** `linkedin.contact`: Emails and phones a company or member published. */
+  readonly contact: LinkedInContact;
   /** `linkedin.employees`: People who work at a company, with their headlines. */
   readonly employees: LinkedInEmployees;
   /** `linkedin.engagement`: Engagement rate, cadence and top posts. */
@@ -17814,6 +18100,7 @@ export class LinkedIn {
   constructor(core: Core) {
     this.ad = new LinkedInAd(core);
     this.comments = new LinkedInComments(core);
+    this.contact = new LinkedInContact(core);
     this.employees = new LinkedInEmployees(core);
     this.engagement = new LinkedInEngagement(core);
     this.following = new LinkedInFollowing(core);
@@ -17992,17 +18279,142 @@ export class LinktreeProfile {
   }
 }
 
+/** Params of `linktree.search_profiles` (GET /v1/linktree/search_profiles). */
+export interface LinktreeSearchProfilesParams {
+  /**
+   * Words to find Linktree pages by: a name, a brand, a niche, or a trade and a city (real estate agent austin).
+   * Quotes keep a phrase, and a leading - drops a word. At most 200 characters. Example: coffee roaster
+   */
+  query: string;
+  /**
+   * true also fetches each result's full, current record from the platform into details (exact counts, its ID).
+   * Priced per result filled; one the platform no longer serves stays unfilled, uncharged, named in a partial_data
+   * warning. One of: true, false. Example: true
+   */
+  fill?: "true" | "false";
+  /**
+   * Favor this country's results; pages from elsewhere still appear. Without it, the US ranking. One of AR, AT,
+   * AU, BE, BR, CA, CH, CL, CN, DE, DK, ES, FI, FR, GB, GR, HK, ID, IN, IT, JP, KR, MX, MY, NL, NO, NZ, PH, PL,
+   * PT, RU, SA, SE, SG, TR, TW, US, ZA (case-insensitive). Example: BR
+   */
+  country?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 50. Default: 50.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add a flat extra per page, image analyses per image, video analyses per video. Omit for none. This endpoint
+   * offers brand_mentions, criteria, entities, labels, language, near_duplicate_of, relevance, sentiment, topics.
+   */
+  analysis?: string | readonly ("brand_mentions" | "criteria" | "entities" | "labels" | "language" | "near_duplicate_of" | "relevance" | "sentiment" | "topics")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `linktree.search_profiles`: Pages by name, niche or place. */
+export class LinktreeSearchProfiles {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Pages by name, niche or place.
+   *
+   * Returns the Linktree pages a web search finds for your words, like a name, a niche or a trade and a city, with
+   * each page's username, link and display name. Add fill=true for each page's current record (every link in
+   * order, social icons, contact email, bio) in the same response.
+   *
+   * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+   *
+   * Lists up to 50 items per page (the search engine's ranking (most relevant first)); `page.next_cursor`
+   * continues the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<WebResult>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: LinktreeSearchProfilesParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<WebResult>>;
+  list(params: LinktreeSearchProfilesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WebResult>>>;
+  list(params: LinktreeSearchProfilesParams, options?: RequestOptions): Promise<ListResult<PartialModel<WebResult>>> {
+    return this.#core._list<WebResult>("/v1/linktree/search_profiles", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of
+   * client.linktree.searchProfiles.iterate({...}))`. Starts at params.cursor when given. Guards: maxPages,
+   * maxCredits (each page costs at most 1 credits, 51 with fill=true, 103 with analysis= (text; image and video
+   * analyses add per image or video)).
+   *
+   * Cost per page: 1 credit + 1 per result filled in (with fill=true). Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<WebResult>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: LinktreeSearchProfilesParams & { fields?: undefined }, options?: IterateOptions): Paginator<WebResult>;
+  iterate(params: LinktreeSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>>;
+  iterate(params: LinktreeSearchProfilesParams, options?: IterateOptions): Paginator<PartialModel<WebResult>> {
+    return this.#core._iterate<WebResult>("/v1/linktree/search_profiles", { ...params }, { base: 1, optIn: { fill: 51, analysis: 103 } }, options);
+  }
+}
+
 /**
  * Linktree endpoints.
  *
  * Linktree profiles with every link on the page in order, each with its type, group and thumbnail, plus the
  * social icons and contact email. Each profile also has the bio, avatar, verified badge, country and join date.
+ * Find pages by name or keyword in a search engine's web results.
  */
 export class Linktree {
   /** `linktree.profile`: Every link on a page, with social icons and email. */
   readonly profile: LinktreeProfile;
+  /** `linktree.search_profiles`: Pages by name, niche or place. */
+  readonly searchProfiles: LinktreeSearchProfiles;
   constructor(core: Core) {
     this.profile = new LinktreeProfile(core);
+    this.searchProfiles = new LinktreeSearchProfiles(core);
   }
 }
 
@@ -18342,6 +18754,60 @@ export class PinterestBoards {
   iterate(params: PinterestBoardsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>>;
   iterate(params: PinterestBoardsParams, options?: IterateOptions): Paginator<PartialModel<Playlist>> {
     return this.#core._iterate<Playlist>("/v1/pinterest/boards", { ...params }, 1, options);
+  }
+}
+
+/** Params of `pinterest.contact` (GET /v1/pinterest/contact). */
+export interface PinterestContactParams {
+  /**
+   * The Pinterest account: its username (any case, @ optional), a link to its profile or a tab of it
+   * (pinterest.com/<username>/, /<username>/_created/, /<username>/_saved/) on any country's site
+   * (uk.pinterest.com, pinterest.co.uk), or its numeric ID. At most 2048 characters. Example: sugarandcharm
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `pinterest.contact`: Emails and phones an account published. */
+export class PinterestContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones an account published.
+   *
+   * Returns the email addresses and phone numbers a Pinterest account published, from a username or profile link.
+   * Each comes with the page it was found on: the bio, the website Pinterest verified as theirs, its contact page,
+   * or their linked Instagram account. Each address says whether its domain takes mail, and every page tried is
+   * listed.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: PinterestContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: PinterestContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: PinterestContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/pinterest/contact", { ...params }, options);
   }
 }
 
@@ -18956,9 +19422,10 @@ export class PinterestWebPage {
  *
  * Pinterest pins (posts) with their pictures and videos, exact saves, reactions and comments, the link each pin
  * points to, its board and the account that first pinned it. Profiles with exact follower, pin and board counts
- * and monthly views. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their
- * related searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by
- * its link, and Pinterest Trends: the top and rising searches by country.
+ * and monthly views, and the contact emails and phone numbers an account publishes on its website and the pages
+ * it links. Send a pin's link, a pin.it short link or its ID. Ideas pages are topics, with their related
+ * searches, refinements and search counts. Also how many times any web page was saved to Pinterest, by its link,
+ * and Pinterest Trends: the top and rising searches by country.
  */
 export class Pinterest {
   /** `pinterest.board`: Board with exact pins, followers and collaborators. */
@@ -18967,6 +19434,8 @@ export class Pinterest {
   readonly boardPins: PinterestBoardPins;
   /** `pinterest.boards`: Account's boards with pin counts, covers and links. */
   readonly boards: PinterestBoards;
+  /** `pinterest.contact`: Emails and phones an account published. */
+  readonly contact: PinterestContact;
   /** `pinterest.pin`: Pin with saves, reactions, media and its link. */
   readonly pin: PinterestPin;
   /** `pinterest.pins`: Every pin an account saved or created, page by page. */
@@ -18985,6 +19454,7 @@ export class Pinterest {
     this.board = new PinterestBoard(core);
     this.boardPins = new PinterestBoardPins(core);
     this.boards = new PinterestBoards(core);
+    this.contact = new PinterestContact(core);
     this.pin = new PinterestPin(core);
     this.pins = new PinterestPins(core);
     this.profile = new PinterestProfile(core);
@@ -19125,6 +19595,60 @@ export class RedditComments {
   iterate(params: RedditCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RedditCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/reddit/comments", { ...params }, { base: 1, optIn: { analysis: 321 } }, options);
+  }
+}
+
+/** Params of `reddit.contact` (GET /v1/reddit/contact). */
+export interface RedditContactParams {
+  /**
+   * A Reddit username, with or without u/, in any case (spez, u/spez), or a profile link with any tab on any
+   * reddit.com host: /user/<name>, /u/<name>, /u/<name>/s/<code>, /r/u_<name>. Not a t2_ ID or a subreddit. At
+   * most 2048 characters. Example: natassa_i
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `reddit.contact`: Emails and phones a Reddit user published. */
+export class RedditContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a Reddit user published.
+   *
+   * Returns the email addresses and phone numbers a Reddit user published, from a username or profile link. Each
+   * comes with the page it was found on, from their profile description, Social Links, link-in-bio page, own
+   * website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+   * of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: RedditContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: RedditContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: RedditContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/reddit/contact", { ...params }, options);
   }
 }
 
@@ -20316,12 +20840,15 @@ export class RedditTranscript {
  *
  * Public Reddit posts with their upvotes, comment counts and media, comment threads with their replies, and user
  * profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
- * and comments, engagement figures over their latest posts, and transcripts of video posts. Search posts and
- * comments by keyword, sitewide or in one subreddit, and find users and subreddits by name or topic.
+ * and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
+ * and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
+ * sitewide or in one subreddit, and find users and subreddits by name or topic.
  */
 export class Reddit {
   /** `reddit.comments`: Post comments and replies, in thread order. */
   readonly comments: RedditComments;
+  /** `reddit.contact`: Emails and phones a Reddit user published. */
+  readonly contact: RedditContact;
   /** `reddit.engagement`: Upvotes per post, posting cadence and top posts. */
   readonly engagement: RedditEngagement;
   /** `reddit.post`: Upvotes, comment count, media and flair. */
@@ -20348,6 +20875,7 @@ export class Reddit {
   readonly transcript: RedditTranscript;
   constructor(core: Core) {
     this.comments = new RedditComments(core);
+    this.contact = new RedditContact(core);
     this.engagement = new RedditEngagement(core);
     this.post = new RedditPost(core);
     this.posts = new RedditPosts(core);
@@ -21219,6 +21747,59 @@ export class SnapchatComments {
   }
 }
 
+/** Params of `snapchat.contact` (GET /v1/snapchat/contact). */
+export interface SnapchatContactParams {
+  /**
+   * An account: its username (mrbeast or @mrbeast) or its link (snapchat.com/@<name>, /add/<name>, /s/<name>, on
+   * any tab such as /spotlight or a saved Story's /highlight/<uuid>,
+   * app.snapchat.com/web/deeplink/snapcode?username=<name>). At most 2048 characters. Example: josh.kreuger
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `snapchat.contact`: Emails and phones a creator published. */
+export class SnapchatContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers a Snapchat creator published, from a username or profile link.
+   * Each comes with the page it was found on, from their public profile's bio, link-in-bio page, own website or
+   * other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: SnapchatContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: SnapchatContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: SnapchatContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/snapchat/contact", { ...params }, options);
+  }
+}
+
 /** Params of `snapchat.profile` (GET /v1/snapchat/profile). */
 export interface SnapchatProfileParams {
   /**
@@ -21373,18 +21954,22 @@ export class SnapchatSpotlight {
 /**
  * Snapchat endpoints.
  *
- * Public Snapchat profiles with their subscriber count, public Story and saved Stories. Spotlights with their
- * video or image, exact views and likes and a transcript, plus the comments and replies under them.
+ * Public Snapchat profiles with their subscriber count, public Story and saved Stories, and the contact emails
+ * and phone numbers creators publish in their bio and the pages it links. Spotlights with their video or image,
+ * exact views and likes and a transcript, plus the comments and replies under them.
  */
 export class Snapchat {
   /** `snapchat.comments`: Spotlight comments and replies with like counts. */
   readonly comments: SnapchatComments;
+  /** `snapchat.contact`: Emails and phones a creator published. */
+  readonly contact: SnapchatContact;
   /** `snapchat.profile`: Subscribers, bio, Story and Spotlights. */
   readonly profile: SnapchatProfile;
   /** `snapchat.spotlight`: Video or image with exact views and likes. */
   readonly spotlight: SnapchatSpotlight;
   constructor(core: Core) {
     this.comments = new SnapchatComments(core);
+    this.contact = new SnapchatContact(core);
     this.profile = new SnapchatProfile(core);
     this.spotlight = new SnapchatSpotlight(core);
   }
@@ -21459,6 +22044,60 @@ export class SoundCloudArtist {
   get(params: SoundCloudArtistParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>>;
   get(params: SoundCloudArtistParams, options?: RequestOptions): Promise<Result<PartialModel<Profile>>> {
     return this.#core._get<Profile>("/v1/soundcloud/artist", { ...params }, options);
+  }
+}
+
+/** Params of `soundcloud.contact` (GET /v1/soundcloud/contact). */
+export interface SoundCloudContactParams {
+  /**
+   * An account: its name (forss or @forss, any case; @123 is a name, 123 an ID), its link (soundcloud.com/<name>,
+   * soundcloud.com/<name>/<tab>, also on m.soundcloud.com), api.soundcloud.com/users/<id>, a URN
+   * (soundcloud:users:<id>) or a numeric ID. Not a share link (on.soundcloud.com/<code>): send the link it opens.
+   * At most 2048 characters. Example: dariussyrossian
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `soundcloud.contact`: Booking emails and phones an artist published. */
+export class SoundCloudContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Booking emails and phones an artist published.
+   *
+   * Returns the email addresses and phone numbers a SoundCloud artist published, from a name or profile link. Each
+   * comes with the page it was found on, from their bio, the links on their profile, link-in-bio page, own website
+   * or other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: SoundCloudContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: SoundCloudContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: SoundCloudContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/soundcloud/contact", { ...params }, options);
   }
 }
 
@@ -21671,17 +22310,21 @@ export class SoundCloudTracks {
  *
  * SoundCloud tracks with exact play, like, repost, comment and download counts, genre, tags, license, and the
  * ISRC, label and UPC that labels fill in. Artists with their bio, exact follower counts and the links they
- * list, and every public track an artist has posted, newest first.
+ * list, the booking and contact emails and phone numbers artists publish in their bio and the pages it links,
+ * and every public track an artist has posted, newest first.
  */
 export class SoundCloud {
   /** `soundcloud.artist`: Exact followers, bio and social links. */
   readonly artist: SoundCloudArtist;
+  /** `soundcloud.contact`: Booking emails and phones an artist published. */
+  readonly contact: SoundCloudContact;
   /** `soundcloud.track`: Exact plays, likes, reposts and ISRC. */
   readonly track: SoundCloudTrack;
   /** `soundcloud.tracks`: Newest first, with exact plays and ISRC. */
   readonly tracks: SoundCloudTracks;
   constructor(core: Core) {
     this.artist = new SoundCloudArtist(core);
+    this.contact = new SoundCloudContact(core);
     this.track = new SoundCloudTrack(core);
     this.tracks = new SoundCloudTracks(core);
   }
@@ -23095,6 +23738,60 @@ export class TelegramChannelPosts {
   }
 }
 
+/** Params of `telegram.contact` (GET /v1/telegram/contact). */
+export interface TelegramContactParams {
+  /**
+   * A Telegram channel, group, user or bot: its username, with or without the @, in any case, or a link
+   * (t.me/<name>, t.me/s/<name>, t.me/boost/<name>, <name>.t.me; telegram.me and telegram.dog too). At most 2048
+   * characters. Example: breakingmash
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `telegram.contact`: Emails and phones a channel published. */
+export class TelegramContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a channel published.
+   *
+   * Returns the email addresses and phone numbers a Telegram channel, group, user or bot published, from a
+   * username or t.me link. Each comes with the page it was found on, from the description, the link-in-bio page,
+   * website or other accounts it links, and whether its domain takes mail. Every page we tried is listed with what
+   * became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TelegramContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: TelegramContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: TelegramContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/telegram/contact", { ...params }, options);
+  }
+}
+
 /** Params of `telegram.post` (GET /v1/telegram/post). */
 export interface TelegramPostParams {
   /**
@@ -23310,15 +24007,18 @@ export class TelegramSearchChannels {
 /**
  * Telegram endpoints.
  *
- * Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo. Each
- * channel's posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find
- * channels by topic or name in a search engine's web results, each filled in with its live record on request.
+ * Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo, and the
+ * contact emails and phone numbers a channel publishes in its description and the pages it links. Each channel's
+ * posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find channels
+ * by topic or name in a search engine's web results, each filled in with its live record on request.
  */
 export class Telegram {
   /** `telegram.channel`: Subscribers, bio and links of channels and groups. */
   readonly channel: TelegramChannel;
   /** `telegram.channel_posts`: Full history with views and reactions. */
   readonly channelPosts: TelegramChannelPosts;
+  /** `telegram.contact`: Emails and phones a channel published. */
+  readonly contact: TelegramContact;
   /** `telegram.post`: Views, reactions, media and forwards. */
   readonly post: TelegramPost;
   /** `telegram.search_channels`: Channels for any topic, niche or name. */
@@ -23326,6 +24026,7 @@ export class Telegram {
   constructor(core: Core) {
     this.channel = new TelegramChannel(core);
     this.channelPosts = new TelegramChannelPosts(core);
+    this.contact = new TelegramContact(core);
     this.post = new TelegramPost(core);
     this.searchChannels = new TelegramSearchChannels(core);
   }
@@ -23447,6 +24148,59 @@ export class ThreadsComments {
   iterate(params: ThreadsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: ThreadsCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/threads/comments", { ...params }, { base: 1, optIn: { analysis: 81 } }, options);
+  }
+}
+
+/** Params of `threads.contact` (GET /v1/threads/contact). */
+export interface ThreadsContactParams {
+  /**
+   * A username or @username, a numeric account ID, or a profile link (threads.com/@<username> with /replies,
+   * /reposts or /media and any query; threads.net too). 5 or more digits are an account ID; @digits is a username.
+   * At most 2048 characters. Example: zuck
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `threads.contact`: Emails and phones a creator published. */
+export class ThreadsContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers a Threads creator published, from a username or profile link.
+   * Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+   * whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: ThreadsContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: ThreadsContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: ThreadsContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/threads/contact", { ...params }, options);
   }
 }
 
@@ -23950,12 +24704,15 @@ export class ThreadsSearchProfiles {
  * Threads endpoints.
  *
  * Public Threads profiles with exact follower counts, and posts with exact likes, replies, reposts, quotes and
- * shares. Get the comments (replies) under a post and an account's posts with their media. Search posts by
- * keyword and accounts by name or username.
+ * shares. Get the comments (replies) under a post, an account's posts with their media, and the contact emails
+ * and phone numbers creators publish in their bio and the pages it links. Search posts by keyword and accounts
+ * by name or username.
  */
 export class Threads {
   /** `threads.comments`: Replies to a public post, newest first. */
   readonly comments: ThreadsComments;
+  /** `threads.contact`: Emails and phones a creator published. */
+  readonly contact: ThreadsContact;
   /** `threads.post`: Post or reply with exact likes and reposts. */
   readonly post: ThreadsPost;
   /** `threads.posts`: Pinned first, with exact likes, replies and reposts. */
@@ -23968,6 +24725,7 @@ export class Threads {
   readonly searchProfiles: ThreadsSearchProfiles;
   constructor(core: Core) {
     this.comments = new ThreadsComments(core);
+    this.contact = new ThreadsContact(core);
     this.post = new ThreadsPost(core);
     this.posts = new ThreadsPosts(core);
     this.profile = new ThreadsProfile(core);
@@ -24301,6 +25059,59 @@ export class TikTokComments {
   iterate(params: TikTokCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: TikTokCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/tiktok/comments", { ...params }, { base: 1, optIn: { analysis: 81 } }, options);
+  }
+}
+
+/** Params of `tiktok.contact` (GET /v1/tiktok/contact). */
+export interface TikTokContactParams {
+  /**
+   * A TikTok username, with or without the @, a profile link (tiktok.com/@<username>, tiktok.com/share/user/<id>),
+   * a numeric user ID or a secUid (MS4wLjABAAAA…). Not a vm.tiktok.com share link. At most 2048 characters.
+   * Example: mussbefitt
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `tiktok.contact`: Emails and phones a creator published. */
+export class TikTokContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers a TikTok creator published, from a username or profile link.
+   * Each comes with the page it was found on, from their bio, link-in-bio page, own website or other accounts, and
+   * whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TikTokContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: TikTokContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: TikTokContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/tiktok/contact", { ...params }, options);
   }
 }
 
@@ -27667,14 +28478,15 @@ export class TikTokTrendingPosts {
 /**
  * TikTok endpoints.
  *
- * Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes, comments
- * and transcripts. You also get engagement rates, audience countries, playlists, effects, LIVE rooms,
- * watermark-free downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get
- * the search box's suggestions for a partial query, and find accounts by keyword, niche or place in a search
- * engine's web results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by
- * link or ID or searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing
- * page, days shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads
- * by market, the US included.
+ * Public TikTok profiles with exact follower counts, videos and photo posts with their views and likes,
+ * comments, transcripts, and the contact emails and phone numbers creators publish in their bio and the pages it
+ * links. You also get engagement rates, audience countries, playlists, effects, LIVE rooms, watermark-free
+ * downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get the search box's
+ * suggestions for a partial query, and find accounts by keyword, niche or place in a search engine's web
+ * results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by link or ID or
+ * searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing page, days
+ * shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads by market,
+ * the US included.
  */
 export class TikTok {
   /** `tiktok.ad`: Targeting, reach by country and takedowns. */
@@ -27685,6 +28497,8 @@ export class TikTok {
   readonly comment: TikTokComment;
   /** `tiktok.comments`: Top-level comments with exact like and reply counts. */
   readonly comments: TikTokComments;
+  /** `tiktok.contact`: Emails and phones a creator published. */
+  readonly contact: TikTokContact;
   /** `tiktok.download`: Watermark-free video files and slideshow photos. */
   readonly download: TikTokDownload;
   /** `tiktok.effect`: Effect or filter with exact post and view counts. */
@@ -27756,6 +28570,7 @@ export class TikTok {
     this.audience = new TikTokAudience(core);
     this.comment = new TikTokComment(core);
     this.comments = new TikTokComments(core);
+    this.contact = new TikTokContact(core);
     this.download = new TikTokDownload(core);
     this.effect = new TikTokEffect(core);
     this.effectPosts = new TikTokEffectPosts(core);
@@ -28442,6 +29257,60 @@ export class TruthSocial {
   }
 }
 
+/** Params of `twitch.contact` (GET /v1/twitch/contact). */
+export interface TwitchContactParams {
+  /**
+   * A Twitch channel: its login, with or without the @ (ninja), twitch.tv/<login>, or its numeric ID (19571641). A
+   * bare number is read as the ID: write an all-digit login with its @ (@12345). At most 2048 characters. Example:
+   * pokimane
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `twitch.contact`: Emails and phones a streamer published. */
+export class TwitchContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a streamer published.
+   *
+   * Returns the email addresses and phone numbers a Twitch streamer published, from a channel name or link. Each
+   * comes with the page it was found on, from their bio, About panels, channel links, link-in-bio page, own
+   * website or other accounts, and whether its domain takes mail. Every page we tried is listed with what became
+   * of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TwitchContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: TwitchContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: TwitchContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/twitch/contact", { ...params }, options);
+  }
+}
+
 /** Params of `twitch.profile` (GET /v1/twitch/profile). */
 export interface TwitchProfileParams {
   /**
@@ -28498,8 +29367,8 @@ export class TwitchProfile {
    *
    * Returns a public Twitch channel from its login, link or numeric ID, with its bio, exact followers and whether
    * it is live now. A live channel adds its stream title, category, tags and viewer count. It also has the display
-   * name, avatar, banner, listed links, Partner or Affiliate status, creation date, video count and latest
-   * broadcast.
+   * name, avatar, banner, listed links, About panels, Partner or Affiliate status, creation date, video count and
+   * latest broadcast.
    *
    * Cost: 1 credit. Failed requests and cache hits are free.
    *
@@ -28902,10 +29771,13 @@ export class TwitchVideos {
  * Twitch endpoints.
  *
  * Public Twitch profiles with exact followers, links, Partner badge and whether the channel is live, with its
- * viewer count. Videos and clips come with exact views, category, chapters and video files. You also get the
+ * viewer count. Videos and clips come with exact views, category, chapters and video files, and you get the
+ * contact emails and phone numbers streamers publish in their bio and the pages it links. You also get the
  * streams a channel has scheduled and a clip's transcript from speech-to-text.
  */
 export class Twitch {
+  /** `twitch.contact`: Emails and phones a streamer published. */
+  readonly contact: TwitchContact;
   /** `twitch.profile`: Channel with exact followers and live status. */
   readonly profile: TwitchProfile;
   /** `twitch.schedule`: Upcoming streams a channel has announced. */
@@ -28917,6 +29789,7 @@ export class Twitch {
   /** `twitch.videos`: Past broadcasts, highlights and uploads of a channel. */
   readonly videos: TwitchVideos;
   constructor(core: Core) {
+    this.contact = new TwitchContact(core);
     this.profile = new TwitchProfile(core);
     this.schedule = new TwitchSchedule(core);
     this.transcript = new TwitchTranscript(core);
@@ -29219,6 +30092,60 @@ export class XCommunityPosts {
   iterate(params: XCommunityPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
   iterate(params: XCommunityPostsParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
     return this.#core._iterate<Post>("/v1/x/community_posts", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
+  }
+}
+
+/** Params of `x.contact` (GET /v1/x/contact). */
+export interface XContactParams {
+  /**
+   * An X account: a username (@ optional, any case), a user ID, or a profile link: x.com/<username> with any tab,
+   * twitter.com/<username>, mobile.twitter.com/<username>, x.com/i/user/<id>, x.com/intent/user or /intent/follow
+   * with ?screen_name=<name> or ?user_id=<id>. A number is a user ID unless no account has it; @123 is a username.
+   * At most 2048 characters. Example: fitnessista
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `x.contact`: Emails and phones an account published. */
+export class XContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones an account published.
+   *
+   * Returns the email addresses and phone numbers an X (formerly Twitter) account published, from a username or
+   * profile link. Each comes with the page it was found on, from the bio, website, link-in-bio page or other
+   * accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: XContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: XContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: XContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/x/contact", { ...params }, options);
   }
 }
 
@@ -30536,11 +31463,12 @@ export class XTranscript {
  * X endpoints.
  *
  * Public X (formerly Twitter) profiles with exact follower counts and engagement rates, and posts with their
- * full text, media and exact views, likes and reposts, transcripts of their videos, and the top replies to a
- * post as comments with the same counts. Communities come with their rules, admin and exact member count, Lists
- * with their owner and exact member and follower counts, Spaces with their host, listeners and recording, and
- * friendships say whether one account follows another and is followed back. Find accounts, posts, Communities
- * and hashtags by keyword in a search engine's web results.
+ * full text, media and exact views, likes and reposts, transcripts of their videos, the top replies to a post as
+ * comments with the same counts, and the contact emails and phone numbers an account publishes in its bio and
+ * the pages it links. Communities come with their rules, admin and exact member count, Lists with their owner
+ * and exact member and follower counts, Spaces with their host, listeners and recording, and friendships say
+ * whether one account follows another and is followed back. Find accounts, posts, Communities and hashtags by
+ * keyword in a search engine's web results.
  */
 export class X {
   /** `x.comments`: Top replies to a post, with exact counts. */
@@ -30549,6 +31477,8 @@ export class X {
   readonly community: XCommunity;
   /** `x.community_posts`: Top posts and media with exact counts. */
   readonly communityPosts: XCommunityPosts;
+  /** `x.contact`: Emails and phones an account published. */
+  readonly contact: XContact;
   /** `x.engagement`: Engagement rate, views per post and posting cadence. */
   readonly engagement: XEngagement;
   /** `x.friendship`: Does one account follow another, and back. */
@@ -30581,6 +31511,7 @@ export class X {
     this.comments = new XComments(core);
     this.community = new XCommunity(core);
     this.communityPosts = new XCommunityPosts(core);
+    this.contact = new XContact(core);
     this.engagement = new XEngagement(core);
     this.friendship = new XFriendship(core);
     this.list = new XList(core);
@@ -30976,6 +31907,60 @@ export class YouTubeComments {
   iterate(params: YouTubeCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: YouTubeCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/youtube/comments", { ...params }, { base: 1, optIn: { analysis: 33 } }, options);
+  }
+}
+
+/** Params of `youtube.contact` (GET /v1/youtube/contact). */
+export interface YouTubeContactParams {
+  /**
+   * A YouTube channel: a handle (NASA, @NASA, any case), a channel link on any tab (youtube.com/@NASA/about,
+   * /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a UC… channel ID, or c/<name>,
+   * user/<name>, vanity/<name>. A bare string is a handle, even one shaped like a video ID. At most 2048
+   * characters. Example: @NASA
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `youtube.contact`: Emails and phones a creator published. */
+export class YouTubeContact {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Emails and phones a creator published.
+   *
+   * Returns the email addresses and phone numbers a YouTube creator published, from a channel handle, link or ID.
+   * Each comes with the page it was found on, from the channel's description, its link-in-bio page, own website or
+   * other accounts, and whether its domain takes mail. Every page we tried is listed with what became of it.
+   *
+   * Cost: 1 credit + 9 per answer with an email or phone number. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Contact>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: YouTubeContactParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Contact>>;
+  get(params: YouTubeContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>>;
+  get(params: YouTubeContactParams, options?: RequestOptions): Promise<Result<PartialModel<Contact>>> {
+    return this.#core._get<Contact>("/v1/youtube/contact", { ...params }, options);
   }
 }
 
@@ -32929,7 +33914,8 @@ export class YouTubeTrendingPosts {
  * Public YouTube channel profiles with subscriber counts, and posts: any video, short or live stream with exact
  * view, like and comment counts, or a channel's uploads, newest or most popular first. Get a video's timed
  * transcript, from its captions or its audio, its comments a page at a time, and downloads of its files.
- * Engagement adds a channel's views per upload, median views and posting cadence. Read any public playlist or
+ * Engagement adds a channel's views per upload, median views and posting cadence, and contact finds the emails
+ * and phone numbers a creator publishes in their description and the pages it links. Read any public playlist or
  * podcast with its owner, video count and exact views. Search YouTube by keyword for videos, shorts and live
  * streams, or for channels, and get the suggestions its search box shows for a query.
  */
@@ -32938,6 +33924,8 @@ export class YouTube {
   readonly channelPosts: YouTubeChannelPosts;
   /** `youtube.comments`: Newest or top first, with likes and reply counts. */
   readonly comments: YouTubeComments;
+  /** `youtube.contact`: Emails and phones a creator published. */
+  readonly contact: YouTubeContact;
   /** `youtube.download`: MP4 and audio files of shorts and videos. */
   readonly download: YouTubeDownload;
   /** `youtube.engagement`: Views per upload, cadence and outlier videos. */
@@ -32979,6 +33967,7 @@ export class YouTube {
   constructor(core: Core) {
     this.channelPosts = new YouTubeChannelPosts(core);
     this.comments = new YouTubeComments(core);
+    this.contact = new YouTubeContact(core);
     this.download = new YouTubeDownload(core);
     this.engagement = new YouTubeEngagement(core);
     this.hashtagPosts = new YouTubeHashtagPosts(core);

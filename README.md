@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.700.66). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.718.66). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-node).
 
@@ -126,6 +126,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `applemusic.track` | `client.applemusic.track.get()` | 1 credit |
 | `applepodcasts.transcript` | `client.applepodcasts.transcript.get()` | 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `bluesky.comments` | `client.bluesky.comments.list()` | 1 credit |
+| `bluesky.contact` | `client.bluesky.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `bluesky.post` | `client.bluesky.post.get()` | 1 credit |
 | `bluesky.posts` | `client.bluesky.posts.list()` | 1 credit |
 | `bluesky.profile` | `client.bluesky.profile.get()` | 1 credit |
@@ -143,6 +144,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `facebook.ads` | `client.facebook.ads.list()` | 1 credit |
 | `facebook.advertiser` | `client.facebook.advertiser.get()` | 1 credit |
 | `facebook.comments` | `client.facebook.comments.list()` | 1 credit |
+| `facebook.contact` | `client.facebook.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `facebook.engagement` | `client.facebook.engagement.get()` | 1 credit |
 | `facebook.event` | `client.facebook.event.get()` | 1 credit |
 | `facebook.events` | `client.facebook.events.list()` | 1 credit |
@@ -176,6 +178,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `fandom.wiki_posts` | `client.fandom.wikiPosts.list()` | 1 credit |
 | `fandom.wiki_recent_posts` | `client.fandom.wikiRecentPosts.list()` | 1 credit |
 | `github.activity` | `client.github.activity.list()` | 1 credit |
+| `github.contact` | `client.github.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `github.contributions` | `client.github.contributions.get()` | 1 credit |
 | `github.followers` | `client.github.followers.list()` | 1 credit |
 | `github.following` | `client.github.following.list()` | 1 credit |
@@ -222,6 +225,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `hackernews.whoishiring_jobs` | `client.hackernews.whoishiringJobs.list()` | 1 credit |
 | `instagram.comment` | `client.instagram.comment.get()` | 1 credit |
 | `instagram.comments` | `client.instagram.comments.list()` | 1 credit |
+| `instagram.contact` | `client.instagram.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `instagram.embed` | `client.instagram.embed.get()` | 1 credit |
 | `instagram.engagement` | `client.instagram.engagement.get()` | 1 credit |
 | `instagram.hashtag` | `client.instagram.hashtag.get()` | 1 credit |
@@ -258,6 +262,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `linkbio.profile` | `client.linkbio.profile.get()` | 1 credit |
 | `linkedin.ad` | `client.linkedin.ad.get()` | 1 credit |
 | `linkedin.comments` | `client.linkedin.comments.list()` | 1 credit (public page) or 5 credits (data partner) |
+| `linkedin.contact` | `client.linkedin.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `linkedin.employees` | `client.linkedin.employees.list()` | 5 credits |
 | `linkedin.engagement` | `client.linkedin.engagement.get()` | 1 credit (public page) or 15 credits (data partner) |
 | `linkedin.following` | `client.linkedin.following.list()` | 5 credits |
@@ -279,10 +284,12 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `linkedin.transcript` | `client.linkedin.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `linkme.profile` | `client.linkme.profile.get()` | 1 credit |
 | `linktree.profile` | `client.linktree.profile.get()` | 1 credit |
+| `linktree.search_profiles` | `client.linktree.searchProfiles.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `pillar.page` | `client.pillar.page.get()` | 1 credit |
 | `pinterest.board` | `client.pinterest.board.get()` | 1 credit |
 | `pinterest.board_pins` | `client.pinterest.boardPins.list()` | 1 credit |
 | `pinterest.boards` | `client.pinterest.boards.list()` | 1 credit |
+| `pinterest.contact` | `client.pinterest.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `pinterest.pin` | `client.pinterest.pin.get()` | 1 credit |
 | `pinterest.pins` | `client.pinterest.pins.list()` | 1 credit |
 | `pinterest.profile` | `client.pinterest.profile.get()` | 1 credit |
@@ -291,6 +298,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `pinterest.topic` | `client.pinterest.topic.get()` | 1 credit |
 | `pinterest.web_page` | `client.pinterest.webPage.get()` | 1 credit |
 | `reddit.comments` | `client.reddit.comments.list()` | 1 credit |
+| `reddit.contact` | `client.reddit.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `reddit.engagement` | `client.reddit.engagement.get()` | 1 credit |
 | `reddit.post` | `client.reddit.post.get()` | 1 credit |
 | `reddit.posts` | `client.reddit.posts.list()` | 1 credit |
@@ -311,9 +319,11 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `rumble.search_posts` | `client.rumble.searchPosts.list()` | 1 credit |
 | `rumble.transcript` | `client.rumble.transcript.get()` | 1 credit (captions) or 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `snapchat.comments` | `client.snapchat.comments.list()` | 1 credit |
+| `snapchat.contact` | `client.snapchat.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `snapchat.profile` | `client.snapchat.profile.get()` | 1 credit |
 | `snapchat.spotlight` | `client.snapchat.spotlight.get()` | 1 credit |
 | `soundcloud.artist` | `client.soundcloud.artist.get()` | 1 credit |
+| `soundcloud.contact` | `client.soundcloud.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `soundcloud.track` | `client.soundcloud.track.get()` | 1 credit |
 | `soundcloud.tracks` | `client.soundcloud.tracks.list()` | 1 credit |
 | `spotify.album` | `client.spotify.album.get()` | 1 credit |
@@ -331,9 +341,11 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `spotify.transcript` | `client.spotify.transcript.get()` | 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
 | `telegram.channel` | `client.telegram.channel.get()` | 1 credit |
 | `telegram.channel_posts` | `client.telegram.channelPosts.list()` | 1 credit |
+| `telegram.contact` | `client.telegram.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `telegram.post` | `client.telegram.post.get()` | 1 credit |
 | `telegram.search_channels` | `client.telegram.searchChannels.list()` | 1 credit + 1 per result filled in (with fill=true) |
 | `threads.comments` | `client.threads.comments.list()` | 1 credit |
+| `threads.contact` | `client.threads.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `threads.post` | `client.threads.post.get()` | 1 credit |
 | `threads.posts` | `client.threads.posts.list()` | 1 credit |
 | `threads.profile` | `client.threads.profile.get()` | 1 credit |
@@ -343,6 +355,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `tiktok.audience` | `client.tiktok.audience.get()` | 5 credits |
 | `tiktok.comment` | `client.tiktok.comment.get()` | 1 credit |
 | `tiktok.comments` | `client.tiktok.comments.list()` | 1 credit |
+| `tiktok.contact` | `client.tiktok.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `tiktok.download` | `client.tiktok.download.get()` | 1 credit |
 | `tiktok.effect` | `client.tiktok.effect.get()` | 1 credit |
 | `tiktok.effect_posts` | `client.tiktok.effectPosts.list()` | 1 credit |
@@ -383,6 +396,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `truthsocial.post` | `client.truthsocial.post.get()` | 1 credit |
 | `truthsocial.posts` | `client.truthsocial.posts.list()` | 1 credit |
 | `truthsocial.profile` | `client.truthsocial.profile.get()` | 1 credit |
+| `twitch.contact` | `client.twitch.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `twitch.profile` | `client.twitch.profile.get()` | 1 credit |
 | `twitch.schedule` | `client.twitch.schedule.list()` | 1 credit |
 | `twitch.transcript` | `client.twitch.transcript.get()` | 2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true) |
@@ -391,6 +405,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `x.comments` | `client.x.comments.list()` | 1 credit |
 | `x.community` | `client.x.community.get()` | 1 credit |
 | `x.community_posts` | `client.x.communityPosts.list()` | 1 credit |
+| `x.contact` | `client.x.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `x.engagement` | `client.x.engagement.get()` | 1 credit |
 | `x.friendship` | `client.x.friendship.get()` | 1 credit |
 | `x.list` | `client.x.list.get()` | 1 credit |
@@ -408,6 +423,7 @@ Every result also carries the envelope `meta` (request ID, source, cache status,
 | `yelp.search_businesses` | `client.yelp.searchBusinesses.list()` | 1 credit |
 | `youtube.channel_posts` | `client.youtube.channelPosts.list()` | 1 credit |
 | `youtube.comments` | `client.youtube.comments.list()` | 1 credit |
+| `youtube.contact` | `client.youtube.contact.get()` | 1 credit + 9 per answer with an email or phone number |
 | `youtube.download` | `client.youtube.download.get()` | 1 credit |
 | `youtube.engagement` | `client.youtube.engagement.get()` | 1 credit |
 | `youtube.hashtag_posts` | `client.youtube.hashtagPosts.list()` | 1 credit |
@@ -627,6 +643,7 @@ console.log(r.isError, r.output);
 | `get_profile` | Profile by handle |
 | `list_comments` | Comments of a post |
 | `get_transcript` | Transcript by link |
+| `get_contact` | Contact by handle |
 | `get_engagement` | Engagement by handle |
 | `get_playlist` | Playlist by link |
 | `search` | Search by query |
