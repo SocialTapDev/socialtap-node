@@ -3649,7 +3649,7 @@ export const COMMANDS: readonly Command[] = [
     price: "1 credit",
     credits: { min: 1, max: 1 },
     concise: ["platform", "id", "url", "advertiser.id", "advertiser.username", "advertiser.display_name", "is_active", "first_shown_at", "last_shown_at", "type", "creatives[].title", "creatives[].body", "creatives[].link_url", "impressions", "spend", "approximate_fields", "unknown_fields"],
-    example: { url: "https://adstransparency.google.com/advertiser/AR07541154843046445057/creative/CR17778900238552006657?region=US&topic=political" },
+    example: { url: "https://adstransparency.google.com/advertiser/AR05368139418357989377/creative/CR02585739679932350465?region=IN" },
     docsUrl: "https://socialtap.dev/docs/reference/google/ad/",
     params: [
       { name: "url", type: "string", required: true, description: "The ad: its link (adstransparency.google.com/advertiser/<AR id>/creative/<CR id>, transparencyreport.google.com/political-ads/advertiser/<AR id>/creative/<CR id>) or its creative ID (CR…). At most 2048 characters. Example: https://adstransparency.google.com/advertiser/AR01614014350098432001/creative/CR07443539616616939521?region=US" },
@@ -8153,7 +8153,7 @@ export const COMMANDS: readonly Command[] = [
     price: "2 credits + 2 per started minute of media (speech-to-text, automatic up to 3 minutes, longer with transcribe_audio=true)",
     credits: { min: 2, max: 122 },
     concise: ["platform", "id", "url", "language", "source", "is_auto_generated", "available_languages", "duration_ms", "text"],
-    example: { url: "https://open.spotify.com/episode/62WRXZZt4VnodmFNmGcE0X" },
+    example: { url: "spotify:episode:6C8ReycK1wf9nEAOvHcd1m" },
     docsUrl: "https://socialtap.dev/docs/reference/spotify/transcript/",
     params: [
       { name: "url", type: "string", required: true, description: "A podcast episode: its link (open.spotify.com/episode/<id>, also under /intl-<lang>/, /embed/ or /embed-podcast/, /embed?uri=spotify:episode:<id>, play.spotify.com/episode/<id>), a share link (spotify.link/<code>, spoti.fi/<code>), its URI (spotify:episode:<id>) or its 22-character ID. A track's link returns invalid_input; an audiobook chapter's, not_found. At most 2048 characters. Example: https://open.spotify.com/episode/62WRXZZt4VnodmFNmGcE0X" },
