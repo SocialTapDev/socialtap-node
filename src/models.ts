@@ -11488,6 +11488,12 @@ export interface APIKey {
    * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
    */
   confirm_above: number | null;
+  /**
+   * Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+   * request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+   * insufficient_credits (reason key_max_credits). Null: no cap.
+   */
+  max_credits: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -12109,6 +12115,12 @@ export interface APIKeyCreated {
    * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
    */
   confirm_above: number | null;
+  /**
+   * Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+   * request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+   * insufficient_credits (reason key_max_credits). Null: no cap.
+   */
+  max_credits: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -12179,6 +12191,12 @@ export interface APIKeyRevoked {
    * (MCP elicitation), and in one that can't stops free unless the call sets max_credits. Null: none asks.
    */
   confirm_above: number | null;
+  /**
+   * Credits: the most one request made with the key may be charged, on every route (endpoints, jobs, MCP). A
+   * request's own max_credits can only lower it. A request that would cost more stops before that work, free, with
+   * insufficient_credits (reason key_max_credits). Null: no cap.
+   */
+  max_credits: number | null;
   /** When the key stops working, RFC 3339 UTC; null when it never expires. Format: date-time. */
   expires_at: string | null;
   /** IP addresses or CIDR ranges (IPv4 or IPv6) the key works from; [] = any. */
@@ -12890,6 +12908,11 @@ export interface APIKeyCreate {
    */
   confirm_above?: number | null;
   /**
+   * Credits: the most one request made with the key may be charged; a request that would cost more stops, free.
+   * Default: the creating key's (none from the dashboard); a key with one can't set it higher or remove it.
+   */
+  max_credits?: number | null;
+  /**
    * RFC 3339, in the future. Default: never; made with an API key, that key's expiry (never later). Format:
    * date-time.
    */
@@ -12922,6 +12945,11 @@ export interface APIKeyUpdate {
    * remove it.
    */
   confirm_above?: number | null;
+  /**
+   * New most one request with the key may be charged, in credits; null removes it. A key with one of its own can't
+   * set it higher or remove it.
+   */
+  max_credits?: number | null;
   /** New expiry (RFC 3339, in the future); null: never expires. Format: date-time. */
   expires_at?: string | null;
   /** New allowlist; [] or null: any IP. */

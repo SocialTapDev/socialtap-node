@@ -34523,9 +34523,10 @@ export class ApiKeysResource {
   /**
    * `api_keys.create`: Create an API key.
    *
-   * Creates an API key with the scopes, spend limit, expiry and IP allowlist you give; its secret is in this
-   * answer only. A key creates only keys within its own scopes and limits, and never an admin key without a spend
-   * limit, expiry or allowlist: only the dashboard makes those. An account has a cap on keys not revoked.
+   * Creates an API key with the scopes, spend limit, most credits per request, expiry and IP allowlist you give;
+   * its secret is in this answer only. A key creates only keys within its own scopes and limits, and never an
+   * admin key without a spend limit, expiry or allowlist: only the dashboard makes those. An account has a cap on
+   * keys not revoked.
    *
    * Free; needs an API key with the `admin` scope (POST /v1/api_keys).
    *
@@ -34571,8 +34572,8 @@ export class ApiKeysResource {
   /**
    * `api_keys.update`: Update an API key.
    *
-   * Changes a key's name, scopes, spend limit, expiry or IP allowlist; fields left out keep their value. Changes
-   * reach every server within a minute.
+   * Changes a key's name, scopes, spend limit, most credits per request, expiry or IP allowlist; fields left out
+   * keep their value. Changes reach every server within a minute.
    *
    * Free; needs an API key with the `admin` scope (PATCH /v1/api_keys/{id}).
    */
