@@ -2060,8 +2060,9 @@ export interface ApplePodcastsTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Apple shows no transcript logged
-   * out, so false always returns no_transcript. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Apple shows no transcript logged out, so false always returns
+   * no_transcript. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -3663,9 +3664,10 @@ export interface FacebookAdTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Ad Library videos have no
-   * captions, so false always returns no_transcript. A video past the speech-to-text length limit returns
-   * no_transcript too. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Ad Library videos have no captions, so false always returns
+   * no_transcript. A video past the speech-to-text length limit returns no_transcript too. One of: true, false.
+   * Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -6289,9 +6291,9 @@ export interface FacebookTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. A video with only
-   * auto-translated captions counts as having none. A video past the speech-to-text length limit returns
-   * invalid_input. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. A video with only auto-translated captions counts as having none. A
+   * video past the speech-to-text length limit returns invalid_input. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -14929,8 +14931,9 @@ export interface InstagramTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Instagram shows no captions
-   * logged out, so false returns no_transcript. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Instagram shows no captions logged out, so false returns
+   * no_transcript. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -15372,8 +15375,9 @@ export interface KickTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Kick clips have no captions, so
-   * false always returns no_transcript. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Kick clips have no captions, so false always returns no_transcript.
+   * One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -18040,8 +18044,8 @@ export interface LinkedInTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -20850,8 +20854,8 @@ export interface RedditTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -21607,8 +21611,8 @@ export interface RumbleTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -23511,8 +23515,9 @@ export interface SpotifyTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Spotify shows no transcript
-   * logged out, so false always returns no_transcript. One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Spotify shows no transcript logged out, so false always returns
+   * no_transcript. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -28311,8 +28316,8 @@ export interface TikTokTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -29613,9 +29618,9 @@ export interface TwitchTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. Twitch clips have no captions
-   * and last a minute at most, so every clip is transcribed unless you send false, which returns no_transcript.
-   * One of: true, false. Example: true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. Twitch clips have no captions and last a minute at most, so every
+   * clip is transcribed unless you send false, which returns no_transcript. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -31525,8 +31530,8 @@ export interface XTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
@@ -33863,8 +33868,8 @@ export interface YouTubeTranscriptParams {
   /**
    * Speech-to-text for media without captions, at the speech-to-text price. Omitted: media up to 3 minutes is
    * transcribed; longer media returns no_transcript, free, with details.reason transcribe_audio and the price.
-   * true: longer media too, up to the speech-to-text limit. false: captions only. One of: true, false. Example:
-   * true
+   * true: longer media too, up to the speech-to-text limit. false: captions only, as when max_credits is below the
+   * speech-to-text price and this is omitted. One of: true, false. Example: true
    */
   transcribe_audio?: "true" | "false";
   /**
