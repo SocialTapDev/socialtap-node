@@ -61,6 +61,8 @@ export interface McpClientFacts {
   skills?: McpPathFacts;
   /** The files it loads as standing instructions, where `init --default` writes the routing block. */
   instructions?: { scope: Scope; path: McpPathFacts; format: InstructionsFormat }[];
+  /** Its own setting for calling our tools without a prompt, the person's to make: init only prints it. */
+  approval?: { how: string; code?: string };
 }
 
 /** markdown: a file of the person's, where init owns only its block; cursor_rule: a Grok Build rule of init's own (.cursor/rules/*.mdc: the app was Cursor). */
@@ -135,6 +137,8 @@ export interface Agent {
   instructions(env: SetupEnv, scope: Scope): InstructionsFile[];
   /** For an app set up in its own settings: the steps, for its person. */
   steps?(s: McpServer, product: string): string[];
+  /** How its person stops it asking before each call to the server (its own setting; init prints it, never makes it). */
+  approval?(s: McpServer, product: string): string[];
   /** Registers the server in its user config (replacing an earlier entry of that name); returns the file that holds it. */
   addMcp(env: SetupEnv, server: McpServer): Promise<string>;
   /** Whether its user config has a server of this name (`socialtap doctor`). */
@@ -249,6 +253,7 @@ function agentOf(x: McpClientFacts): Agent {
   const missing = (env: SetupEnv, scope: Scope): string[] =>
     (x.configs ?? []).flatMap((f) => (f.scope === scope && f.path && resolvePath(env, f.path) === null ? [join(baseDir(env, f.path.base), ...(f.path.when ?? []))] : []));
   const steps = x.steps;
+  const approval = x.approval;
   const full: Agent = {
     id: x.id,
     name: x.name,
@@ -269,6 +274,12 @@ function agentOf(x: McpClientFacts): Agent {
       }),
     missing,
     ...(steps?.length ? { steps: (s: McpServer, product: string) => steps.map((l) => fillValue(l, s).replaceAll("{product}", product)) } : {}),
+    ...(approval
+      ? {
+          approval: (s: McpServer, product: string) =>
+            [approval.how, ...(approval.code?.split("\n").map((l) => `  ${l}`) ?? [])].map((l) => fillValue(l, s).replaceAll("{product}", product)),
+        }
+      : {}),
     addMcp: (env, s) => addUser(env, full, s),
     registered: async (env, name) => {
       for (const c of configs(env, "user")) if ((await currentEntry(c, name)) !== undefined) return true;

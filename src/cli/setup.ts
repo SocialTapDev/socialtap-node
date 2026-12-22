@@ -319,6 +319,10 @@ async function init(ctx: Ctx, { values }: Args): Promise<number> {
       if (p.server.key && p.ch.action !== "keep" && ctx.human) ctx.out(`  stored your API key in ${tilde(ctx, p.ch.path)} (plain text, readable only by you)`);
       if (key && !p.server.key && p.ch.config.cli && ctx.human) ctx.out(`  no key stored: ${p.a.name}'s own CLI writes this file, and a key on its command line could be read by other users; it signs you in with your browser`);
       if (p.a.id === "claude-desktop" && !p.server.key && ctx.human && !(await ctx.key().catch(() => null))) ctx.out(`  Claude Desktop runs \`npx ${NPM_PACKAGE} mcp\`, signed in as this CLI is: run \`socialtap login\` if you haven't`);
+      if (p.ch.action !== "keep" && ctx.human && p.a.approval) {
+        ctx.out(`  Optional, so ${p.a.name} doesn't ask you before each ${PRODUCT_NAME} call:`);
+        for (const l of p.a.approval(p.server, PRODUCT_NAME)) ctx.out(`    ${l}`);
+      }
     } catch (e) {
       const why = (e as NodeJS.ErrnoException).code === "ENOENT" ? "its CLI is not on PATH" : e instanceof Error ? e.message : String(e);
       results.push({ ...shown(p.a, scope, p.ch), ok: false, error: why });

@@ -11829,7 +11829,10 @@ export interface PurchaseLink {
   object: "purchase_link" | (string & {});
   /** Give it to the person who pays: it opens in their browser, and they pay on Stripe's checkout. */
   url: string;
-  /** The pack the page opens with selected; null when none was named. */
+  /**
+   * The pack the page opens with selected: the one named, or the one that covers credits. Null when neither was
+   * sent.
+   */
   pack: string | null;
   /** The plan the page opens with selected; null when none was named. */
   plan: string | null;
@@ -12839,6 +12842,11 @@ export interface PurchaseLinkBody {
   pack?: string | null;
   /** A monthly plan's ID (catalog plans) to select on the page, for work that repeats every month. Not with pack. */
   plan?: string | null;
+  /**
+   * How many credits the task still needs. The page opens with the cheapest pack that covers it, less what the
+   * account has. Not with pack or plan.
+   */
+  credits?: number | null;
 }
 
 /** A request's params or body (gateway routes). */
