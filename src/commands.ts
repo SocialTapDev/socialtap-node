@@ -9915,10 +9915,10 @@ export const COMMANDS: readonly Command[] = [
     price: "1 credit",
     credits: { min: 1, max: 1 },
     concise: ["platform", "id", "url", "type", "title", "price", "original_price", "currency", "availability", "condition", "seller.display_name", "category", "country_code", "approximate_fields", "unknown_fields"],
-    example: { query: "ashwagandha" },
+    example: { query: "lip gloss" },
     docsUrl: "https://socialtap.dev/docs/reference/tiktokshop/search-products/",
     params: [
-      { name: "query", type: "string", required: true, description: "Keywords, matched against product titles, brands and shops, in any case. Accented and non-Latin words (café, 口红) match nothing, so they return an empty page. At most 200 characters. Example: ashwagandha" },
+      { name: "query", type: "string", required: true, description: "Keywords, matched against product titles, brands and shops, in any case. TikTok Shop fills a search that matches nothing with loosely related products. At most 200 characters. Example: ashwagandha" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
       { name: "max_credits", type: "integer", required: false, description: "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum: 1." },
       { name: "fields", type: "string", required: false, description: "Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and meta are always whole." },
