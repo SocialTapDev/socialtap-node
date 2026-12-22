@@ -11753,6 +11753,27 @@ export interface CheckoutSession {
   currency: string | null;
 }
 
+export interface PaymentMethodSummary {
+  /**
+   * What kind of payment method: card (Apple Pay and Google Pay included), link (Stripe's Link), cashapp (Cash App
+   * Pay) or amazon_pay (Amazon Pay). New values may be added. Known values: card, link, cashapp, amazon_pay.
+   */
+  type: "card" | "link" | "cashapp" | "amazon_pay" | (string & {});
+  /** Card brand (visa, mastercard, amex, …); null when type isn't card. */
+  brand: string | null;
+  /** The card number's last four digits; null when type isn't card. */
+  last4: string | null;
+  /** Expiry month (1–12); null when type isn't card. */
+  exp_month: number | null;
+  /** Expiry year; null when type isn't card. */
+  exp_year: number | null;
+  /**
+   * The wallet account it charges, as its provider shows it: the Link account's email, or the Cash App $Cashtag;
+   * null for a card, for Amazon Pay, or when the provider doesn't say.
+   */
+  account: string | null;
+}
+
 export interface Subscription {
   /** Always subscription. Known values: subscription. */
   object: "subscription" | (string & {});
@@ -11840,27 +11861,6 @@ export interface PurchaseLink {
   options: PurchaseOption[];
   /** When it stops working, RFC 3339 UTC. Format: date-time. */
   expires_at: string;
-}
-
-export interface PaymentMethodSummary {
-  /**
-   * What kind of payment method: card (Apple Pay and Google Pay included), link (Stripe's Link), cashapp (Cash App
-   * Pay) or amazon_pay (Amazon Pay). New values may be added. Known values: card, link, cashapp, amazon_pay.
-   */
-  type: "card" | "link" | "cashapp" | "amazon_pay" | (string & {});
-  /** Card brand (visa, mastercard, amex, …); null when type isn't card. */
-  brand: string | null;
-  /** The card number's last four digits; null when type isn't card. */
-  last4: string | null;
-  /** Expiry month (1–12); null when type isn't card. */
-  exp_month: number | null;
-  /** Expiry year; null when type isn't card. */
-  exp_year: number | null;
-  /**
-   * The wallet account it charges, as its provider shows it: the Link account's email, or the Cash App $Cashtag;
-   * null for a card, for Amazon Pay, or when the provider doesn't say.
-   */
-  account: string | null;
 }
 
 export interface AutoTopupCharge {
