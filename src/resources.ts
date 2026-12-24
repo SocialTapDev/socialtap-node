@@ -3576,6 +3576,74 @@ export class Cosmos {
   }
 }
 
+/** Params of `discord.username` (GET /v1/discord/username). */
+export interface DiscordUsernameParams {
+  /**
+   * The username to check, with or without the @, in any case: 2 to 32 letters, digits, underscores and periods. A
+   * profile link (discord.com/users/<id>) holds the account's ID, not its username, so it is refused. At most 2048
+   * characters. Example: nasa
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `discord.username`: Free or taken, with a free alternative. */
+export class DiscordUsername {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Free or taken, with a free alternative.
+   *
+   * Checks whether a Discord username is free to register now, the way Discord's sign-up form does. When it isn't,
+   * reason says whether the name is taken, reserved or against Discord's rules. For a taken name you also get the
+   * free alternative Discord suggests, when it has one.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Username>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: DiscordUsernameParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Username>>;
+  get(params: DiscordUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>>;
+  get(params: DiscordUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>> {
+    return this.#core._get<Username>("/v1/discord/username", { ...params }, options);
+  }
+}
+
+/**
+ * Discord endpoints.
+ *
+ * Discord usernames: whether a name is free to register, why not when it isn't, and a free alternative.
+ * Usernames are all we check. Servers, messages and profiles are open only to Discord's members, so we don't
+ * return them.
+ */
+export class Discord {
+  /** `discord.username`: Free or taken, with a free alternative. */
+  readonly username: DiscordUsername;
+  constructor(core: Core) {
+    this.username = new DiscordUsername(core);
+  }
+}
+
 /** Params of `facebook.ad` (GET /v1/facebook/ad). */
 export interface FacebookAdParams {
   /**
@@ -20983,6 +21051,73 @@ export class Reddit {
   }
 }
 
+/** Params of `roblox.username` (GET /v1/roblox/username). */
+export interface RobloxUsernameParams {
+  /**
+   * The username to check, with or without the @, or a link that names it
+   * (roblox.com/users/profile?username=<name>, roblox.com/user.aspx?username=<name>). A profile link with only the
+   * account's number is refused. At most 2048 characters. Example: goldenotter
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `roblox.username`: Free, taken or not allowed, with ideas. */
+export class RobloxUsername {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Free, taken or not allowed, with ideas.
+   *
+   * Checks whether a Roblox username can be registered now, with the check Roblox's sign-up form runs. When it
+   * can't, you get why: taken, not allowed by Roblox, or against its length and underscore rules, in Roblox's
+   * words. For a taken name you also get the free variants Roblox suggests.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Username>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: RobloxUsernameParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Username>>;
+  get(params: RobloxUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>>;
+  get(params: RobloxUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>> {
+    return this.#core._get<Username>("/v1/roblox/username", { ...params }, options);
+  }
+}
+
+/**
+ * Roblox endpoints.
+ *
+ * Check whether a Roblox username is free to register, taken or not allowed, with Roblox's reason and the free
+ * usernames it suggests instead. Usernames are all we check on Roblox: no profiles, games, groups or items.
+ */
+export class Roblox {
+  /** `roblox.username`: Free, taken or not allowed, with ideas. */
+  readonly username: RobloxUsername;
+  constructor(core: Core) {
+    this.username = new RobloxUsername(core);
+  }
+}
+
 /** Params of `rumble.comments` (GET /v1/rumble/comments). */
 export interface RumbleCommentsParams {
   /**
@@ -28606,6 +28741,58 @@ export class TikTokTrendingPosts {
   }
 }
 
+/** Params of `tiktok.username` (GET /v1/tiktok/username). */
+export interface TikTokUsernameParams {
+  /**
+   * The username to check, with or without the @, or a profile link (tiktok.com/@<username>). The lowercase name
+   * is checked. At most 2048 characters. Example: khaby.lame
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `tiktok.username`: Free, taken or reserved, and why. */
+export class TikTokUsername {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Free, taken or reserved, and why.
+   *
+   * Checks whether a TikTok username can be registered, from a username or profile link, with a check TikTok's web
+   * sign-up uses. When it can't, you get why (taken, reserved by TikTok, or against its username rules), the
+   * sentence its form shows, and the name it suggests instead when it has one.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Username>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TikTokUsernameParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Username>>;
+  get(params: TikTokUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>>;
+  get(params: TikTokUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>> {
+    return this.#core._get<Username>("/v1/tiktok/username", { ...params }, options);
+  }
+}
+
 /**
  * TikTok endpoints.
  *
@@ -28614,10 +28801,10 @@ export class TikTokTrendingPosts {
  * links. You also get engagement rates, audience countries, playlists, effects, LIVE rooms, watermark-free
  * downloads and what's trending by country. Search videos, hashtags and sounds by keyword, get the search box's
  * suggestions for a partial query, and find accounts by keyword, niche or place in a search engine's web
- * results. TikTok Ad Library: Ads shown in Europe from TikTok's public ad library, looked up by link or ID or
- * searched by keyword or advertiser. Each ad has its advertiser and who paid, text, media, landing page, days
- * shown, reach, targeting and takedowns. Creative Center's Top Ads board adds the best-performing ads by market,
- * the US included.
+ * results. Check whether usernames are free, taken or reserved. TikTok Ad Library: Ads shown in Europe from
+ * TikTok's public ad library, looked up by link or ID or searched by keyword or advertiser. Each ad has its
+ * advertiser and who paid, text, media, landing page, days shown, reach, targeting and takedowns. Creative
+ * Center's Top Ads board adds the best-performing ads by market, the US included.
  */
 export class TikTok {
   /** `tiktok.ad`: Targeting, reach by country and takedowns. */
@@ -28696,6 +28883,8 @@ export class TikTok {
   readonly trendingHashtags: TikTokTrendingHashtags;
   /** `tiktok.trending_posts`: What the explore page shows now, by topic. */
   readonly trendingPosts: TikTokTrendingPosts;
+  /** `tiktok.username`: Free, taken or reserved, and why. */
+  readonly username: TikTokUsername;
   constructor(core: Core) {
     this.ad = new TikTokAd(core);
     this.audience = new TikTokAudience(core);
@@ -28735,6 +28924,7 @@ export class TikTok {
     this.transcript = new TikTokTranscript(core);
     this.trendingHashtags = new TikTokTrendingHashtags(core);
     this.trendingPosts = new TikTokTrendingPosts(core);
+    this.username = new TikTokUsername(core);
   }
 }
 
@@ -31601,6 +31791,60 @@ export class XTranscript {
   }
 }
 
+/** Params of `x.username` (GET /v1/x/username). */
+export interface XUsernameParams {
+  /**
+   * The username to check: with or without the @, any case, or a profile link (x.com/<username> with any tab,
+   * twitter.com/<username>, mobile.twitter.com/<username>, x.com/intent/user or /intent/follow with
+   * ?screen_name=<name>). A number is checked as a username, never read as a user ID. At most 2048 characters.
+   * Example: nasagoddard
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `x.username`: Free, taken or reserved, and why. */
+export class XUsername {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Free, taken or reserved, and why.
+   *
+   * Checks whether an X (Twitter) username can be registered now, from X's own sign-up check. When it can't, you
+   * get why (taken by an account, reserved by X, or against its username rules), X's explanation, and similar
+   * names that are free.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Username>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: XUsernameParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Username>>;
+  get(params: XUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>>;
+  get(params: XUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>> {
+    return this.#core._get<Username>("/v1/x/username", { ...params }, options);
+  }
+}
+
 /**
  * X endpoints.
  *
@@ -31609,8 +31853,8 @@ export class XTranscript {
  * comments with the same counts, and the contact emails and phone numbers an account publishes in its bio and
  * the pages it links. Communities come with their rules, admin and exact member count, Lists with their owner
  * and exact member and follower counts, Spaces with their host, listeners and recording, and friendships say
- * whether one account follows another and is followed back. Find accounts, posts, Communities and hashtags by
- * keyword in a search engine's web results.
+ * whether one account follows another and is followed back. Check whether a username is free, taken or reserved.
+ * Find accounts, posts, Communities and hashtags by keyword in a search engine's web results.
  */
 export class X {
   /** `x.comments`: Top replies to a post, with exact counts. */
@@ -31649,6 +31893,8 @@ export class X {
   readonly space: XSpace;
   /** `x.transcript`: Video post transcript, from captions or audio. */
   readonly transcript: XTranscript;
+  /** `x.username`: Free, taken or reserved, and why. */
+  readonly username: XUsername;
   constructor(core: Core) {
     this.comments = new XComments(core);
     this.community = new XCommunity(core);
@@ -31668,6 +31914,7 @@ export class X {
     this.searchProfiles = new XSearchProfiles(core);
     this.space = new XSpace(core);
     this.transcript = new XTranscript(core);
+    this.username = new XUsername(core);
   }
 }
 
