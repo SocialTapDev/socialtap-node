@@ -5732,7 +5732,7 @@ export interface FacebookSearchGroupsParams {
   criteria?: string | readonly string[];
 }
 
-/** `facebook.search_groups`: Groups by topic, place or name. */
+/** `facebook.search_groups`: Groups by keyword, place or name. */
 export class FacebookSearchGroups {
   readonly #core: Core;
   constructor(core: Core) {
@@ -5740,7 +5740,7 @@ export class FacebookSearchGroups {
   }
 
   /**
-   * Groups by topic, place or name.
+   * Groups by keyword, place or name.
    *
    * Returns the Facebook groups a web search finds for a topic, place or name, with each group's link, vanity
    * name, title and description. Its privacy comes when the index shows it. With fill=true, each result adds the
@@ -6429,7 +6429,7 @@ export class Facebook {
   readonly searchAdvertisers: FacebookSearchAdvertisers;
   /** `facebook.search_events`: Events by keyword, anywhere or in one city. */
   readonly searchEvents: FacebookSearchEvents;
-  /** `facebook.search_groups`: Groups by topic, place or name. */
+  /** `facebook.search_groups`: Groups by keyword, place or name. */
   readonly searchGroups: FacebookSearchGroups;
   /** `facebook.search_listings`: Listings by keyword and location, with prices. */
   readonly searchListings: FacebookSearchListings;

@@ -2408,7 +2408,7 @@ export const COMMANDS: readonly Command[] = [
     identity: "query",
     accepts: [],
     acceptsExamples: [],
-    summary: "Groups by topic, place or name",
+    summary: "Groups by keyword, place or name",
     price: "1 credit + 1 per result filled in (with fill=true)",
     credits: { min: 1, max: 51 },
     concise: ["platform", "type", "position", "url", "title", "snippet", "profile.id", "profile.username", "profile.display_name", "profile.metrics.follower_count", "details.profile.id", "details.profile.metrics", "post.author.username", "post.text", "post.published_at", "post.metrics", "details.post.id", "details.post.metrics", "hashtag.name", "hashtag.metrics", "details.hashtag.id", "details.hashtag.metrics", "sound.title", "sound.author_name", "sound.metrics", "details.sound.id", "details.sound.metrics", "place.name", "place.address", "place.city", "place.metrics", "details.place.id", "details.place.metrics", "community.name", "community.title", "community.metrics", "details.community.id", "details.community.metrics", "approximate_fields", "unknown_fields"],
