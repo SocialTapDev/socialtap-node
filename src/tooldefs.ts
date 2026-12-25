@@ -6038,6 +6038,7 @@ export const TOOLS: readonly ToolDefinition[] = [
             "discord",
             "instagram",
             "roblox",
+            "telegram",
             "tiktok",
             "x"
           ],

@@ -27,9 +27,9 @@ import { Webhooks } from "./webhooks.ts";
  * GitHub; repositories on GitHub; reviews on Amazon, Google Maps and TikTok Shop; sounds on Instagram and
  * TikTok; suggestions on Google, Instagram, TikTok and YouTube; topics on Instagram and Pinterest; transcripts
  * on Apple Podcasts, Facebook, Instagram, Kick, LinkedIn, Reddit, Rumble, Spotify, TikTok, Twitch, X and
- * YouTube; trends on Instagram and Pinterest; usernames on Discord, Instagram, Roblox, TikTok and X; web pages
- * on Pinterest; web results on Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp; wiki pages
- * on Fandom.
+ * YouTube; trends on Instagram and Pinterest; usernames on Discord, Instagram, Roblox, Telegram, TikTok and X;
+ * web pages on Pinterest; web results on Facebook, Instagram, LinkedIn, Linktree, Telegram, TikTok, X and Yelp;
+ * wiki pages on Fandom.
  */
 export class SocialTap extends Core {
   /** Amazon endpoints. */

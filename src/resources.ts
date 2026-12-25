@@ -24243,13 +24243,66 @@ export class TelegramSearchChannels {
   }
 }
 
+/** Params of `telegram.username` (GET /v1/telegram/username). */
+export interface TelegramUsernameParams {
+  /**
+   * The username to check, with or without the @, or its link (t.me/<username>, <username>.t.me). At most 2048
+   * characters. Example: games
+   */
+  handle: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+}
+
+/** `telegram.username`: Free, taken or for sale, and the price. */
+export class TelegramUsername {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Free, taken or for sale, and the price.
+   *
+   * Returns whether a Telegram username is taken, banned, for sale or looks free, from the name or its t.me link.
+   * A name on Fragment, Telegram's username marketplace, comes with its price in TON and US dollars, the highest
+   * bid, when the auction ends and what it last sold for.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Username>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: TelegramUsernameParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Username>>;
+  get(params: TelegramUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>>;
+  get(params: TelegramUsernameParams, options?: RequestOptions): Promise<Result<PartialModel<Username>>> {
+    return this.#core._get<Username>("/v1/telegram/username", { ...params }, options);
+  }
+}
+
 /**
  * Telegram endpoints.
  *
  * Telegram channels, groups and bots with their subscriber or member counts, bio, links and photo, and the
  * contact emails and phone numbers a channel publishes in its description and the pages it links. Each channel's
  * posts with their text, media, views and reactions, newest first, or one post by its t.me link. Find channels
- * by topic or name in a search engine's web results, each filled in with its live record on request.
+ * by topic or name in a search engine's web results, each filled in with its live record on request. Check
+ * whether a username is taken, for sale on Fragment and at what price, or looks free.
  */
 export class Telegram {
   /** `telegram.channel`: Subscribers, bio and links of channels and groups. */
@@ -24262,12 +24315,15 @@ export class Telegram {
   readonly post: TelegramPost;
   /** `telegram.search_channels`: Channels for any topic, niche or name. */
   readonly searchChannels: TelegramSearchChannels;
+  /** `telegram.username`: Free, taken or for sale, and the price. */
+  readonly username: TelegramUsername;
   constructor(core: Core) {
     this.channel = new TelegramChannel(core);
     this.channelPosts = new TelegramChannelPosts(core);
     this.contact = new TelegramContact(core);
     this.post = new TelegramPost(core);
     this.searchChannels = new TelegramSearchChannels(core);
+    this.username = new TelegramUsername(core);
   }
 }
 
