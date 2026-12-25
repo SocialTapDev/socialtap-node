@@ -140,8 +140,8 @@ export interface ActivityMetrics {
 
 export interface GitHubActivitySpecific {
   /**
-   * For an item grouping a month's commits to one repository (the contribution timeline), the month's first day,
-   * RFC 3339 UTC; created_at is its last. Null for a single action. Format: date-time.
+   * For an item grouping a month's commits to one repository (the contribution timeline), the first day it covers,
+   * RFC 3339 UTC; created_at is the last. Null for a single action. Format: date-time.
    */
   period_start_at: string | null;
   /**

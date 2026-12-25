@@ -7611,13 +7611,13 @@ export interface GitHubActivityParams {
   /**
    * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
    * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
-   * page. A date more than 90 days back reads the profile's monthly timeline instead: a page per month, items
+   * page. A date more than 30 days back reads the profile's monthly timeline instead: a page per month, items
    * dated by day (in approximate_fields). A month's commits are one item per repository, with their count.
    * Example: 2026-10-01
    */
   since?: string;
   /**
-   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). A date more than 90 days back
+   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). A date more than 30 days back
    * reads the monthly timeline from that month back: send January 1 of a year to read that year and older.
    * Example: 2026-10-08
    */
