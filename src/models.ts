@@ -11577,6 +11577,11 @@ export interface APIKey {
    * have left the account since. Null when no person did (an operator, or a key from before this was recorded).
    */
   created_by_user: string | null;
+  /**
+   * The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+   * registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+   */
+  oauth_client?: string | null;
 }
 
 export interface Account {
@@ -12207,6 +12212,11 @@ export interface APIKeyCreated {
    * have left the account since. Null when no person did (an operator, or a key from before this was recorded).
    */
   created_by_user: string | null;
+  /**
+   * The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+   * registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+   */
+  oauth_client?: string | null;
   /** The key itself: send it in the x-api-key header. Shown only once: store it now. */
   secret: string;
 }
@@ -12283,6 +12293,11 @@ export interface APIKeyRevoked {
    * have left the account since. Null when no person did (an operator, or a key from before this was recorded).
    */
   created_by_user: string | null;
+  /**
+   * The OAuth client ID that created this key (a first-party integration such as st_app_zapier, a dynamic
+   * registration oac_…, or a metadata document URL). Absent for keys made in the dashboard or through auth.md.
+   */
+  oauth_client?: string | null;
   /**
    * The keys with the admin scope this key created, gave admin or rotated, and those keys' in turn, revoked with
    * it.
