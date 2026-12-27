@@ -93,7 +93,7 @@ async function doctor(ctx: Ctx): Promise<number> {
     if (!(e instanceof CliError)) throw e;
     refused = e;
   }
-  add({ check: "api_key", ok: k !== null, detail: k ? `${maskKey(k.key)} from ${k.source}` : (refused?.message ?? "none"), fix: refused?.remediation ?? `Run \`socialtap login\`, or set ${API_KEY_ENV}.` });
+  add({ check: "api_key", ok: k !== null, detail: k ? `${maskKey(k.key)} from ${k.source}` : (refused?.message ?? "none (base-price endpoints still work on the keyless trial)"), fix: refused?.remediation ?? `Run \`socialtap login\`, or set ${API_KEY_ENV}.` });
   if (getAccount !== null) {
     try {
       const c = k ? await ctx.client() : null;

@@ -2,13 +2,13 @@
 // The HTTP runtime every generated method calls: auth, timeouts, retries (with free GET retries through
 // max_age), errors and pagination. It holds no endpoint knowledge; constants.ts is rendered from the catalog.
 
-import { API_KEY_ENV, CLIENT_NAME, DEFAULT_BASE_URL, DEFAULT_LONG_TIMEOUT_MS, DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_MS, ERROR_CODES, HEADERS, SIGNUP_URL, VERSION } from "./constants.ts";
+import { API_KEY_ENV, CLIENT_NAME, DEFAULT_BASE_URL, DEFAULT_LONG_TIMEOUT_MS, DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT_MS, ERROR_CODES, HEADERS, VERSION } from "./constants.ts";
 import { APIConnectionError, APIDecodeError, APIError, APITimeoutError, RetryAfterExceededError, SocialTapError } from "./error.ts";
 import { makeAPIError } from "./errors.ts";
 import type { EnvelopeMeta, EnvelopePage } from "./models.ts";
 
 export interface ClientOptions {
-  /** API key. Default: the SOCIALTAP_API_KEY environment variable. */
+  /** API key. Default: the SOCIALTAP_API_KEY environment variable. Omit to call base-price endpoints on the keyless trial. */
   apiKey?: string;
   /** API origin. Default: the production API. */
   baseURL?: string;
@@ -183,20 +183,12 @@ function str(v: unknown): string | null {
   return typeof v === "string" ? v : null;
 }
 
-/** @internal Set while keylessClient builds a client: its constructor then takes no key. */
-let buildingKeyless = false;
-
 /**
- * @internal A client without an API key, for the tools the server answers without one (KEYLESS_TOOLS; the CLI's
- * `tool` command when no key is given): its requests carry no key header. `new` without a key still throws.
+ * @deprecated No longer needed: `new SocialTap()` works without an API key (base-price endpoints use the keyless
+ * trial, and requests carry no key header when apiKey is empty).
  */
 export function keylessClient<C extends Core>(make: () => C): C {
-  buildingKeyless = true;
-  try {
-    return make();
-  } finally {
-    buildingKeyless = false;
-  }
+  return make();
 }
 
 /** The transport every generated resource calls. */
@@ -216,9 +208,7 @@ export class Core {
   readonly #headers: Record<string, string>;
 
   constructor(options: ClientOptions = {}) {
-    const key = options.apiKey ?? readEnv(API_KEY_ENV);
-    if (!key && !buildingKeyless) throw new SocialTapError(`missing API key: pass apiKey or set ${API_KEY_ENV}${SIGNUP_URL ? `. Get one at ${SIGNUP_URL}` : ""}`);
-    this.apiKey = key ?? "";
+    this.apiKey = (options.apiKey ?? readEnv(API_KEY_ENV) ?? "").trim();
     this.baseURL = (options.baseURL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT_MS;
     this.#timeoutSet = options.timeout !== undefined;

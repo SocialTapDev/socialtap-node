@@ -42,9 +42,10 @@ export function findTool(name: string): ToolDefinition | undefined {
 }
 
 /**
- * Call one tool with the client's API key: `await callTool(client, "get_transcript", { url })`. Transport failures
- * (no connection, a 5xx, the per-IP limit) throw like any request and are retried for tools that may be repeated;
- * the tool's own failures are results with `isError`.
+ * Call one tool with the client's API key, or without one on the keyless trial:
+ * `await callTool(client, "get_transcript", { url })`. Transport failures (no connection, a 5xx, the per-IP limit)
+ * throw like any request and are retried for tools that may be repeated; the tool's own failures are results with
+ * `isError`.
  */
 export async function callTool(client: Core, name: string, args: Record<string, unknown> = {}, options: RequestOptions = {}): Promise<ToolResult> {
   if (MCP_PATH === null) throw new SocialTapError("this API has no MCP server: there are no tools to call");

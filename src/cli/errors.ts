@@ -3,6 +3,7 @@
 // `code` for the CLI's own failures too) and one exit code by class (EXIT_CODES, ERROR_EXIT from the catalog).
 
 import { ERROR_EXIT, EXIT_CODES, KEY_PREFIX, PRODUCT_NAME } from "../commands.ts";
+import { API_KEY_ENV } from "../constants.ts";
 import { APIConnectionError, APIDecodeError, APIError, APITimeoutError, RetryAfterExceededError, SocialTapError } from "../error.ts";
 
 /** The exit codes by name (EXIT_CODES). */
@@ -76,6 +77,9 @@ export function errorObject(e: unknown): { error: ErrorObject; credits_charged?:
   return env;
 }
 
+/** Remediation shown when a keyless request or MCP tool needs sign-in. */
+export const LOGIN_HINT = `Run \`socialtap login\` (\`socialtap login --non-interactive\` for agents), or set ${API_KEY_ENV}.`;
+
 function describeError(e: unknown): { error: ErrorObject; credits_charged?: number } {
   if (e instanceof CliError) {
     return { error: clean({ code: e.code, message: e.message, retryable: e.retryable, remediation: e.remediation, details: e.details, exit_code: e.exit }) };
@@ -85,6 +89,24 @@ function describeError(e: unknown): { error: ErrorObject; credits_charged?: numb
     return { error: { ...inner, message: e.message, retryable: true, details: { ...(inner.details ?? {}), retry_after: e.retryAfterS }, exit_code: EXIT.retryable } };
   }
   if (e instanceof APIError && e.code === null && !e.retryable) {
+    // An MCP JSON-RPC 401 challenge (from `socialtap tool` when a tool needs a key or the keyless trial is used).
+    if (e.status === 401 && e.body !== null && typeof e.body === "object" && (e.body as { jsonrpc?: unknown }).jsonrpc === "2.0") {
+      const rpc = (e.body as { error?: { message?: unknown; data?: unknown } }).error;
+      const details = rpc?.data && typeof rpc.data === "object" ? (rpc.data as Record<string, unknown>) : null;
+      return {
+        error: clean({
+          code: "unauthorized",
+          message: typeof rpc?.message === "string" ? rpc.message : e.message,
+          status: e.status,
+          retryable: false,
+          remediation: LOGIN_HINT,
+          details,
+          request_id: e.requestId,
+          exit_code: EXIT.auth,
+        }),
+        credits_charged: e.creditsCharged,
+      };
+    }
     // Not the API's error body: something between (a proxy, an access gate) or another server answered.
     return {
       error: clean({
@@ -100,13 +122,15 @@ function describeError(e: unknown): { error: ErrorObject; credits_charged?: numb
   }
   if (e instanceof APIError) {
     const code = e.code ?? `http_${e.status}`;
+    const reason = typeof e.details?.reason === "string" ? e.details.reason : null;
+    const trialRefused = e.code === "unauthorized" && reason !== null && reason.startsWith("trial_");
     return {
       error: clean({
         code,
         message: e.code && e.message.startsWith(`${e.code}: `) ? e.message.slice(e.code.length + 2) : e.message,
         status: e.status,
         retryable: e.retryable,
-        remediation: e.remediation,
+        remediation: trialRefused ? `${LOGIN_HINT}${e.remediation ? ` ${e.remediation}` : ""}` : e.remediation,
         param: e.param,
         details: e.details,
         doc_url: e.docUrl,

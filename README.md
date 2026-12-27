@@ -7,7 +7,7 @@
 SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a search and get live data back in one schema. Failed requests are free.
 
 The TypeScript SDK for the SocialTap API: a method for every endpoint, typed models and errors, retries and pagination.
-Generated from the SocialTap catalog (version 1.733.68). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
+Generated from the SocialTap catalog (version 1.734.69). Docs: [socialtap.dev/docs/](https://socialtap.dev/docs/?ref=gh-socialtap-node). Source: https://github.com/SocialTapDev/socialtap-node.
 
 Every account starts with 100 free credits: [create an account](https://socialtap.dev/signup/?ref=gh-socialtap-node).
 
@@ -32,7 +32,7 @@ members this version doesn't model included. `Event` is a union narrowed by `typ
 ## Authenticate
 
 The client reads your API key from `SOCIALTAP_API_KEY`, or takes it as an option. Requests send it in the
-`x-api-key` header. Get a key at [socialtap.dev/signup/](https://socialtap.dev/signup/?ref=gh-socialtap-node).
+`x-api-key` header. Without a key, base-price endpoints still answer on the free keyless trial (25 requests a day per address; cached answers are not counted), and `meta.warnings` reports how many requests are left today. Get a key at [socialtap.dev/signup/](https://socialtap.dev/signup/?ref=gh-socialtap-node).
 
 ## First call
 
@@ -797,7 +797,8 @@ Global flags go anywhere on the line. A lone argument is the endpoint's link, ha
 `--x`, `--x=false` and `--no-x`. A list takes `--all` (one JSON item per line, a summary on stderr with the cursor to
 resume from), `--max-pages` and `--max-credits`. `npx socialtap help` lists every command; `<command> --help` leads with examples.
 
-Your key comes from `--api-key` (avoid it: other users can see a command line), then `SOCIALTAP_API_KEY`, then the file
+Base-price endpoints and endpoint tools work without an API key on the free keyless trial (25 requests a day per address).
+For more, background jobs or account commands, sign in with `login` or set `SOCIALTAP_API_KEY`. Your key comes from `--api-key` (avoid it: other users can see a command line), then `SOCIALTAP_API_KEY`, then the file
 `login` writes (under `$XDG_CONFIG_HOME`, readable only by you; profiles with `--profile`). Coding agents are detected from
 the environment (or `--agent yes|no`): compact JSON, the MCP server's concise fields, no color, prompts or notices.
 Piped or run by an agent, every error is one JSON object on stderr with a stable `code`, a `message` and a

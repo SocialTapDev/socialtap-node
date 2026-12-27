@@ -99,7 +99,7 @@ export function usage(table: readonly CliCommand[]): string {
   lines.push("Global flags (anywhere on the line; `socialtap help flags` explains each):", ...GLOBAL_SUMMARY.map((l) => `  ${l}`), "");
   lines.push(
     ...wrapText(
-      `Your API key comes from --api-key, then ${API_KEY_ENV}, then \`socialtap login\`'s config file (readable only by you). Flags and endpoint names take kebab-case or snake_case. A lone argument is the endpoint's link, handle or query.${KEYLESS_TOOLS.length ? " search, endpoints, describe and the free tools need no key." : ""}`,
+      `Base-price endpoints work without an API key on the free trial. For more, your key comes from --api-key, then ${API_KEY_ENV}, then \`socialtap login\`'s config file (readable only by you). Flags and endpoint names take kebab-case or snake_case. A lone argument is the endpoint's link, handle or query.${KEYLESS_TOOLS.length ? " search, endpoints, describe and the free tools always need no key." : ""}`,
       W,
     ),
     "",

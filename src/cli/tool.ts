@@ -12,7 +12,7 @@ import { callTool, findTool, type ToolDefinition } from "../tools.ts";
 import { closest } from "./args.ts";
 import type { Args, CliCommand } from "./command.ts";
 import type { Ctx } from "./context.ts";
-import { CliError, exitOf, UsageError } from "./errors.ts";
+import { CliError, exitOf, LOGIN_HINT, UsageError } from "./errors.ts";
 import { emit, paint, wrapText } from "./output.ts";
 
 /** Whether the server answers the tool without an API key. */
@@ -109,13 +109,18 @@ async function tool(ctx: Ctx, { positionals }: Args): Promise<number> {
     return 0;
   }
   const args = json === undefined ? {} : await readArgs(ctx, name, json);
-  const r = await callTool(await ctx.client(keylessTool(name)), name, args);
+  const r = await callTool(await ctx.client(true), name, args);
   if (r.isError) {
     const e = ((r.output as { error?: Record<string, unknown> } | null)?.error ?? {}) as Record<string, unknown>;
     const code = typeof e.code === "string" ? e.code : "tool_error";
     const retryable = e.retryable === true;
     const exit = exitOf(code, typeof e.status === "number" ? e.status : 0, retryable);
-    ctx.err(JSON.stringify(typeof r.output === "object" && r.output !== null ? { ...(r.output as object), error: { ...e, exit_code: exit } } : { error: { code, message: r.text, exit_code: exit } }));
+    const remediation =
+      code === "unauthorized"
+        ? `${LOGIN_HINT}${typeof e.remediation === "string" && e.remediation ? ` ${e.remediation}` : ""}`
+        : e.remediation;
+    const errOut = { ...e, ...(remediation !== undefined ? { remediation } : {}), exit_code: exit };
+    ctx.err(JSON.stringify(typeof r.output === "object" && r.output !== null ? { ...(r.output as object), error: errOut } : { error: { code, message: r.text, ...(remediation !== undefined ? { remediation } : {}), exit_code: exit } }));
     return exit;
   }
   await emit(ctx, { value: r.output, items: [r.output], list: false });

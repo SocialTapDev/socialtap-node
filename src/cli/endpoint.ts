@@ -157,7 +157,7 @@ async function call(ctx: Ctx, cmd: Command, args: readonly string[]): Promise<nu
       (name, v) => (byName.has(name) && typeof v === "string" ? typed(byName.get(name)!, v) : v),
     );
   }
-  const c = await ctx.client();
+  const c = await ctx.client(true);
   // Downloading, stdout lists the files: the data goes to -o only.
   const show = !run.downloader || ctx.flags.output !== undefined;
   // An answer paid for that --jq fails on: written unfiltered (emit), and the error says how to read it again free.
@@ -176,6 +176,7 @@ async function call(ctx: Ctx, cmd: Command, args: readonly string[]): Promise<nu
     if (data === undefined) seen(ctx, cmd, r.data);
     else if (show) await paid(r, () => emit(ctx, { value: values.data ? data : { data, meta: r.meta }, items: [data], list: false, columns: cmd.concise, fields: true }));
     receipt(ctx, r.credits, r.requestId);
+    metaWarnings(ctx, r.meta);
     await finishFiles(run);
     return 0;
   }
@@ -184,6 +185,7 @@ async function call(ctx: Ctx, cmd: Command, args: readonly string[]): Promise<nu
     const { items: data } = await run.keepMany(cmd, (r.data as unknown[]).map((x) => shapeData(ctx, x)));
     if (show) await paid(r, () => emit(ctx, { value: values.data ? data : { data, page: r.page, meta: r.meta }, items: data, list: true, columns: cmd.concise }));
     receipt(ctx, r.credits, r.requestId);
+    metaWarnings(ctx, r.meta);
     const next = r.page.has_more ? r.page.next_cursor : null;
     if (next) ctx.note(paint(ctx.colorErr, "dim", `more: add --cursor ${shellQuote(next)}, or --all to walk every page`));
     await finishFiles(run);
@@ -223,13 +225,14 @@ async function finishFiles(run: RunOptions): Promise<void> {
  * the command, `<next_cursor>` its place). A page --jq fails on is written unfiltered and the walk stops after it.
  */
 async function walk(ctx: Ctx, cmd: Command & { kind: "list" }, params: Record<string, unknown>, args: readonly string[], maxPages: number | undefined, run: RunOptions, show: boolean): Promise<number> {
-  const c = await ctx.client();
+  const c = await ctx.client(true);
   const maxCredits = typeof params.max_credits === "number" ? params.max_credits : undefined;
   const stream = show ? await Stream.open(ctx, cmd.concise) : null;
   const pages = cmd.iterate(c, params, { ...(maxPages === undefined ? {} : { maxPages }), ...(maxCredits === undefined ? {} : { maxCredits }) });
   let cursor = typeof params.cursor === "string" ? params.cursor : null;
   let failure: unknown = null;
   let remaining: number | null = null;
+  let lastMeta: unknown = null;
   let existing = false;
   let items = 0;
   try {
@@ -239,6 +242,7 @@ async function walk(ctx: Ctx, cmd: Command & { kind: "list" }, params: Record<st
       await stream?.page(kept.items);
       cursor = page.page.has_more ? page.page.next_cursor : null;
       remaining = page.credits.remaining;
+      lastMeta = page.meta;
       if (kept.existing && run.breakOnExisting) {
         existing = true;
         break;
@@ -293,6 +297,7 @@ async function walk(ctx: Ctx, cmd: Command & { kind: "list" }, params: Record<st
             : "";
       const n = (x: number, one: string) => `${count(x)} ${one}${x === 1 ? "" : "s"}`;
       ctx.err(paint(ctx.colorErr, "dim", `${n(summary.items, "item")}, ${n(summary.pages, "page")}, ${n(summary.credits_charged, "credit")} charged${left}${more}`));
+      metaWarnings(ctx, lastMeta);
     }
   }
   run.downloader?.finish();
@@ -307,27 +312,40 @@ function receipt(ctx: Ctx, credits: { charged: number; remaining: number | null 
   ctx.note(paint(ctx.colorErr, "dim", parts.join(" · ")));
 }
 
+/** Any warnings in meta (such as keyless_trial), for a person at a terminal (JSON output carries meta.warnings). */
+function metaWarnings(ctx: Ctx, meta: unknown): void {
+  const ws = (meta as { warnings?: { code?: string; message?: string }[] } | null)?.warnings;
+  if (!Array.isArray(ws)) return;
+  for (const w of ws) {
+    if (typeof w?.message === "string" && w.message) ctx.note(paint(ctx.colorErr, "yellow", w.message));
+  }
+}
+
 /** --dry-run: the exact request and the most it can cost; nothing is sent, so no key is needed. */
 async function dryRun(ctx: Ctx, cmd: Command, params: Record<string, unknown>, all: boolean, maxPages: number | undefined): Promise<number> {
   const base = await ctx.baseURL();
   const url = new URL(base + cmd.path);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
   let k: Awaited<ReturnType<Ctx["key"]>> = null;
-  let why = "(no key: sign in with `socialtap login`)";
+  let why =
+    cmd.credits.min > 1
+      ? "none (needs an API key: sign in with `socialtap login`)"
+      : "none (keyless trial for base-price requests; sign in with `socialtap login` for more)";
   try {
     k = await ctx.key();
   } catch (e) {
     if (!(e instanceof CliError)) throw e;
-    why = `(none: ${e.message})`;
+    why = `none (${e.message})`;
   }
   const headers: Record<string, string> = { accept: "application/json", "user-agent": `${CLI_CLIENT_NAME}/${VERSION}`, ...(await ctx.headers(base)) };
-  headers[HEADERS.apiKey] = k ? maskKey(k.key) : why;
+  if (k) headers[HEADERS.apiKey] = maskKey(k.key);
   const out: Record<string, unknown> = {
     dry_run: true,
     endpoint: cmd.endpoint,
     method: "GET",
     url: url.toString(),
     headers,
+    ...(k ? {} : { auth: why }),
     price: priceOf(cmd),
     credits: cmd.credits,
   };

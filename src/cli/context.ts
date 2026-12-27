@@ -10,7 +10,7 @@ import type { IO } from "../cli.ts";
 import { SocialTap } from "../client.ts";
 import { ACCESS, ENV_PREFIX, MCP_CLIENTS } from "../commands.ts";
 import { API_KEY_ENV, CLI_CLIENT_NAME, CLI_SIGNUP_URL, DEFAULT_BASE_URL } from "../constants.ts";
-import { type ClientOptions, keylessClient } from "../core.ts";
+import type { ClientOptions } from "../core.ts";
 import { type FlagSpecs, type FlagValues, numberFlag, intFlag } from "./args.ts";
 import { type Config, configDir, configPath, DEFAULT_PROFILE, type Profile, readConfig } from "./config.ts";
 import { CliError, EXIT, redact, UsageError } from "./errors.ts";
@@ -155,24 +155,25 @@ export class Ctx {
 
   /** The API key and where it came from: --api-key, then $<API_KEY_ENV>, then the profile; null when there is none. */
   async key(): Promise<{ key: string; source: string } | null> {
-    let flag = this.flags["api-key"] as string | undefined;
+    let flag = (this.flags["api-key"] as string | undefined)?.trim();
     if (flag === "-") {
       if (!this.io.stdin) throw new UsageError("--api-key -: no stdin to read the key from");
       flag = (await this.io.stdin()).trim();
       if (!flag) throw new UsageError("--api-key -: stdin was empty");
     }
-    const saved = (await this.profile()).api_key;
+    const envKey = this.io.env[API_KEY_ENV]?.trim();
+    const saved = (await this.profile()).api_key?.trim();
     const found: { key: string; source: string } | null = flag
       ? { key: flag, source: "--api-key" }
-      : this.io.env[API_KEY_ENV]
-        ? { key: this.io.env[API_KEY_ENV]!, source: `$${API_KEY_ENV}` }
+      : envKey
+        ? { key: envKey, source: `$${API_KEY_ENV}` }
         : saved
           ? { key: saved, source: `profile ${this.profileName} (${this.configPath})` }
           : null;
     if (found) this.secrets.push(found.key);
     // A saved key goes only to the origin it was saved for: --base-url (or its variable) pointing elsewhere needs a key
     // given for it, never this one.
-    if (found && found.key === saved && !flag && !this.io.env[API_KEY_ENV]) {
+    if (found && found.key === saved && !flag && !envKey) {
       const savedFor = ((await this.profile()).base_url ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
       const now = await this.baseURL();
       if (savedFor !== now) {
@@ -225,7 +226,7 @@ export class Ctx {
     const k = await this.key();
     if (!k && !keyless) throw missingKey(this.profileName);
     const options = await this.clientOptions(k?.key ?? "");
-    const c = k ? new SocialTap(options) : keylessClient(() => new SocialTap(options));
+    const c = new SocialTap(options);
     c._client = CLI_CLIENT_NAME;
     return c;
   }

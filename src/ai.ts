@@ -9,7 +9,7 @@ import { DEFAULT_TOOLS, TOOLS } from "./tooldefs.ts";
 import { callTool, type ToolDefinition } from "./tools.ts";
 
 export interface SocialtapToolsOptions extends ClientOptions {
-  /** The client whose key and settings the tools use (default: a new one from the other options). */
+  /** The client whose key and settings the tools use (default: a new one from the other options, or keyless when unset). */
   client?: Core;
   /**
    * Which tools: these names, or "all" (default: DEFAULT_TOOLS, a small set whose call_endpoint reaches every

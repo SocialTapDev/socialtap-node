@@ -184,7 +184,7 @@ export async function runBatch(
     } else todo.push(p);
   }
 
-  const c = await ctx.client();
+  const c = await ctx.client(!b.job);
   // The progress file is written once the first request is about to be sent, so a batch refused before (no key, no
   // room in --max-credits) leaves nothing to block the next run.
   let sent = 0;

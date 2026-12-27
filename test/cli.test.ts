@@ -119,16 +119,101 @@ test("every failure is one JSON error on stderr, and its exit code is its class"
   await apiError(429, "rate_limited", true, 5);
   await apiError(500, "some_new_code", true, 5);
   await apiError(500, "another_new_code", false, 1);
-  // The CLI's own: no key (3), a usage error (2), no connection (5): the same envelope.
-  const nokey = await call();
+  // The CLI's own: no key on an account command (3), trial refusal on keyless endpoint (3), usage error (2), no connection (5).
+  const nokey = await run(["whoami", "--base-url", mock.url]);
   assert.equal(nokey.code, 3);
   assert.equal(JSON.parse(nokey.err).error.code, "missing_api_key");
+  mock.reply({ status: 401, body: { error: { code: "unauthorized", message: "no API key, and this address has used today's free requests", request_id: "req_t", retryable: false, details: { reason: "trial_used" } } } });
+  const trialUsed = await call();
+  assert.equal(trialUsed.code, 3);
+  const trialErr = JSON.parse(trialUsed.err).error;
+  assert.equal(trialErr.code, "unauthorized");
+  assert.equal(trialErr.details.reason, "trial_used");
+  assert.match(trialErr.remediation, /socialtap login/);
   const usage = await run([cmd.platform, cmd.name, "--nope", "--api-key", "k"]);
   assert.equal(usage.code, 2);
   assert.equal(JSON.parse(usage.err).error.code, "usage_error");
   const down = await run([cmd.platform, cmd.name, ...requiredFlags(cmd), "--api-key", "k", "--base-url", "http://127.0.0.1:9", "--max-retries", "0"]);
   assert.equal(down.code, 5);
   assert.equal(JSON.parse(down.err).error.code, "connection_error");
+});
+
+test("keyless mode: endpoint get, list, --all, --dry-run and tool omit x-api-key and show trial warnings", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const getCmd = COMMANDS.find((c) => c.kind === "get")!;
+  const trialWarn = { code: "keyless_trial", message: "Answered without an API key on the free trial: 24 requests left today from this address." };
+
+  // Keyless get (also with whitespace-only env key): omits x-api-key; JSON includes meta.warnings; terminal TTY prints warning on stderr.
+  mock.reply({ body: { data: { id: "1" }, meta: { request_id: "req_k1", credits_charged: 0, warnings: [trialWarn] } }, headers: { "x-credits-charged": "0" } });
+  const g = await run([getCmd.platform, getCmd.name, ...requiredFlags(getCmd), "--base-url", mock.url], { env: { [API_KEY_ENV]: "   " } });
+  assert.equal(g.code, 0, g.err);
+  assert.equal(mock.requests[0]!.headers["x-api-key"], undefined);
+  assert.equal(JSON.parse(g.out).meta.warnings[0].code, "keyless_trial");
+
+  mock.reply({ body: { data: { id: "1" }, meta: { request_id: "req_k2", credits_charged: 0, warnings: [trialWarn] } }, headers: { "x-credits-charged": "0" } });
+  const tty = await run([getCmd.platform, getCmd.name, ...requiredFlags(getCmd), "--base-url", mock.url], { outTTY: true, errTTY: true, interactive: true });
+  assert.equal(tty.code, 0, tty.err);
+  assert.match(tty.err, /24 requests left today/);
+
+  // Keyless --dry-run: omits x-api-key from headers and reports keyless auth cleanly (and notes when an endpoint needs a key).
+  const dry = await run([getCmd.platform, getCmd.name, ...requiredFlags(getCmd), "--dry-run", "--base-url", mock.url]);
+  assert.equal(dry.code, 0, dry.err);
+  const dryOut = JSON.parse(dry.out);
+  assert.equal(dryOut.headers["x-api-key"], undefined);
+  assert.match(dryOut.auth, getCmd.credits.min > 1 ? /needs an API key/i : /keyless trial/i);
+  const costlyCmd = COMMANDS.find((c) => c.credits.min > 1);
+  if (costlyCmd) {
+    const dryCostly = JSON.parse((await run([costlyCmd.platform, costlyCmd.name, ...requiredFlags(costlyCmd), "--dry-run", "--base-url", mock.url])).out);
+    assert.equal(dryCostly.headers["x-api-key"], undefined);
+    assert.match(dryCostly.auth, /needs an API key/i);
+  }
+
+  // Keyless list & --all walk: omits x-api-key on every page.
+  const listCmd = COMMANDS.find((c) => c.kind === "list");
+  if (listCmd) {
+    mock.reply(
+      { body: { data: [{ n: 1 }], page: { has_more: true, next_cursor: "c2", next_cursor_expires_at: null }, meta: { request_id: "r1", warnings: [trialWarn] } } },
+      { body: { data: [{ n: 2 }], page: { has_more: false, next_cursor: null, next_cursor_expires_at: null }, meta: { request_id: "r2", warnings: [trialWarn] } } },
+    );
+    const w = await run([listCmd.platform, listCmd.name, ...requiredFlags(listCmd), "--all", "--base-url", mock.url]);
+    assert.equal(w.code, 0, w.err);
+    assert.deepEqual(w.out.split("\n").map((l) => JSON.parse(l)), [{ n: 1 }, { n: 2 }]);
+    assert.equal(mock.requests.at(-2)!.headers["x-api-key"], undefined);
+    assert.equal(mock.requests.at(-1)!.headers["x-api-key"], undefined);
+  }
+
+  // Keyless `tool`: sends stateless MCP call without x-api-key, and handles MCP 401 JSON-RPC challenge as exit 3.
+  const tool = TOOLS[0]!;
+  mock.reply({ body: { jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: '{"data":{"ok":true}}' }] } } });
+  const tr = await run(["tool", tool.name, '{"query":"x"}', "--base-url", mock.url]);
+  assert.equal(tr.code, 0, tr.err);
+  assert.equal(mock.requests.at(-1)!.headers["x-api-key"], undefined);
+
+  mock.reply({ status: 401, body: { jsonrpc: "2.0", id: 1, error: { code: -32001, message: "This tool needs an API key.", data: { signup_url: "https://example.com/signup" } } } });
+  const denied = await run(["tool", tool.name, '{"query":"x"}', "--base-url", mock.url]);
+  assert.equal(denied.code, 3);
+  const de = JSON.parse(denied.err).error;
+  assert.equal(de.code, "unauthorized");
+  assert.match(de.message, /API key/);
+  assert.match(de.remediation, /socialtap login/);
+
+  // Tool result with isError=true and unauthorized (e.g. trial_unavailable): exit 3 with socialtap login remediation.
+  mock.reply({
+    body: {
+      jsonrpc: "2.0",
+      id: 1,
+      result: {
+        isError: true,
+        content: [{ type: "text", text: JSON.stringify({ error: { code: "unauthorized", message: "this endpoint needs a key", details: { reason: "trial_unavailable" } } }) }],
+      },
+    },
+  });
+  const toolUnauth = await run(["tool", tool.name, '{"query":"x"}', "--base-url", mock.url]);
+  assert.equal(toolUnauth.code, 3);
+  const tue = JSON.parse(toolUnauth.err).error;
+  assert.equal(tue.code, "unauthorized");
+  assert.match(tue.remediation, /socialtap login/);
 });
 
 test("arguments: global flags anywhere, platform names and typos, on/off params, control characters", async (t) => {
@@ -465,9 +550,16 @@ test("a batch: records in input order, a failing line doesn't stop the rest, and
   const env = { SOCIALTAP_CONFIG_DIR: join(dir, "cfg") };
   const batch = (...extra: string[]) => run([cmd.platform, cmd.name, "--input-file", "in.txt", "--concurrency", "1", "--base-url", mock.url, "--max-retries", "0", ...extra], { cwd: dir, sleep: async () => {}, env });
 
-  // Refused before a request (no key): no progress file is left to block the next run.
-  assert.equal((await batch()).code, 3);
+  // Refused before a request (--job needs a key): no progress file is left to block the next run.
+  assert.equal((await batch("--job")).code, 3);
   await assert.rejects(stat(join(dir, "cfg", "state", "batches")), "nothing written before the first request");
+
+  // Without --job, a batch runs keyless too (no x-api-key sent).
+  mock.reply(ok("K1"), ok("K2"), ok("K3"));
+  const keylessBatch = await batch();
+  assert.equal(keylessBatch.code, 0, keylessBatch.err);
+  assert.equal(mock.requests[0]!.headers["x-api-key"], undefined);
+  mock.requests.length = 0;
 
   mock.reply(ok("A"), busy, ok("C"));
   const first = await batch("--api-key", "k");

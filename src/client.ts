@@ -5,7 +5,8 @@ import { Amazon, AppleMusic, ApplePodcasts, Bluesky, Cosmos, Discord, Facebook, 
 import { Webhooks } from "./webhooks.ts";
 
 /**
- * The SocialTap API client: `new SocialTap({ apiKey })` (default: the SOCIALTAP_API_KEY environment variable).
+ * The SocialTap API client: `new SocialTap({ apiKey })` (default: the SOCIALTAP_API_KEY environment variable;
+ * omit to use the keyless trial).
  *
  * SocialTap is the social media scraper API for developers and AI agents. Send a public link, a handle or a
  * search and get live data back in one schema. Failed requests are free. Available now: activity on Fandom and

@@ -63,7 +63,7 @@ async function bridge(ctx: Ctx, { values }: Args): Promise<number> {
     ...(await ctx.headers(base)),
     ...(k ? { authorization: `Bearer ${k.key}` } : {}),
   };
-  if (!k) ctx.err(`socialtap mcp: no API key (\`socialtap login\`, or ${API_KEY_ENV}): only the tools that need none answer.`);
+  if (!k) ctx.err(`socialtap mcp: no API key (\`socialtap login\`, or ${API_KEY_ENV}): free tools and base-price endpoint tools answer on the keyless trial until the day's requests are used.`);
   let protocol: string | null = null;
   let session: string | null = null;
   const write = (line: string) => ctx.io.out(line);
@@ -159,7 +159,7 @@ export const MCP_COMMAND: CliCommand = {
     ...(MCP_PLATFORMS_PARAM ? { platforms: { type: "list" as const, value: "platform,…", doc: "List only the tools for these platforms (comma-separated or repeated; IDs or names). Every tool still answers calls for every platform." } } : {}),
   },
   more: [
-    "For MCP clients that run local servers only, such as Claude Desktop: its config runs `npx -y socialtap mcp`, and `socialtap init --agent claude-desktop` writes it. It uses the key `socialtap login` saved (or --api-key, the key's environment variable, --profile and --base-url), so no browser sign-in runs in the client. Without a key, only the tools that need none answer.",
+    "For MCP clients that run local servers only, such as Claude Desktop: its config runs `npx -y socialtap mcp`, and `socialtap init --agent claude-desktop` writes it. It uses the key `socialtap login` saved (or --api-key, the key's environment variable, --profile and --base-url), so no browser sign-in runs in the client. Without a key, free tools and base-price endpoint tools answer on the keyless trial until the day's requests are used.",
   ],
   run: bridge,
 };

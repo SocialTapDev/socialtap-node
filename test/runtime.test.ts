@@ -80,7 +80,7 @@ test("redirects: followed on the same origin; the key never goes to another orig
   assert.equal(await hops("http://api.example", "https://api.example/x"), 2, "http to https, same host");
 });
 
-test("api key: option, then environment, else a clear error", async (t) => {
+test("api key: option, then environment, else keyless (no header sent)", async (t) => {
   const { mock, client } = await setup(t);
   mock.reply({ body: { data: { ok: true }, meta } });
   await client._get("/v1/test/item", {});
@@ -94,8 +94,26 @@ test("api key: option, then environment, else a clear error", async (t) => {
   });
   process.env[API_KEY_ENV] = "st_from_env";
   assert.equal(new Core({ baseURL: mock.url }).apiKey, "st_from_env");
+
+  process.env[API_KEY_ENV] = "   ";
+  assert.equal(new Core({ baseURL: mock.url }).apiKey, "");
   delete process.env[API_KEY_ENV];
-  assert.throws(() => new Core(), (e: unknown) => e instanceof SocialTapError && e.message.includes(API_KEY_ENV));
+  const keyless = new Core({ baseURL: mock.url, maxRetries: 0 });
+  assert.equal(keyless.apiKey, "");
+  mock.reply({
+    body: { data: { ok: true }, meta: { ...meta, credits_charged: 0, warnings: [{ code: "keyless_trial", message: "24 requests left today" }] } },
+    headers: { [HEADERS.creditsCharged]: "0" },
+  });
+  const res = await keyless._get<{ ok: boolean }>("/v1/test/item", {});
+  assert.equal(res.data.ok, true);
+  assert.equal(res.credits.charged, 0);
+  assert.equal(mock.requests[1]!.headers[HEADERS.apiKey], undefined);
+
+  mock.reply(errorReply("unauthorized", {}, { details: { reason: "trial_used" } }));
+  await assert.rejects(
+    keyless._get("/v1/test/item", {}),
+    (e: unknown) => e instanceof APIError && e.status === 401 && e.code === "unauthorized" && e.details?.reason === "trial_used",
+  );
 });
 
 test("retries retryable codes with backoff and sends max_age on GET retries", async (t) => {

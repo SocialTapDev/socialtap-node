@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { socialtapTools } from "../src/ai.ts";
-import { APIDecodeError, callTool, DEFAULT_TOOLS, MCP_PATH, MCP_PROTOCOL_VERSION, SocialTap, SocialTapError, TOOLS, VERSION } from "../src/index.ts";
+import { API_KEY_ENV, APIDecodeError, callTool, DEFAULT_TOOLS, MCP_PATH, MCP_PROTOCOL_VERSION, SocialTap, SocialTapError, TOOLS, VERSION } from "../src/index.ts";
 import { MockServer, type Reply } from "./mock.ts";
 
 const API_KEY = "st_live_tools";
@@ -97,4 +97,26 @@ test("socialtapTools: every tool as an AI SDK tool that calls the server", async
 
   assert.deepEqual(Object.keys(socialtapTools({ client, tools: [first.name] })), [first.name]);
   assert.throws(() => socialtapTools({ client, tools: ["no_such_tool"] }), /unknown tool/);
+});
+
+test("callTool and socialtapTools work without an API key and omit x-api-key", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  const saved = process.env[API_KEY_ENV];
+  t.after(async () => {
+    if (saved === undefined) delete process.env[API_KEY_ENV];
+    else process.env[API_KEY_ENV] = saved;
+  });
+  delete process.env[API_KEY_ENV];
+
+  const first = TOOLS[0]!;
+  mock.reply(toolReply({ data: 1 }), toolReply({ data: 2 }));
+  const r = await callTool(new SocialTap({ baseURL: mock.url }), first.name, { url: "u" });
+  assert.deepEqual(r.output, { data: 1 });
+  assert.equal(mock.requests[0]!.headers["x-api-key"], undefined);
+
+  const tools = socialtapTools({ baseURL: mock.url, tools: [first.name] });
+  const out = await tools[first.name]!.execute!({ url: "u" }, { toolCallId: "call_k", messages: [] } as never);
+  assert.deepEqual(out, { data: 2 });
+  assert.equal(mock.requests[1]!.headers["x-api-key"], undefined);
 });
