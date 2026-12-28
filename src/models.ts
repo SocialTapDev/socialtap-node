@@ -2915,15 +2915,9 @@ export interface FacebookProfileSpecific {
   alternate_name: string | null;
   /** True for a memorialized account ("Remembering …"). */
   is_memorialized: boolean | null;
-  /**
-   * People Facebook counts as talking about the account. Only the profile's own page shows it, and most answers
-   * don't read that page: null then.
-   */
+  /** People Facebook counts as talking about the account. Null when the profile's page states none. */
   talking_about_count: number | null;
-  /**
-   * People who checked in at a place's Page; null for other accounts. Only the profile's own page shows it, and
-   * most answers don't read that page: null then too.
-   */
+  /** People who checked in at a place's Page; null for other accounts, or when the page states none. */
   were_here_count: number | null;
   /** The public contact email the profile shows. */
   email: string | null;

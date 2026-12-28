@@ -3811,8 +3811,8 @@ export class FacebookAdTranscript {
 export interface FacebookAdsParams {
   /**
    * The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-   * ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send the digits. At most
-   * 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
+   * ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+   * https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
    */
   handle: string;
   /**
@@ -3949,8 +3949,8 @@ export class FacebookAds {
 export interface FacebookAdvertiserParams {
   /**
    * The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-   * ignored), its Page's link or name, or its Page ID. For a facebook.com/<digits> link, send the digits. At most
-   * 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
+   * ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+   * https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
    */
   handle: string;
   /**
