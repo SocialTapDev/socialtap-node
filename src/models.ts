@@ -11615,6 +11615,11 @@ export interface Account {
   monitor_min_interval_s: number;
   /** Whether each request's answer body is kept, for 7 days (GET /v1/requests/{id}/response); off by default. */
   keep_response_bodies: boolean;
+  /**
+   * How payments for this account are processed: direct (supports auto top-up and saved cards) or managed (tax and
+   * invoicing handled at checkout). Known values: direct, managed.
+   */
+  billing_mode: "direct" | "managed" | (string & {});
   /** The key that made this request; null for a dashboard session. */
   api_key: APIKey | null;
   /**
@@ -11622,9 +11627,10 @@ export interface Account {
    * throwaway mail service. domain_daily_limit, network_daily_limit: too many new accounts today from its email
    * domain, or from its network. mailbox_used: this mailbox already had them. repeat_person: an earlier free
    * account on the same browser, network or script had them (what was left of them is taken back when found
-   * later); saving a card, with no charge, adds them. A daily limit is tried again at the next session, on a later
-   * day; the others stand. Everything else works as on any account, buying credits included. New values may be
-   * added. Known values: disposable_address, domain_daily_limit, network_daily_limit, mailbox_used, repeat_person.
+   * later); for direct-billing accounts, saving a card with no charge adds them. A daily limit is tried again at
+   * the next session, on a later day; the others stand. Everything else works as on any account, buying credits
+   * included. New values may be added. Known values: disposable_address, domain_daily_limit, network_daily_limit,
+   * mailbox_used, repeat_person.
    */
   free_credits_skipped: "disposable_address" | "domain_daily_limit" | "network_daily_limit" | "mailbox_used" | "repeat_person" | (string & {}) | null;
   /** When the account was created, RFC 3339 UTC. Format: date-time. */
