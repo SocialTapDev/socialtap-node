@@ -3811,7 +3811,7 @@ export class FacebookAdTranscript {
 export interface FacebookAdsParams {
   /**
    * The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-   * ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+   * ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048 characters. Example:
    * https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page
    */
   handle: string;
@@ -3949,7 +3949,7 @@ export class FacebookAds {
 export interface FacebookAdvertiserParams {
   /**
    * The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are
-   * ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example:
+   * ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048 characters. Example:
    * https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page
    */
   handle: string;
@@ -4150,8 +4150,8 @@ export class FacebookComments {
 export interface FacebookContactParams {
   /**
    * A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name>
-   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At
-   * most 2048 characters. Example: mantraindianfolsom
+   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>,
+   * /share/<code>). At most 2048 characters. Example: mantraindianfolsom
    */
   handle: string;
   /**
@@ -4203,8 +4203,8 @@ export class FacebookContact {
 export interface FacebookEngagementParams {
   /**
    * A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name>
-   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At
-   * most 2048 characters. Example: NASA
+   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>,
+   * /share/<code>). At most 2048 characters. Example: NASA
    */
   handle: string;
   /**
@@ -4312,8 +4312,8 @@ export class FacebookEvent {
 export interface FacebookEventsParams {
   /**
    * A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link (facebook.com/<name> with
-   * any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the name to get the profile's name,
-   * picture and badge in hosts. At most 2048 characters. Example: jannuslive
+   * any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). Send the name to get the
+   * profile's name, picture and badge in hosts. At most 2048 characters. Example: jannuslive
    */
   handle: string;
   /**
@@ -4637,7 +4637,8 @@ export class FacebookListing {
 export interface FacebookPhotosParams {
   /**
    * A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any
-   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: NASA
+   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters.
+   * Example: NASA
    */
   handle: string;
   /**
@@ -4946,7 +4947,8 @@ export class FacebookPost {
 export interface FacebookPostsParams {
   /**
    * A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any
-   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: NASA
+   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters.
+   * Example: NASA
    */
   handle: string;
   /**
@@ -5068,8 +5070,8 @@ export class FacebookPosts {
 export interface FacebookProfileParams {
   /**
    * A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name>
-   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At
-   * most 2048 characters. Example: NASA
+   * with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>,
+   * /share/<code>). At most 2048 characters. Example: NASA
    */
   handle: string;
   /**
@@ -5140,7 +5142,8 @@ export class FacebookProfile {
 export interface FacebookReelsParams {
   /**
    * A Page's or person's vanity name (natgeo, any case), numeric profile ID or link (facebook.com/<name> with any
-   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: natgeo
+   * tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters.
+   * Example: natgeo
    */
   handle: string;
   /**

@@ -4234,7 +4234,7 @@ export const TOOLS: readonly ToolDefinition[] = [
           "type": "string"
         },
         "handle": {
-          "description": "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=\u003cid\u003e, whose filters are ignored), its Page's link or name, or its Page ID.",
+          "description": "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=\u003cid\u003e, whose filters are ignored), its Page's link (/share/\u003ccode\u003e too)…",
           "maxLength": 2048,
           "type": "string"
         },

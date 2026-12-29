@@ -1796,7 +1796,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&view_all_page_id=20531316728&search_type=page&media_type=all" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/ads/",
     params: [
-      { name: "handle", type: "string", required: true, description: "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page" },
+      { name: "handle", type: "string", required: true, description: "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=20531316728&search_type=page" },
       { name: "country", type: "string", required: false, description: "Region: an ISO 3166-1 alpha-2 country code such as US or BR (case-insensitive). Only ads delivered in this country. Example: US" },
       { name: "lang", type: "string", required: false, description: "Preferred language: a BCP-47 tag such as en or pt-BR (case-insensitive; _ is read as -). Only ads whose text Meta detects as this language, by its primary subtag (pt-BR matches pt). Example: en" },
       { name: "status", type: "string", required: false, description: "Only active items, only inactive ones, or both (all). active: ads still running. inactive: ads that stopped. One of: active, inactive, all. Default: all. Example: active", enum: ["active", "inactive", "all"], default: "all" },
@@ -1836,7 +1836,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=ALL&view_all_page_id=54971236771&search_type=page" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/advertiser/",
     params: [
-      { name: "handle", type: "string", required: true, description: "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link or name, or its Page ID. At most 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page" },
+      { name: "handle", type: "string", required: true, description: "The advertiser: its Ad Library link (facebook.com/ads/library/?view_all_page_id=<id>, whose filters are ignored), its Page's link (/share/<code> too) or name, or its Page ID. At most 2048 characters. Example: https://www.facebook.com/ads/library/?view_all_page_id=54971236771&search_type=page" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
       { name: "max_credits", type: "integer", required: false, description: "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum: 1." },
       { name: "fields", type: "string", required: false, description: "Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and meta are always whole." },
@@ -1902,7 +1902,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "mantraindianfolsom" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/contact/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At most 2048 characters. Example: mantraindianfolsom" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: mantraindianfolsom" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
       { name: "max_credits", type: "integer", required: false, description: "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum: 1." },
       { name: "fields", type: "string", required: false, description: "Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and meta are always whole." },
@@ -1927,7 +1927,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "NASA" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/engagement/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
       { name: "max_credits", type: "integer", required: false, description: "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum: 1." },
       { name: "fields", type: "string", required: false, description: "Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and meta are always whole." },
@@ -1977,7 +1977,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "jannuslive" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/events/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). Send the name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example: jannuslive" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (jannuslive, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). Send the name to get the profile's name, picture and badge in hosts. At most 2048 characters. Example: jannuslive" },
       { name: "time", type: "string", required: false, description: "upcoming: soonest first, events under way included. past: latest first. A link to the profile's past_hosted_events tab doesn't set past. One of: upcoming, past. Default: upcoming.", enum: ["upcoming", "past"], default: "upcoming" },
       { name: "since", type: "string", required: false, description: "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page. Measured on each event's start. Upcoming events come soonest first, so until ends their walk. Past events come latest first, so since ends theirs. Example: 2026-10-01" },
       { name: "until", type: "string", required: false, description: "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08" },
@@ -2096,7 +2096,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "NASA" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/photos/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: NASA" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters. Example: NASA" },
       { name: "tab", type: "string", required: false, description: "uploaded: the profile's own photos (Facebook's <name>'s Photos). tagged: photos others tagged it in (Photos of <name>), an empty list for a Page, which has none. A link to the photos_of tab doesn't set tagged. One of: uploaded, tagged. Default: uploaded.", enum: ["uploaded", "tagged"], default: "uploaded" },
       { name: "since", type: "string", required: false, description: "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page. Facebook applies since and until itself, as a photo in this list carries no date. Example: 2026-10-01" },
       { name: "until", type: "string", required: false, description: "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). The first page starts there. Example: 2026-10-08" },
@@ -2197,7 +2197,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "NASA" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/posts/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: NASA" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters. Example: NASA" },
       { name: "since", type: "string", required: false, description: "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page. Facebook applies since and until to the timeline itself. Example: 2026-10-01" },
       { name: "until", type: "string", required: false, description: "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). The first page starts there. Example: 2026-10-08" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
@@ -2234,7 +2234,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "NASA" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/profile/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>). At most 2048 characters. Example: NASA" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (NASA, any case), numeric profile ID, Page ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /pages/category/…, fb.me/<name>, /share/<code>). At most 2048 characters. Example: NASA" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
       { name: "max_credits", type: "integer", required: false, description: "The most this request may be charged, in credits. One that would cost more stops first, free, with insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum: 1." },
       { name: "fields", type: "string", required: false, description: "Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and meta are always whole." },
@@ -2262,7 +2262,7 @@ export const COMMANDS: readonly Command[] = [
     example: { handle: "natgeo" },
     docsUrl: "https://socialtap.dev/docs/reference/facebook/reels/",
     params: [
-      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (natgeo, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>). At most 2048 characters. Example: natgeo" },
+      { name: "handle", type: "string", required: true, description: "A Page's or person's vanity name (natgeo, any case), numeric profile ID or link (facebook.com/<name> with any tab, profile.php?id=<id>, /people/<name>/<id>, /p/<name>-<id>, /share/<code>). At most 2048 characters. Example: natgeo" },
       { name: "since", type: "string", required: false, description: "Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each page. Example: 2026-10-01" },
       { name: "until", type: "string", required: false, description: "Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Pages of newer reels are still read on the way, and the Reels tab's login wall can end the walk before until. Example: 2026-10-08" },
       { name: "max_age", type: "integer", required: false, description: "Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0." },
