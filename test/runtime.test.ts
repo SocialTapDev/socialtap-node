@@ -311,3 +311,69 @@ test("iterate follows cursors and stops at the end, max_pages or max_credits", a
   const filled = client._iterate<number>("/v1/test/list", { fill: "true" }, optIn, { maxCredits: 4 });
   assert.deepEqual([await filled.toArray(), filled.stopReason], [[], "max_credits"]);
 });
+
+test("iterate propagates remaining max_credits across pages and honors per-page cap", async (t) => {
+  const { mock, client } = await setup(t);
+  const more = { has_more: true, next_cursor: "c1.next", next_cursor_expires_at: "2030-01-01T00:00:00Z" };
+  const page = (charged: string): Reply => ({ body: { data: [1], page: more, meta }, headers: { [HEADERS.creditsCharged]: charged } });
+
+  // Variable-cost pages (e.g. media analyses): remaining budget shrinks by actual credits charged and stops at 0.
+  mock.reply(page("6"), page("4"));
+  const variable = client._iterate<number>("/v1/test/list", {}, 1, { maxCredits: 10 });
+  assert.deepEqual(await variable.toArray(), [1, 1]);
+  assert.deepEqual([variable.pagesFetched, variable.creditsCharged, variable.stopReason], [2, 10, "max_credits"]);
+  assert.deepEqual(
+    mock.requests.map((r) => r.query.get("max_credits")),
+    ["10", "4"],
+  );
+
+  // Per-page user max_credits combined with iterate maxCredits sends min(userMax, remaining).
+  mock.requests.length = 0;
+  mock.reply(page("4"), page("4"), page("2"));
+  const capped = client._iterate<number>("/v1/test/list", { max_credits: 4 }, 1, { maxCredits: 10 });
+  assert.deepEqual(await capped.toArray(), [1, 1, 1]);
+  assert.deepEqual([capped.pagesFetched, capped.creditsCharged, capped.stopReason], [3, 10, "max_credits"]);
+  assert.deepEqual(
+    mock.requests.map((r) => r.query.get("max_credits")),
+    ["4", "4", "2"],
+  );
+
+  // Without iterate maxCredits, max_credits is untouched.
+  mock.requests.length = 0;
+  mock.reply({ body: { data: [1], page: { has_more: false, next_cursor: null, next_cursor_expires_at: null }, meta } });
+  await client._iterate<number>("/v1/test/list", {}, 1).toArray();
+  assert.equal(mock.requests[0]!.query.get("max_credits"), null);
+});
+
+test("AbortSignal cancels immediately during retry backoff and Retry-After sleeps", async (t) => {
+  const mock = await MockServer.start();
+  t.after(() => mock.close());
+  // Use the real default _sleep (not mocked) to verify AbortSignal clears the timer immediately.
+  const client = new Core({ apiKey: "st_live_runtime", baseURL: mock.url, maxRetries: 2 });
+  client._random = () => 0;
+
+  // 1) Abort during a long Retry-After wait.
+  mock.reply(errorReply(retryable, { [HEADERS.retryAfter]: "30" }));
+  const ac1 = new AbortController();
+  const reason = new Error("caller cancelled");
+  setTimeout(() => ac1.abort(reason), 25);
+  const t0 = Date.now();
+  await assert.rejects(client._get("/v1/test/item", {}, { signal: ac1.signal }), (e: unknown) => e === reason);
+  assert.ok(Date.now() - t0 < 1000, "abort during Retry-After must settle promptly");
+  assert.equal(mock.requests.length, 1, "must not send retry after abort");
+
+  // 2) Abort during connection-error backoff sleep.
+  mock.requests.length = 0;
+  mock.reply({ destroy: true });
+  const ac2 = new AbortController();
+  setTimeout(() => ac2.abort(), 25);
+  const t1 = Date.now();
+  await assert.rejects(client._get("/v1/test/item", {}, { signal: ac2.signal }), (e: Error) => e.name === "AbortError");
+  assert.ok(Date.now() - t1 < 1000, "abort during backoff must settle promptly");
+  assert.equal(mock.requests.length, 1, "must not send retry after abort");
+
+  // 3) Pre-aborted signal passed directly to _sleep rejects immediately.
+  const ac3 = new AbortController();
+  ac3.abort(reason);
+  await assert.rejects(client._sleep(30_000, ac3.signal), (e: unknown) => e === reason);
+});

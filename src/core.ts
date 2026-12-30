@@ -183,6 +183,34 @@ function str(v: unknown): string | null {
   return typeof v === "string" ? v : null;
 }
 
+function numParam(v: QueryValue): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+function abortReason(signal: AbortSignal): unknown {
+  return signal.reason ?? new DOMException("The operation was aborted.", "AbortError");
+}
+
+function sleepWithSignal(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.reject(abortReason(signal));
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(id);
+      reject(abortReason(signal!));
+    };
+    const id = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 /**
  * @deprecated No longer needed: `new SocialTap()` works without an API key (base-price endpoints use the keyless
  * trial, and requests carry no key header when apiKey is empty).
@@ -199,7 +227,7 @@ export class Core {
   readonly maxRetries: number;
   readonly #timeoutSet: boolean;
   /** @internal sleep between retries (tests replace it). */
-  _sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms));
+  _sleep: (ms: number, signal?: AbortSignal) => Promise<void> = sleepWithSignal;
   /** @internal jitter source (tests replace it). */
   _random: () => number = Math.random;
   /** @internal The name it sends as its User-Agent's product and its MCP clientInfo name (the CLI sets its own). */
@@ -246,7 +274,19 @@ export class Core {
    * is charged only with it (fill=true).
    */
   _iterate<T>(path: string, params: Query, maxCreditsPerPage: number | PagePrice, options: IterateOptions = {}): Paginator<T> {
-    return new Paginator<T>((cursor) => this._list<T>(path, { ...params, cursor }, options), str(params.cursor) ?? undefined, pagePrice(params, maxCreditsPerPage), options);
+    const userMax = numParam(params.max_credits);
+    return new Paginator<T>(
+      (cursor, remainingCredits) => {
+        const query: Query = { ...params, cursor };
+        if (remainingCredits !== undefined) {
+          query.max_credits = userMax !== null ? Math.min(userMax, remainingCredits) : remainingCredits;
+        }
+        return this._list<T>(path, query, options);
+      },
+      str(params.cursor) ?? undefined,
+      pagePrice(params, maxCreditsPerPage),
+      options,
+    );
   }
 
   /**
@@ -395,7 +435,7 @@ export class Core {
           ? new APITimeoutError(`request timed out after ${timeout} ms`, { cause: e })
           : new APIConnectionError(`connection error: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
         if (!retriable || attempt >= maxRetries) throw error;
-        await this._sleep(this.#backoff(attempt, null));
+        await this._sleep(this.#backoff(attempt, null), options.signal);
         continue;
       }
       let body: unknown = text;
@@ -409,7 +449,7 @@ export class Core {
       if (!apiError.retryable || !retriable || attempt >= maxRetries) throw apiError;
       const after = retryAfterS(response.headers);
       if (after !== null && after > MAX_RETRY_AFTER_S) throw new RetryAfterExceededError(apiError, after, MAX_RETRY_AFTER_S);
-      await this._sleep(this.#backoff(attempt, after));
+      await this._sleep(this.#backoff(attempt, after), options.signal);
     }
   }
 
@@ -502,13 +542,13 @@ export class Paginator<T, M = EnvelopeMeta> implements AsyncIterable<T> {
    * platform's limit, the API's own page cap); null while it runs, after a guard stopped it, or when the API sent none.
    */
   endReason: string | null = null;
-  readonly #fetchPage: (cursor: string | undefined) => Promise<ListResult<T, M>>;
+  readonly #fetchPage: (cursor: string | undefined, remainingCredits?: number) => Promise<ListResult<T, M>>;
   readonly #start: string | undefined;
   readonly #pagePrice: number;
   readonly #options: IterateOptions;
 
   constructor(
-    fetchPage: (cursor: string | undefined) => Promise<ListResult<T, M>>,
+    fetchPage: (cursor: string | undefined, remainingCredits?: number) => Promise<ListResult<T, M>>,
     start: string | undefined,
     pagePrice: number,
     options: IterateOptions,
@@ -528,11 +568,15 @@ export class Paginator<T, M = EnvelopeMeta> implements AsyncIterable<T> {
         this.stopReason = "max_pages";
         return;
       }
-      if (maxCredits !== undefined && this.creditsCharged + this.#pagePrice > maxCredits) {
-        this.stopReason = "max_credits";
-        return;
+      let remaining: number | undefined;
+      if (maxCredits !== undefined) {
+        remaining = maxCredits - this.creditsCharged;
+        if (remaining <= 0 || remaining < this.#pagePrice) {
+          this.stopReason = "max_credits";
+          return;
+        }
       }
-      const page = await this.#fetchPage(cursor);
+      const page = await this.#fetchPage(cursor, remaining);
       this.pagesFetched++;
       this.creditsCharged += page.credits.charged;
       yield page;
