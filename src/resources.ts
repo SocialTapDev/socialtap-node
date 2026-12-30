@@ -6351,6 +6351,119 @@ export class FacebookSearchProfiles {
   }
 }
 
+/** Params of `facebook.search_videos` (GET /v1/facebook/search_videos). */
+export interface FacebookSearchVideosParams {
+  /** Words or a phrase to search Facebook videos and reels for. At most 500 characters. Example: coffee */
+  query: string;
+  /**
+   * Order of the results. relevance: Facebook's default video ranking. newest: Facebook's Most Recent filter. One
+   * of: relevance, newest. Default: relevance.
+   */
+  sort?: "relevance" | "newest";
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 10. Default: 10.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `facebook.search_videos`: Public videos and reels by keyword. */
+export class FacebookSearchVideos {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Public videos and reels by keyword.
+   *
+   * Returns public Facebook Watch videos and reels matching your keywords, a page at a time, in Facebook's
+   * ranking. Each has its link, caption, thumbnail, duration, views and creator, and full video posts add exact
+   * reaction, comment and share counts, publish time and video files.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 10 items per page (Facebook's video search ranking); `page.next_cursor` continues the list. An
+   * empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: FacebookSearchVideosParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: FacebookSearchVideosParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: FacebookSearchVideosParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/facebook/search_videos", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.facebook.searchVideos.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 19 with
+   * analysis= (text; image and video analyses add per image or video)).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: FacebookSearchVideosParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: FacebookSearchVideosParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: FacebookSearchVideosParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/facebook/search_videos", { ...params }, { base: 1, optIn: { analysis: 19 } }, options);
+  }
+}
+
 /** Params of `facebook.transcript` (GET /v1/facebook/transcript). */
 export interface FacebookTranscriptParams {
   /**
@@ -6510,6 +6623,8 @@ export class Facebook {
   readonly searchPosts: FacebookSearchPosts;
   /** `facebook.search_profiles`: Pages and people by name, niche or place. */
   readonly searchProfiles: FacebookSearchProfiles;
+  /** `facebook.search_videos`: Public videos and reels by keyword. */
+  readonly searchVideos: FacebookSearchVideos;
   /** `facebook.transcript`: Timed transcript of a video or reel. */
   readonly transcript: FacebookTranscript;
   constructor(core: Core) {
@@ -6540,6 +6655,7 @@ export class Facebook {
     this.searchPlaces = new FacebookSearchPlaces(core);
     this.searchPosts = new FacebookSearchPosts(core);
     this.searchProfiles = new FacebookSearchProfiles(core);
+    this.searchVideos = new FacebookSearchVideos(core);
     this.transcript = new FacebookTranscript(core);
   }
 }
@@ -19620,6 +19736,77 @@ export class Pinterest {
   }
 }
 
+/** Params of `reddit.ad` (GET /v1/reddit/ad). */
+export interface RedditAdParams {
+  /**
+   * A Reddit Ads Library ad link (ads.reddit.com/ads-library/<id>/details/ALL,
+   * ads.reddit.com/ads-library/<id>/details/<country>, ads.reddit.com/ads-library/<id>) or its UUID. At most 2048
+   * characters. Example: https://ads.reddit.com/ads-library/00138aeb-433c-c668-256e-ec74ab72b242/details/ALL
+   */
+  url: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `reddit.ad`: Creative, payer, impressions and EU targeting. */
+export class RedditAd {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Creative, payer, impressions and EU targeting.
+   *
+   * Returns one ad from Reddit's public EU Ads Library from its link or UUID, with its advertiser, payer,
+   * creative, run dates and targeting. It includes headlines, body text, images, videos, carousel or dynamic
+   * product cards, call to action, destination link and per-country EU impression ranges.
+   *
+   * Cost: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Ad>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  get(params: RedditAdParams & { fields?: undefined }, options?: RequestOptions): Promise<Result<Ad>>;
+  get(params: RedditAdParams, options?: RequestOptions): Promise<Result<PartialModel<Ad>>>;
+  get(params: RedditAdParams, options?: RequestOptions): Promise<Result<PartialModel<Ad>>> {
+    return this.#core._get<Ad>("/v1/reddit/ad", { ...params }, options);
+  }
+}
+
 /** Params of `reddit.comments` (GET /v1/reddit/comments). */
 export interface RedditCommentsParams {
   /**
@@ -20264,6 +20451,131 @@ export class RedditProfileComments {
   iterate(params: RedditProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>>;
   iterate(params: RedditProfileCommentsParams, options?: IterateOptions): Paginator<PartialModel<Comment>> {
     return this.#core._iterate<Comment>("/v1/reddit/profile_comments", { ...params }, { base: 1, optIn: { analysis: 41 } }, options);
+  }
+}
+
+/** Params of `reddit.search_ads` (GET /v1/reddit/search_ads). */
+export interface RedditSearchAdsParams {
+  /**
+   * Case-insensitive substring matched against promoted post title, body text, author username and business name.
+   * At most 200 characters. Example: coffee
+   */
+  query: string;
+  /**
+   * EU member state: an ISO 3166-1 alpha-2 code (case-insensitive): AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR,
+   * GR, HR, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI or SK. Omit for all EU countries. Example: DE
+   */
+  country?: string;
+  /**
+   * Only ads using all of these targeting types, comma-separated: keyword, community, custom_audience,
+   * custom_excluded_audience, third_party_audience, engagement_retargeting, interest, gender or device. At most
+   * 250 characters. Example: keyword,interest
+   */
+  targeting?: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. Only ads that served on or after this time. Reddit returns library ID order, so since and until filter
+   * the search server-side and per page. Example: 2026-10-01
+   */
+  since?: string;
+  /**
+   * Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Only ads that served before this
+   * time. Example: 2026-10-08
+   */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 20. Default: 20.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers criteria, entities, format, image_safety_labels, labels, language,
+   * near_duplicate_of, topics, video_safety_labels.
+   */
+  analysis?: string | readonly ("criteria" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "topics" | "video_safety_labels")[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `reddit.search_ads`: EU ads by keyword, advertiser or targeting. */
+export class RedditSearchAds {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * EU ads by keyword, advertiser or targeting.
+   *
+   * Searches Reddit's public EU Ads Library by keyword, advertiser name or username, a page at a time, in library
+   * ID order. Each result includes the advertiser, payer, creative headline, body, media, call to action,
+   * destination link, run dates, targeting disclosures and per-country EU impression ranges.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 20 items per page (library ID order); `page.next_cursor` continues the list. An empty page with
+   * has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Ad>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: RedditSearchAdsParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Ad>>;
+  list(params: RedditSearchAdsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Ad>>>;
+  list(params: RedditSearchAdsParams, options?: RequestOptions): Promise<ListResult<PartialModel<Ad>>> {
+    return this.#core._list<Ad>("/v1/reddit/search_ads", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.reddit.searchAds.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 21 with
+   * analysis= (text; image and video analyses add per image or video)).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Ad>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: RedditSearchAdsParams & { fields?: undefined }, options?: IterateOptions): Paginator<Ad>;
+  iterate(params: RedditSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>>;
+  iterate(params: RedditSearchAdsParams, options?: IterateOptions): Paginator<PartialModel<Ad>> {
+    return this.#core._iterate<Ad>("/v1/reddit/search_ads", { ...params }, { base: 1, optIn: { analysis: 21 } }, options);
   }
 }
 
@@ -21005,9 +21317,14 @@ export class RedditTranscript {
  * profiles with karma and trophies. You also get subreddits with their rules and weekly visitors, a user's posts
  * and comments, engagement figures over their latest posts, transcripts of video posts, and the contact emails
  * and phone numbers users publish in their profile and the pages it links. Search posts and comments by keyword,
- * sitewide or in one subreddit, and find users and subreddits by name or topic.
+ * sitewide or in one subreddit, and find users and subreddits by name or topic. Reddit Ads Library: Ads shown in
+ * the European Union from Reddit's public Ads Library, searched by keyword, advertiser or targeting type, or
+ * looked up by link or ID. Each ad has its advertiser, payer, creative, run dates, EU countries, impression
+ * ranges and targeting.
  */
 export class Reddit {
+  /** `reddit.ad`: Creative, payer, impressions and EU targeting. */
+  readonly ad: RedditAd;
   /** `reddit.comments`: Post comments and replies, in thread order. */
   readonly comments: RedditComments;
   /** `reddit.contact`: Emails and phones a Reddit user published. */
@@ -21022,6 +21339,8 @@ export class Reddit {
   readonly profile: RedditProfile;
   /** `reddit.profile_comments`: Comment history of a user, sorted New or Top. */
   readonly profileComments: RedditProfileComments;
+  /** `reddit.search_ads`: EU ads by keyword, advertiser or targeting. */
+  readonly searchAds: RedditSearchAds;
   /** `reddit.search_comments`: Comments by keyword, sitewide or in a subreddit. */
   readonly searchComments: RedditSearchComments;
   /** `reddit.search_posts`: Posts by keyword, with Reddit's search operators. */
@@ -21037,6 +21356,7 @@ export class Reddit {
   /** `reddit.transcript`: Video post transcript, from captions or audio. */
   readonly transcript: RedditTranscript;
   constructor(core: Core) {
+    this.ad = new RedditAd(core);
     this.comments = new RedditComments(core);
     this.contact = new RedditContact(core);
     this.engagement = new RedditEngagement(core);
@@ -21044,6 +21364,7 @@ export class Reddit {
     this.posts = new RedditPosts(core);
     this.profile = new RedditProfile(core);
     this.profileComments = new RedditProfileComments(core);
+    this.searchAds = new RedditSearchAds(core);
     this.searchComments = new RedditSearchComments(core);
     this.searchPosts = new RedditSearchPosts(core);
     this.searchProfiles = new RedditSearchProfiles(core);
@@ -32235,6 +32556,133 @@ export class YouTubeChannelPosts {
   }
 }
 
+/** Params of `youtube.channel_search` (GET /v1/youtube/channel_search). */
+export interface YouTubeChannelSearchParams {
+  /**
+   * A YouTube channel: a handle (MrBeast, @MrBeast, in any case), a channel link on any tab
+   * (youtube.com/@MrBeast/search, /channel/UC…, legacy /c/<name>, /user/<name>, /<name>; m. and music. hosts), a
+   * UC… channel ID, or c/<name>, user/<name>, vanity/<name>. A merged channel's old ID searches the channel it
+   * became. At most 2048 characters. Example: @MrBeast
+   */
+  handle: string;
+  /**
+   * Words or a phrase to search inside the channel, in any language. YouTube's operators pass through: "exact
+   * phrase", intitle:word, -word, #hashtag. At most 500 characters. Example: squid game
+   */
+  contains: string;
+  /**
+   * Only items at or after this time: RFC 3339 (2026-10-01T12:00:00Z) or a date (2026-10-01, midnight UTC). A
+   * newest-first list stops there, so older pages aren't fetched or charged; a list in another order filters each
+   * page. published_at comes from a relative upload label ("3 weeks ago"), so it filters each page by label range.
+   * Streams on air are kept. Example: 2026-10-01
+   */
+  since?: string;
+  /** Only items before this time (exclusive): RFC 3339 or a date (midnight UTC). Example: 2026-10-08 */
+  until?: string;
+  /**
+   * Accept a cached answer up to this many seconds old; cache hits are free. Omit to always fetch live. Same as
+   * the Cache-Control: max-age=N header; max_age wins when both are sent. Minimum: 0.
+   */
+  max_age?: number;
+  /**
+   * The most this request may be charged, in credits. One that would cost more stops first, free, with
+   * insufficient_credits (details.reason max_credits). Omit for the endpoint's price, up to its maximum. Minimum:
+   * 1.
+   */
+  max_credits?: number;
+  /**
+   * Return only these fields of each item: comma-separated paths (id,text,metrics.view_count,segments[].text); a
+   * parent path keeps its whole object. Unknown paths are rejected. The price and caching don't change; page and
+   * meta are always whole.
+   */
+  fields?: string;
+  /**
+   * Items per page, up to the endpoint's page size (the default; larger values are reduced to it). Every page
+   * costs the same, so a smaller limit makes a walk cost more. Range: 1 to 30. Default: 30.
+   */
+  limit?: number;
+  /** page.next_cursor from the previous response, with the other parameters unchanged. Omit for the first page. */
+  cursor?: string;
+  /**
+   * Items to keep: comma-separated <path><op><value> conditions over field paths, with >=, <=, =, != or ~
+   * (contains): analysis.buying_intent>=0.7. A null never passes. A page may hold fewer than limit; every item
+   * fetched is charged.
+   */
+  where?: string | readonly string[];
+  /**
+   * Analyses to add to each item, comma-separated (sentiment,buying_intent): each answers under
+   * data.analysis.<name>, with <name>_probability beside a classification. Priced by what they read: text analyses
+   * add one extra per page, in proportion to the items judged, image analyses per image, video analyses per video.
+   * Omit for none. This endpoint offers attack_target, brand_mentions, brand_safety, buying_intent, criteria,
+   * disclosure, entities, format, image_safety_labels, labels, language, near_duplicate_of, outlier_score,
+   * promotion_type, relevance, safety_labels, sentiment, themes, topics, toxicity, video_brand_safety,
+   * video_safety_labels.
+   */
+  analysis?: string | readonly ("attack_target" | "brand_mentions" | "brand_safety" | "buying_intent" | "criteria" | "disclosure" | "entities" | "format" | "image_safety_labels" | "labels" | "language" | "near_duplicate_of" | "outlier_score" | "promotion_type" | "relevance" | "safety_labels" | "sentiment" | "themes" | "topics" | "toxicity" | "video_brand_safety" | "video_safety_labels")[];
+  /** What you sell or look for, in a sentence: the relevance and buying_intent analyses judge each item against it. */
+  about?: string;
+  /**
+   * Brands for brand_mentions: names, comma-separated (Notion,Linear), or a JSON array of names or {"name",
+   * "aliases", "handles", "domains"} objects.
+   */
+  brand?: string | BrandInput | readonly (string | BrandInput)[];
+  /**
+   * Your own categories for the labels analysis, comma-separated or a JSON array: each item gets the ones that
+   * fit.
+   */
+  labels?: string | readonly string[];
+  /**
+   * Your yes/no questions for the criteria analysis, as a JSON array of strings (["asks for a refund?"]): each
+   * item gets true or false per question, with its probability.
+   */
+  criteria?: string | readonly string[];
+}
+
+/** `youtube.channel_search`: Videos, shorts and streams in one channel. */
+export class YouTubeChannelSearch {
+  readonly #core: Core;
+  constructor(core: Core) {
+    this.#core = core;
+  }
+
+  /**
+   * Videos, shorts and streams in one channel.
+   *
+   * Returns the videos, shorts and live streams in a public YouTube channel matching a keyword, a page at a time,
+   * in YouTube's search order. Each has its title, description snippet, channel, exact view count, upload day and
+   * length. Streams on air omit views, upload time and length.
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * Lists up to 30 items per page (YouTube's relevance ranking (its search order)); `page.next_cursor` continues
+   * the list. An empty page with has_more is not the end.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  list(params: YouTubeChannelSearchParams & { fields?: undefined }, options?: RequestOptions): Promise<ListResult<Post>>;
+  list(params: YouTubeChannelSearchParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>>;
+  list(params: YouTubeChannelSearchParams, options?: RequestOptions): Promise<ListResult<PartialModel<Post>>> {
+    return this.#core._list<Post>("/v1/youtube/channel_search", { ...params }, options);
+  }
+
+  /**
+   * Every item of the list, page by page: `for await (const item of client.youtube.channelSearch.iterate({...}))`.
+   * Starts at params.cursor when given. Guards: maxPages, maxCredits (each page costs at most 1 credits, 54 with
+   * analysis= (text; image and video analyses add per image or video)).
+   *
+   * Cost per page: 1 credit. Failed requests and cache hits are free.
+   *
+   * With `fields`, the items are `PartialModel<Post>`: only the selected paths are sent, so any member may be
+   * absent.
+   */
+  iterate(params: YouTubeChannelSearchParams & { fields?: undefined }, options?: IterateOptions): Paginator<Post>;
+  iterate(params: YouTubeChannelSearchParams, options?: IterateOptions): Paginator<PartialModel<Post>>;
+  iterate(params: YouTubeChannelSearchParams, options?: IterateOptions): Paginator<PartialModel<Post>> {
+    return this.#core._iterate<Post>("/v1/youtube/channel_search", { ...params }, { base: 1, optIn: { analysis: 54 } }, options);
+  }
+}
+
 /** Params of `youtube.comments` (GET /v1/youtube/comments). */
 export interface YouTubeCommentsParams {
   /**
@@ -34385,6 +34833,8 @@ export class YouTubeTrendingPosts {
 export class YouTube {
   /** `youtube.channel_posts`: Community posts of a channel: text, images, polls. */
   readonly channelPosts: YouTubeChannelPosts;
+  /** `youtube.channel_search`: Videos, shorts and streams in one channel. */
+  readonly channelSearch: YouTubeChannelSearch;
   /** `youtube.comments`: Newest or top first, with likes and reply counts. */
   readonly comments: YouTubeComments;
   /** `youtube.contact`: Emails and phones a creator published. */
@@ -34429,6 +34879,7 @@ export class YouTube {
   readonly trendingPosts: YouTubeTrendingPosts;
   constructor(core: Core) {
     this.channelPosts = new YouTubeChannelPosts(core);
+    this.channelSearch = new YouTubeChannelSearch(core);
     this.comments = new YouTubeComments(core);
     this.contact = new YouTubeContact(core);
     this.download = new YouTubeDownload(core);
