@@ -14,7 +14,7 @@ import { checkTemplate, type FoundFile, pathFor, safeSegment } from "../src/cli/
 import { batchExit } from "../src/cli/batch.ts";
 import { compileJq, JqRuntimeError, runJq } from "../src/cli/jq.ts";
 import { parseJsonc, removeMember, setMember } from "../src/cli/jsonc.ts";
-import { COMMANDS, type Command, FILES, MCP_CLIENTS, MCP_ROUTING, MCP_SERVER_NAME, PLATFORMS, SKILLS_INDEX_PATH } from "../src/commands.ts";
+import { COMMANDS, type Command, FILES, MCP_AUTH_QUERY, MCP_CLIENTS, MCP_ROUTING, MCP_SERVER_NAME, PLATFORMS, SKILLS_INDEX_PATH } from "../src/commands.ts";
 import { API_KEY_ENV, MCP_PATH, TOOLS, VERSION } from "../src/index.ts";
 import { MockServer } from "./mock.ts";
 
@@ -414,9 +414,10 @@ test("init installs the site's skill and registers the MCP server in every agent
   await assert.rejects(readFile(join(home, ".claude/skills", "socialtap-creator-vetting", "SKILL.md")));
 
   const url = mock.url + MCP_PATH;
+  const signInUrl = MCP_AUTH_QUERY ? `${url}?${MCP_AUTH_QUERY}` : url;
   const add = r.calls.find((c) => c[0] === "claude" && c[2] === "add-json")!;
   assert.deepEqual(add.slice(0, 6), ["claude", "mcp", "add-json", "--scope", "user", MCP_SERVER_NAME]);
-  assert.deepEqual(JSON.parse(add[6]!), { type: "http", url }, "no key on the command line of the client's own CLI: it signs in with the browser");
+  assert.deepEqual(JSON.parse(add[6]!), { type: "http", url: signInUrl }, "no key on the command line of the client's own CLI: it signs in with the browser");
   const toml = await readFile(join(home, ".codex", "config.toml"), "utf8");
   assert.ok(toml.startsWith('model = "o"\n'));
   assert.ok(toml.includes(`[mcp_servers.${MCP_SERVER_NAME}]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer st_live_key" }\n`));
@@ -737,7 +738,8 @@ test("init without a key registers the server for the browser's sign-in; a bad d
   assert.match(r.out, /No API key given/);
   assert.equal(await readFile(join(home, ".agents", "skills", "socialtap", "SKILL.md"), "utf8"), "# s\n");
   const cursor = JSON.parse(await readFile(join(home, ".cursor", "mcp.json"), "utf8"));
-  assert.deepEqual(cursor.mcpServers, { [MCP_SERVER_NAME]: { url: mock.url + MCP_PATH } });
+  const signInUrl = MCP_AUTH_QUERY ? `${mock.url + MCP_PATH}?${MCP_AUTH_QUERY}` : mock.url + MCP_PATH;
+  assert.deepEqual(cursor.mcpServers, { [MCP_SERVER_NAME]: { url: signInUrl } });
 
   mock.reply({ body: { skills: [{ name: "socialtap", type: "skill-md", url: "s/SKILL.md", digest: "sha256:00" }] } }, { text: "# s\n" });
   assert.equal((await run(["init", "--base-url", mock.url], { home })).code, 1);
